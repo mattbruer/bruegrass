@@ -1,8 +1,9 @@
 <script>
 	/**
 	 * Stretches of a lane marked over it: the picked bars (outlined; the same
-	 * bars played again dashed), or what Undo or Redo just changed (it
-	 * flashes, stays lit with what was done, and is scrolled into view).
+	 * bars played again dashed), or what Undo or Redo just changed (scrolled
+	 * into view, it flashes with what was done, then fades away: a glance,
+	 * not something to dismiss).
 	 * The host is a positioned lane.
 	 */
 
@@ -67,18 +68,43 @@
 	.changed {
 		background: color-mix(in oklch, var(--color-ink) 10%, transparent);
 		box-shadow: inset 0 0 0 2px var(--color-ink);
-		animation: flash 0.45s ease-out 3;
+		/* How long the mark shows before it's gone */
+		--showing: 2.4s;
+		animation: flash var(--showing) ease-out forwards;
 	}
 
 	@keyframes flash {
-		from {
+		0%,
+		20%,
+		40% {
 			background: color-mix(in oklch, var(--color-ink) 35%, transparent);
+		}
+		10%,
+		30% {
+			background: color-mix(in oklch, var(--color-ink) 10%, transparent);
+		}
+		70% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			visibility: hidden;
+		}
+	}
+
+	@keyframes fade {
+		70% {
+			opacity: 1;
+		}
+		100% {
+			opacity: 0;
+			visibility: hidden;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.changed {
-			animation: none;
+			animation-name: fade;
 		}
 	}
 
