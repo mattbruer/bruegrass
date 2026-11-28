@@ -25,6 +25,7 @@
 	import { chartWithTypedBar, isHeld, slotsOf } from '../../transcription/barChords.js';
 	import { onBarLines } from '../../transcription/cycle.js';
 	import { bassPart } from '../../bass/songBass.js';
+	import { bassVoiceIn } from '../../instruments/bassVoices.js';
 	import { voiceChannels } from '../../melody/harmony/partChannels.js';
 	import { rulerBars, rulerSpan, spareBars } from '../../tracks/ruler.js';
 	import { addBarAtEnd } from '../../builder/chartEdits.js';
@@ -132,7 +133,8 @@
 		bandLanes({
 			bass: bassPart(arrangement.sections, {
 				transpose: arrangement.transpose,
-				written: bass.written
+				written: bass.written,
+				range: bassVoiceIn(mixer.channels).range
 			}).notes,
 			melody: melody.line,
 			voices: melody.tune ? voiceChannels(melody.tune) : [],

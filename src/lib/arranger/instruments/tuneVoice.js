@@ -14,8 +14,8 @@ const RELEASE = 0.15;
 const DAMP = 0.02;
 
 /**
- * Loaded, by instrument id; `gainDb` brings the set to one loudness (sampleLoudness.js).
- * @type {Map<string, { samples: { midi: number, buffer: import('tone').ToneAudioBuffer }[], gainDb: number }>}
+ * Loaded, by instrument id; each sample's `gainDb` brings the set to one loudness (sampleLoudness.js).
+ * @type {Map<string, { midi: number, buffer: import('tone').ToneAudioBuffer, gainDb: number }[]>}
  */
 const loaded = new Map();
 
@@ -27,14 +27,16 @@ const loaded = new Map();
 export async function loadTuneSamples(Tone, instrument) {
 	if (loaded.has(instrument.id)) return;
 	const { url } = SAMPLE_SETS[instrument.set];
-	const samples = await Promise.all(
-		instrument.notes.map(async (midi) => ({
-			midi,
-			buffer: await loadBuffer(Tone, url(instrument.folder, midi))
-		}))
+	const buffers = await Promise.all(
+		instrument.notes.map((midi) => loadBuffer(Tone, url(instrument.folder, midi)))
 	);
-	const gainDb = levelMatchDb(samples.map((each) => each.buffer));
-	loaded.set(instrument.id, { samples, gainDb });
+	const gains = levelMatchDb(buffers, { eachNote: instrument.uneven });
+	const samples = instrument.notes.map((midi, i) => ({
+		midi,
+		buffer: buffers[i],
+		gainDb: gains[i]
+	}));
+	loaded.set(instrument.id, samples);
 }
 
 /**
@@ -56,16 +58,14 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 		ready: pending,
 
 		/**
-		 * @param {number} pitch MIDI, where the guitar would sound it
+		 * @param {number} midi the pitch as the piano roll shows it, which is what sounds
 		 * @param {number} duration seconds
 		 * @param {number} time audio-clock time
 		 * @param {number} levelDb the note's level as the guitar would play it
 		 */
-		play(pitch, duration, time, levelDb) {
-			const instrumentSamples = loaded.get(instrument.id);
-			if (!instrumentSamples) return;
-			const { samples, gainDb } = instrumentSamples;
-			const midi = pitch + instrument.octave;
+		play(midi, duration, time, levelDb) {
+			const samples = loaded.get(instrument.id);
+			if (!samples) return;
 			const nearest = samples.reduce((best, each) =>
 				Math.abs(each.midi - midi) < Math.abs(best.midi - midi) ? each : best
 			);
@@ -74,7 +74,7 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 			const rate = 2 ** ((midi - nearest.midi) / 12);
 			const player = new Tone.Player({
 				url: nearest.buffer,
-				volume: gainDb + instrument.volumeDb + levelDb,
+				volume: nearest.gainDb + instrument.volumeDb + levelDb,
 				fadeOut: RELEASE,
 				playbackRate: rate
 			}).connect(/** @type {any} */ (destination));

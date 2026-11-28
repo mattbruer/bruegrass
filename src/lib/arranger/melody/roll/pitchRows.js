@@ -15,8 +15,8 @@ import { isInKey } from './melodyKey.js';
 export const PIANO_ROWS = { lowest: 21, highest: 108 };
 /** Where each part usually plays, so an empty roll opens there. The guitar's open low E up to the high e's 12th fret. */
 export const MELODY_ROWS = { lowest: 52, highest: 88 };
-/** The bass's open E and a little below (bassline.js numbering, as its ABC writes it), up past its G string's fifth fret. */
-export const BASS_ROWS = { lowest: 36, highest: 62 };
+/** The bass's open E (E1) and a little below, up past its G string's fifth fret: where it sounds. */
+export const BASS_ROWS = { lowest: 24, highest: 50 };
 /** Generic lanes: any instrument, from the bass's lowest to the melody's highest. */
 export const LANE_ROWS = { lowest: BASS_ROWS.lowest, highest: MELODY_ROWS.highest };
 const MIDDLE_C = 60;

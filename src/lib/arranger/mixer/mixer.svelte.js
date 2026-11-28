@@ -16,6 +16,7 @@ import { DEFAULT_OUTPUT_GAIN_DB } from '../../audio/output/outputSettings.js';
 import { EXTRA_PARTS } from '../melody/extraParts.js';
 import { RECORD_TRACKS } from '../takes/recordTracks.js';
 import { defaultTuneInstrument } from '../instruments/tuneInstruments.js';
+import { DEFAULT_BASS_VOICE } from '../instruments/bassVoices.js';
 
 /*
  * The default mix: a loose, natural bluegrass balance. Change it here.
@@ -67,7 +68,10 @@ export const mixer = $state({
 	channels: [
 		channelStrip({ id: 'guitar', name: 'Guitar', pan: PAN_SPREAD }),
 		channelStrip({ id: 'mandolin', name: 'Mandolin', pan: -PAN_SPREAD }),
-		channelStrip({ id: 'bass', name: 'Bass', send: SEND_NONE }),
+		{
+			...channelStrip({ id: 'bass', name: 'Bass', send: SEND_NONE }),
+			instrument: DEFAULT_BASS_VOICE
+		},
 		tuneStrip({ id: 'melody', name: 'Melody' }),
 		// One per extra part (yours or a generated harmony line), shown while the song has it
 		...EXTRA_PARTS.map((part) => tuneStrip({ id: part.id, name: part.name })),

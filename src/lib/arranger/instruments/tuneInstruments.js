@@ -6,7 +6,8 @@
  *
  * The samples load from where the sets are published (GitHub Pages) for
  * now; copying them to our own storage is a change to `url` only.
- * Licences: tonejs-instruments CC BY 3.0 (credit nbrosowsky), FluidR3 GM MIT.
+ * Licences: tonejs-instruments CC BY 3.0 (credit nbrosowsky), FluidR3 GM MIT,
+ * VSCO-2 Community Edition CC0 (Versilian Studios).
  * The band's own guitar (our samples, one per string and fret) is here too,
  * for parts that are the guitar's: a fill sounds like the guitar playing it.
  */
@@ -20,14 +21,14 @@ import { BAND_GUITAR_NOTES, bandGuitarSampleUrl } from './guitarSamples.js';
  *   set: keyof typeof SAMPLE_SETS,
  *   folder: string,
  *   notes: number[],
- *   octave: number,
  *   volumeDb: number,
- *   struck?: boolean
+ *   struck?: boolean,
+ *   uneven?: boolean
  * }} TuneInstrument
  *   family: the heading it's listed under; folder: the instrument's name in its set;
  *   notes: the MIDI notes it has a sample of (the others are pitched from the nearest);
- *   octave: semitones above where the guitar sounds the tune (12 is the piano roll's pitch, concert);
- *   struck: each note starts at its strike (soundStart.js), past the sample's silence and pick scrape
+ *   struck: each note starts at its strike (soundStart.js), past the sample's silence and pick scrape;
+ *   uneven: its notes were recorded at very different levels, so each is brought to the same one (sampleLoudness.js)
  */
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -37,6 +38,13 @@ const octaveOf = (/** @type {number} */ midi) => Math.floor(midi / 12) - 1;
 /** The notes loaded: a voice is never pitched further than this range allows. */
 const LOWEST = 36;
 const HIGHEST = 96;
+/** VSCO-2 CE pinned to one commit, so its files never move under us. */
+const VSCO_COMMIT = '440300901dfe9275fd84e0b7763af1f8443ae62e';
+/** The plucked cello section's notes: C2 to F5, a third apart. */
+const VSCO_CELLO_PIZZ_NOTES = [36, 40, 43, 47, 50, 53, 57, 60, 64, 67, 71, 74, 77];
+/** The plucked solo double bass's notes: E1 to B3, about a third apart. */
+const VSCO_BASS_PIZZ_NOTES = [28, 30, 31, 34, 36, 38, 40, 42, 44, 45, 49, 52, 56, 59];
+
 /** A General MIDI set has every note; a sample every this many semitones is plenty. */
 const GM_STEP = 3;
 
@@ -49,6 +57,18 @@ export const SAMPLE_SETS = {
 	band: {
 		/** @param {string} _folder @param {number} midi */
 		url: (_folder, midi) => bandGuitarSampleUrl(midi)
+	},
+	/*
+	 * WAV, up to 1 MB a note. Each instrument names its files its own way, so
+	 * its `folder` is the file's path with {note} where the note goes; notes
+	 * are named an octave below ours (their C3 is middle C).
+	 */
+	vsco: {
+		/** @param {string} folder @param {number} midi */
+		url: (folder, midi) => {
+			const note = encodeURIComponent(`${NOTE_NAMES[midi % 12]}${octaveOf(midi) - 1}`);
+			return `https://cdn.jsdelivr.net/gh/sgossner/VSCO-2-CE@${VSCO_COMMIT}/${folder.replace('{note}', note)}`;
+		}
 	},
 	fluidR3: {
 		/** @param {string} folder @param {number} midi */
@@ -78,17 +98,15 @@ const GM_NOTES = Array.from(
  * @param {string} name
  * @param {string} family
  * @param {string} list
- * @param {number} [octave]
  * @returns {TuneInstrument}
  */
-const tonejs = (id, name, family, list, octave = 12) => ({
+const tonejs = (id, name, family, list) => ({
 	id,
 	name,
 	family,
 	set: 'tonejs',
 	folder: id,
 	notes: tonejsNotes(list),
-	octave,
 	volumeDb: 0
 });
 
@@ -96,17 +114,15 @@ const tonejs = (id, name, family, list, octave = 12) => ({
  * @param {string} folder
  * @param {string} name
  * @param {string} family
- * @param {number} [octave]
  * @returns {TuneInstrument}
  */
-const fluidR3 = (folder, name, family, octave = 12) => ({
+const fluidR3 = (folder, name, family) => ({
 	id: folder.replaceAll('_', '-'),
 	name,
 	family,
 	set: 'fluidR3',
 	folder,
 	notes: GM_NOTES,
-	octave,
 	volumeDb: 0
 });
 
@@ -138,31 +154,52 @@ export const TUNE_INSTRUMENTS = [
 		set: 'band',
 		folder: '',
 		notes: BAND_GUITAR_NOTES,
-		octave: 12,
 		volumeDb: 0,
 		struck: true
 	},
 	fluidR3('banjo', 'Banjo', 'Plucked'),
 	fluidR3('sitar', 'Sitar', 'Plucked'),
 	fluidR3('pizzicato_strings', 'Pizzicato strings', 'Plucked'),
+	{
+		id: 'cello-pizz',
+		name: 'Cello, plucked',
+		family: 'Plucked',
+		set: 'vsco',
+		folder: 'Strings/Cello%20Section/pizzT/pizzT_{note}_v2_RR1.wav',
+		notes: VSCO_CELLO_PIZZ_NOTES,
+		volumeDb: 0,
+		struck: true,
+		uneven: true
+	},
+	{
+		id: 'bass-pizz',
+		name: 'Upright bass, plucked',
+		family: 'Plucked',
+		set: 'vsco',
+		// The soft dynamic: the loud one has only the lowest notes
+		folder: 'Strings/Solo%20Contrabass/Pizz/BKCtbss_Pizz_{note}_v1_rr1.wav',
+		notes: VSCO_BASS_PIZZ_NOTES,
+		volumeDb: 0,
+		struck: true,
+		uneven: true
+	},
 	tonejs('violin', 'Violin', 'Strings', 'A3,A4,A5,A6,C4,C5,C6,C7,E4,E5,E6,G3,G4,G5,G6'),
 	tonejs(
 		'cello',
 		'Cello',
 		'Strings',
-		'A2,A3,A4,As2,As3,B2,B3,B4,C2,C3,C4,C5,Cs3,Cs4,D2,D3,D4,Ds2,Ds3,Ds4,E2,E3,E4,F2,F3,F4,Fs3,Fs4,G2,G3,G4,Gs2,Gs3,Gs4',
-		0
+		'A2,A3,A4,As2,As3,B2,B3,B4,C2,C3,C4,C5,Cs3,Cs4,D2,D3,D4,Ds2,Ds3,Ds4,E2,E3,E4,F2,F3,F4,Fs3,Fs4,G2,G3,G4,Gs2,Gs3,Gs4'
 	),
-	tonejs('flute', 'Flute', 'Winds', 'A4,A5,A6,C4,C5,C6,C7,E4,E5,E6', 24),
+	tonejs('flute', 'Flute', 'Winds', 'A4,A5,A6,C4,C5,C6,C7,E4,E5,E6'),
 	tonejs('clarinet', 'Clarinet', 'Winds', 'As3,As4,As5,D3,D4,D5,D6,F3,F4,F5,Fs6'),
 	fluidR3('oboe', 'Oboe', 'Winds'),
-	fluidR3('bassoon', 'Bassoon', 'Winds', 0),
+	fluidR3('bassoon', 'Bassoon', 'Winds'),
 	tonejs('trumpet', 'Trumpet', 'Brass', 'A3,A5,As4,C4,C6,D5,Ds4,F3,F4,F5,G4'),
-	tonejs('xylophone', 'Xylophone', 'Tuned percussion', 'C5,C6,C7,C8,G4,G5,G6,G7', 24),
+	tonejs('xylophone', 'Xylophone', 'Tuned percussion', 'C5,C6,C7,C8,G4,G5,G6,G7'),
 	fluidR3('vibraphone', 'Vibraphone', 'Tuned percussion'),
 	fluidR3('marimba', 'Marimba', 'Tuned percussion'),
-	fluidR3('glockenspiel', 'Glockenspiel', 'Tuned percussion', 24),
-	fluidR3('celesta', 'Celesta', 'Tuned percussion', 24),
+	fluidR3('glockenspiel', 'Glockenspiel', 'Tuned percussion'),
+	fluidR3('celesta', 'Celesta', 'Tuned percussion'),
 	fluidR3('steel_drums', 'Steel drums', 'Tuned percussion')
 ];
 
@@ -176,6 +213,26 @@ export const TUNE_INSTRUMENT_DEFAULTS = {
 	roots: 'bassoon'
 };
 const FALLBACK = TUNE_INSTRUMENT_DEFAULTS.melody;
+
+/**
+ * What the melody and its lines play on when a harmony layout
+ * (harmony/harmonyParts.js HARMONY_LAYOUTS) is picked for the melody, by
+ * layout id: `lead` is the melody, the rest are harmony part ids. A layout
+ * not listed keeps each line's own default. 3 parts is a reed trio (trio
+ * d'anches), voiced as one usually is: oboe on top, clarinet in the middle,
+ * bassoon below.
+ */
+export const LAYOUT_INSTRUMENTS = {
+	three: { lead: 'clarinet', tenor: 'oboe', baritone: 'bassoon' }
+};
+
+/**
+ * @param {string | undefined} layoutId
+ * @returns {Record<string, string>} by `lead` or harmony part id
+ */
+export function layoutInstruments(layoutId) {
+	return LAYOUT_INSTRUMENTS[/** @type {keyof typeof LAYOUT_INSTRUMENTS} */ (layoutId)] ?? {};
+}
 
 /**
  * The instruments by family, in list order.

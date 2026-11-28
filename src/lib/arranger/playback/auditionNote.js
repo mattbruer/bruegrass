@@ -55,6 +55,6 @@ export async function auditionGuitarNote(midi, shift) {
 	await Tone.start();
 	const voice = createTuneVoice(Tone, tuneInstrument(BAND_GUITAR), await getChannel('guitar'));
 	await voice.ready;
-	voice.play(midi - 12 + shift, AUDITION_SECONDS, Tone.now(), 0);
+	voice.play(midi + shift, AUDITION_SECONDS, Tone.now(), 0);
 	setTimeout(() => voice.stop(), (AUDITION_SECONDS + LET_GO_AFTER) * 1000);
 }

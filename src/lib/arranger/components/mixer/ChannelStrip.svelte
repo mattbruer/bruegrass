@@ -1,13 +1,13 @@
 <script>
 	/**
 	 * One instrument's channel strip, top to bottom: what it plays on (a
-	 * tune channel), how much it sends to the reverb, pan, mute/solo, fader.
+	 * tune channel, the bass), how much it sends to the reverb, pan, mute/solo, fader.
 	 */
 	import Strip from './Strip.svelte';
 	import Slider from './Slider.svelte';
 	import MuteSoloButtons from './MuteSoloButtons.svelte';
 	import ChannelFader from './ChannelFader.svelte';
-	import InstrumentButton from './instruments/InstrumentButton.svelte';
+	import ChannelInstrument from './instruments/ChannelInstrument.svelte';
 	import { PAN_SCALE, SEND_SCALE } from './controlScales.js';
 	import { defaultChannel } from '../../mixer/mixer.svelte.js';
 	import { audioTaps } from '../../mixer/mixerGraph.svelte.js';
@@ -22,9 +22,7 @@
 </script>
 
 <Strip id={channel.id} {name}>
-	{#if channel.instrument !== undefined}
-		<InstrumentButton {channel} />
-	{/if}
+	<ChannelInstrument {channel} />
 
 	<!-- How much goes to the reverb: none at the left, the most at the right -->
 	<Slider

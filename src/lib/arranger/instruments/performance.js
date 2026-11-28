@@ -14,6 +14,7 @@ import { buildEvents, guitarTuning, sampleUrl, touch } from './guitar.js';
 import { guitarChords } from './guitarPlan.js';
 import { bassEvents } from './upright.js';
 import { bassPart } from '../bass/songBass.js';
+import { bassVoiceOf } from './bassVoices.js';
 import { chopNotes, mandoSampleUrl } from './mandolin.js';
 import { mod12 } from '../chart/key.js';
 import { rhythm } from '../chart/timeline.js';
@@ -33,6 +34,7 @@ import { tempoClock } from '../chart/tempoCurve.js';
  *   bpm?: number, capo?: number, transpose?: number, loop?: boolean,
  *   melody?: import('../melody/melody.js').MelodyPart | null,
  *   bass?: import('./bassline.js').BassNote[] | null, offset?: number,
+ *   bassVoice?: import('./bassVoices.js').BassVoice,
  *   chops?: import('./chopEdits.js').ChopEdits,
  *   guitar?: import('./guitarEdits.js').GuitarEdits,
  *   swing?: number, style?: string,
@@ -43,7 +45,8 @@ import { tempoClock } from '../chart/tempoCurve.js';
  *   to match), played on the guitar samples, each voice through its own
  *   channel (Melody, or a harmony part's);
  *   bass: the song's edited bass line (BassState.written), or null for the
- *   band's own; offset: where these sections start in the song (quarters),
+ *   band's own; bassVoice: what the bass plays on (the mix's; the upright when
+ *   not given), whose range the band's own line is written in; offset: where these sections start in the song (quarters),
  *   for the edited bass and chops; chops: the mandolin chops you've changed; guitar: what you've changed about the guitar's chords;
  *   swing: how long-short the eighths are (chart/swing.js), for every instrument;
  *   style: the song's (styles/styles.js), for the guitar's shapes so far;
@@ -58,6 +61,7 @@ export function preparePerformance(
 		loop = true,
 		melody = null,
 		bass = null,
+		bassVoice = bassVoiceOf(undefined),
 		offset = 0,
 		chops = {},
 		guitar = {},
@@ -114,7 +118,8 @@ export function preparePerformance(
 			transpose,
 			written: bass,
 			offset,
-			passes: loop ? 2 : 1
+			passes: loop ? 2 : 1,
+			range: bassVoice.range
 		}),
 		{ bpm }
 	);
@@ -153,6 +158,7 @@ export function preparePerformance(
 			urls: chopped.map((note) => mandoSampleUrl(note.course, note.fret))
 		},
 		bass: {
+			voice: bassVoice,
 			notes: loop ? bassNotes : bassNotes.filter((note) => note.time < passLength),
 			/** The bass line repeats every this many seconds (the band's own spans several passes). */
 			period: bassLine.passes * passLength

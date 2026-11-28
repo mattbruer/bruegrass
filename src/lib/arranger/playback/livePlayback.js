@@ -5,6 +5,7 @@
 import { forPlayback } from '$lib/audio/audioSession.js';
 import { preparePerformance } from '../instruments/performance.js';
 import { createBand } from '../instruments/band.js';
+import { bassVoiceIn } from '../instruments/bassVoices.js';
 import { getChannel } from '../mixer/mixerGraph.svelte.js';
 import { mixer } from '../mixer/mixer.svelte.js';
 import { channelInstrument } from '../instruments/tuneInstruments.js';
@@ -66,7 +67,11 @@ export async function playArrangement(sections, options = {}) {
 	 */
 	forPlayback();
 
-	const performance = preparePerformance(sections, { ...options, loop: true });
+	const performance = preparePerformance(sections, {
+		...options,
+		loop: true,
+		bassVoice: bassVoiceIn(mixer.channels)
+	});
 	const { passLength: duration, quarter, clock } = performance;
 	const { slots: positions, beats: grid } = rhythm(sections);
 

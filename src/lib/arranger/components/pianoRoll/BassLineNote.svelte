@@ -24,8 +24,9 @@
 	</p>
 	{#if notesOutside > 0}
 		<p class="w-full">
-			Striped notes are outside the upright's natural range (its low E up to the G an octave above
-			the open G string).
+			Striped notes are outside what the bass's instrument can naturally play (the upright: its low
+			E to the G an octave above its G string; a cello: its low C up two and a half octaves). A note
+			too low plays an octave up.
 		</p>
 	{/if}
 	{#if bass.isWritten}

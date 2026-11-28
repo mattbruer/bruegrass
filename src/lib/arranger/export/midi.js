@@ -24,6 +24,8 @@ const GUITAR_OFFSET = 12;
  * (MIDI 67), ready to map the G0.mp3 sample there.
  */
 const MANDO_OFFSET = 12;
+/** Same for the bass: the upright's open E (E1, MIDI 28) on Logic's E1 (MIDI 40). */
+const BASS_OFFSET = 12;
 /** A chop is short; the samples' recorded choke does the rest. */
 const CHOP_LENGTH = 0.5; // quarter notes
 
@@ -137,7 +139,7 @@ export function arrangementToMidi(
 	const bass = bassPart(sections, { transpose, written: writtenBass }).notes.map((note) => ({
 		tick: Math.round(note.beat * PPQ),
 		end: Math.round((note.beat + note.length * note.gate) * PPQ),
-		note: note.pitch,
+		note: note.pitch + BASS_OFFSET,
 		velocity: note.velocity
 	}));
 

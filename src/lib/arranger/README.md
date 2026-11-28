@@ -37,7 +37,8 @@ timeline
    │  instruments/guitarPatterns.js  one chord's guitar changes as a pattern, and onto another chord (the right hand, runs and fill moved by root); saved by storage/guitarPatterns.js
    │  instruments/guitarSamples.js  the band's guitar samples as a tune instrument
    │  instruments/chopSound.js    the chop's percussive sound: noise tk, closing filter, fade-out
-   │  instruments/bassline.js     the band's own bass part, root and fifth (instruments/upright.js plays it)
+   │  instruments/bassline.js     the band's own bass part, root and fifth (instruments/bassPlayer.js plays it on its voice)
+   │  instruments/bassVoices.js   what the bass plays on (the upright synth in upright.js, or a cello's samples), picked on the Bass strip's dropdown
    │  instruments/instrumentRanges.js  where each instrument naturally plays (the upright's range: the roll stripes notes outside it)
    │  bass/songBass.js            the bass in use: your edited line, else bassline.js's
    ▼

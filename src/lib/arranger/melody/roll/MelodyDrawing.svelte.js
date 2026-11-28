@@ -28,7 +28,7 @@ import { writeVoiceNotes } from '../../state/writeVoiceNotes.js';
 import { describeNoteEdit } from '../../virtuals/describeNoteEdit.js';
 import { playedSpans } from '../../virtuals/playedSpans.js';
 import { BASS_ROWS, LANE_ROWS, MELODY_ROWS } from './pitchRows.js';
-import { UPRIGHT_RANGE, isOutside } from '../../instruments/instrumentRanges.js';
+import { isOutside } from '../../instruments/instrumentRanges.js';
 import { isExtraPart } from '../extraParts.js';
 import { echoZone, withoutPickupEcho, withPickupEcho } from './pickupEcho.js';
 import { isShortBar } from './rollLayout.js';
@@ -93,7 +93,7 @@ export class MelodyDrawing {
 		this.isBass ? BASS_ROWS : this.isExtra && !this.isHarmonyPart ? LANE_ROWS : MELODY_ROWS
 	);
 	/** Where this part's instrument can naturally play, or null when it isn't known. */
-	playable = $derived(this.isBass ? UPRIGHT_RANGE : null);
+	playable = $derived(this.isBass ? this.arranger.bassRange : null);
 	/** How many notes sit outside it. */
 	notesOutside = $derived(
 		this.playable

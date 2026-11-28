@@ -1,8 +1,12 @@
 /**
  * The one place that decides what the bass plays: the edited line when the
  * song has one, else the band's own, written from the chart (bassline.js).
- * Live playback, the exported audio and the MIDI file all ask here.
+ * Live playback, the exported audio and the MIDI file all ask here. The
+ * band's own line is written for the bass's voice (its range); an edited
+ * line plays as written, but a note below the voice's lowest is played an
+ * octave up (a cello can't reach the upright's low notes).
  */
+import { UPRIGHT_RANGE } from '../instruments/instrumentRanges.js';
 import { bassLine } from '../instruments/bassline.js';
 import { rhythm } from '../chart/timeline.js';
 import { mod12 } from '../chart/key.js';
@@ -20,20 +24,26 @@ const EPSILON = 1e-6;
  * @param {import('../chart/timeline.js').Section[]} sections the bars to play (a loop region, or the song)
  * @param {{
  *   transpose?: number, written?: BassNote[] | null,
- *   offset?: number, passes?: number
+ *   offset?: number, passes?: number,
+ *   range?: import('../instruments/instrumentRanges.js').RowRange
  * }} options
  *   written: the edited line for the whole song (BassState.written), or null;
  *   offset: where these sections start in the song, in quarters;
  *   passes: how many passes the band's own line should span, so it varies
- *   when it repeats (an edited line plays as written every time)
+ *   when it repeats (an edited line plays as written every time);
+ *   range: where the bass's voice plays (bassVoices.js; the upright's when not given)
  * @returns {{ notes: BassNote[], passes: number }} beats in quarters from the
- *   first of these sections, at sounding pitch in the file's numbering
+ *   first of these sections, at the pitch they sound
  */
-export function bassPart(sections, { transpose = 0, written = null, offset = 0, passes = 1 } = {}) {
+export function bassPart(
+	sections,
+	{ transpose = 0, written = null, offset = 0, passes = 1, range = UPRIGHT_RANGE } = {}
+) {
 	const quarters = rhythm(sections).quarters;
 	if (!written) {
 		const repeated = Array.from({ length: passes }, () => sections).flat();
-		return { notes: bandsBassLine(repeated, { shift: mod12(transpose) }), passes };
+		const options = { shift: mod12(transpose), lowest: range.lowest };
+		return { notes: bandsBassLine(repeated, options), passes };
 	}
 	const end = offset + quarters;
 	const notes = written
@@ -42,9 +52,20 @@ export function bassPart(sections, { transpose = 0, written = null, offset = 0, 
 			...note,
 			beat: note.beat - offset,
 			length: Math.min(note.length, end - note.beat),
-			pitch: note.pitch + transpose // written at concert pitch, like the melody
+			pitch: withinReach(note.pitch + transpose, range) // written at concert pitch, like the melody
 		}));
 	return { notes, passes: 1 };
+}
+
+/**
+ * A note moved up by octaves until the voice can play it.
+ * @param {number} pitch
+ * @param {import('../instruments/instrumentRanges.js').RowRange} range
+ */
+function withinReach(pitch, range) {
+	let reachable = pitch;
+	while (reachable < range.lowest) reachable += 12;
+	return reachable;
 }
 
 /**

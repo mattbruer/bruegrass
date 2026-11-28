@@ -1,11 +1,12 @@
 /**
  * How a written part sounds when it's played on its own: a note tapped on
  * the piano roll, and the parts heard with a recording in Transcribe. The
- * bass is the upright; the tune's channels play their mixer instrument
+ * bass is its voice (the upright, or a cello: bassVoices.js); the tune's channels play their mixer instrument
  * (instruments/tuneVoice.js).
  * Both uses go through here, so a tapped note and the part playing are one sound.
  */
-import { createUpright, uprightPitch } from '../instruments/upright.js';
+import { createBassPlayer } from '../instruments/bassPlayer.js';
+import { bassVoiceIn } from '../instruments/bassVoices.js';
 import { BASS_VOICE } from '../bass/readBass.js';
 import { channelInstrument } from '../instruments/tuneInstruments.js';
 import { createTuneVoice } from '../instruments/tuneVoice.js';
@@ -26,19 +27,19 @@ const BASS_VELOCITY = 0.9;
 
 /**
  * @param {typeof import('tone')} Tone
- * @param {string} channelId the mixer channel whose instrument it is (Bass: the upright)
+ * @param {string} channelId the mixer channel whose instrument it is (Bass: its voice)
  * @param {import('tone').InputNode} output
  * @param {number} shift semitones (the Key setting), as the band plays it
  * @returns {PartVoice}
  */
 export function createPartVoice(Tone, channelId, output, shift) {
-	if (channelId === BASS_VOICE) return uprightVoice(Tone, output, shift);
+	if (channelId === BASS_VOICE) return bassVoice(Tone, output, shift);
 	const voice = createTuneVoice(Tone, channelInstrument(mixer.channels, channelId), output);
 	return {
 		prepare: async () => {
 			await voice.ready;
 		},
-		play: (midi, at, seconds) => voice.play(midi - 12 + shift, seconds, at, LEVEL_DB),
+		play: (midi, at, seconds) => voice.play(midi + shift, seconds, at, LEVEL_DB),
 		stop: () => voice.stop()
 	};
 }
@@ -49,19 +50,21 @@ export function createPartVoice(Tone, channelId, output, shift) {
  * @param {number} shift
  * @returns {PartVoice}
  */
-function uprightVoice(Tone, output, shift) {
-	const upright = createUpright(Tone, output);
+function bassVoice(Tone, output, shift) {
+	const bass = createBassPlayer(Tone, output, bassVoiceIn(mixer.channels));
 	return {
-		prepare: async () => {},
+		prepare: async () => {
+			await bass.ready;
+		},
 		play(midi, at, seconds) {
 			const note = {
 				time: 0,
 				duration: seconds,
-				pitch: uprightPitch(midi + shift),
+				pitch: midi + shift,
 				velocity: BASS_VELOCITY
 			};
-			upright.play(note, at);
+			bass.play(note, at);
 		},
-		stop: () => upright.stop()
+		stop: () => bass.stop()
 	};
 }

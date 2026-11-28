@@ -9,6 +9,24 @@
 	],
 	"suggestions": [
 		{
+			"id": "bass-cello-by-ear",
+			"text": "Bass strip dropdown: try Pizz bass (a recorded upright, plucked softly) and Pizz cello against our synth Upright on On and On; say which should be the default and whether the recorded ones are loud and punchy enough (SAMPLED_LEVEL_DB in bassPlayer.js)",
+			"done": false,
+			"addedAt": "2026-11-28"
+		},
+		{
+			"id": "reed-trio-by-ear",
+			"text": "3 parts on the melody is now oboe / clarinet / bassoon: listen for whether the oboe covers the melody. Nothing transposes now: every instrument (bassoon, flute, glockenspiel, the bass) plays exactly what the roll shows, so check the parts and bass lines you saved before sit where you want them",
+			"done": false,
+			"addedAt": "2026-11-28"
+		},
+		{
+			"id": "pickup-by-drag",
+			"text": "A pickup written as a full bar 1: drag the melody's bar 1 one bar left (it becomes the pickup), then cut the empty bar 1 with the cycle's Take out. Try it on a real song of yours and by ear",
+			"done": false,
+			"addedAt": "2026-11-28"
+		},
+		{
 			"id": "as-copies-tune",
 			"text": "`\"Verse 2\" as Verse` on a song whose tune was kept whole: the tune is cut into sections then, so the copy sings it with its own words. Try it on your own songs (Oh! Susanna, Amazing Grace) and say if the words land",
 			"done": false,

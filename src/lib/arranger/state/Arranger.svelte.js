@@ -51,6 +51,8 @@ import { concertChordAt } from '../chart/concertChords.js';
 import { withKeyField } from '../chart/keyField.js';
 import { respellDrawnMelody } from '../melody/roll/drawnMelody.js';
 import { melodyKey } from '../melody/roll/melodyKey.js';
+import { bassVoiceIn } from '../instruments/bassVoices.js';
+import { mixer } from '../mixer/mixer.svelte.js';
 import { blankScoreForSong } from '../melody/roll/scoreFromChart.js';
 import { newAbc } from '../melody/roll/scoreToAbc.js';
 import { barPlayingAt, barsInPlayOrder } from '../chart/chartBars.js';
@@ -436,6 +438,8 @@ export class Arranger {
 
 	/** The melody's key: the song's own (the Key setting moves it at playback). */
 	melodyKey = $derived(melodyKey(this.arrangement.key));
+	/** Where the bass's voice plays (the Bass strip's choice): the band's own line is written in it. */
+	bassRange = $derived(bassVoiceIn(mixer.channels).range);
 
 	/**
 	 * Name the song's key (the chart's [K:]), or go back to the first chord's

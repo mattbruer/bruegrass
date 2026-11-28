@@ -11,15 +11,29 @@ export const TUNE_NOTE_LOUDNESS_DB = -10;
 const MEASURED_SECONDS = 0.5;
 
 /**
- * The gain (dB) that brings these samples to TUNE_NOTE_LOUDNESS_DB, on average.
+ * The gain (dB) for each sample that brings the set to TUNE_NOTE_LOUDNESS_DB:
+ * one gain for them all (the set's average, keeping how its notes differ),
+ * or with `eachNote`, a gain per sample (for a set recorded unevenly, whose
+ * quiet notes would otherwise drop out).
  * @param {import('tone').ToneAudioBuffer[]} buffers
+ * @param {{ eachNote?: boolean }} [options]
+ * @returns {number[]} one per buffer
  */
-export function levelMatchDb(buffers) {
-	const powers = buffers.map((buffer) => {
-		const samples = buffer.getChannelData(0);
-		const length = Math.min(samples.length, Math.round(MEASURED_SECONDS * buffer.sampleRate));
-		return rmsLevel(samples.subarray(0, length)) ** 2;
-	});
+export function levelMatchDb(buffers, { eachNote = false } = {}) {
+	const powers = buffers.map(measuredPower);
+	if (eachNote) return powers.map((power) => gainToTarget(power));
 	const averagePower = powers.reduce((sum, power) => sum + power, 0) / powers.length;
-	return TUNE_NOTE_LOUDNESS_DB - toDecibels(Math.sqrt(averagePower));
+	return powers.map(() => gainToTarget(averagePower));
+}
+
+/** @param {number} power */
+function gainToTarget(power) {
+	return TUNE_NOTE_LOUDNESS_DB - toDecibels(Math.sqrt(power));
+}
+
+/** @param {import('tone').ToneAudioBuffer} buffer */
+function measuredPower(buffer) {
+	const samples = buffer.getChannelData(0);
+	const length = Math.min(samples.length, Math.round(MEASURED_SECONDS * buffer.sampleRate));
+	return rmsLevel(samples.subarray(0, length)) ** 2;
 }

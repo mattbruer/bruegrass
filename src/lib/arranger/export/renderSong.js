@@ -23,6 +23,7 @@
 import { preparePerformance } from '../instruments/performance.js';
 import { createBand } from '../instruments/band.js';
 import { channelInstrument } from '../instruments/tuneInstruments.js';
+import { bassVoiceIn } from '../instruments/bassVoices.js';
 import { buildMixerGraph } from '../../audio/mixer/buildMixerGraph.js';
 import { melodyEvents } from '../melody/melody.js';
 import { channelsInUse, isTuneChannel } from '../melody/harmony/partChannels.js';
@@ -192,6 +193,7 @@ function planRender(song, mix) {
 		loop: false,
 		melody,
 		bass: song.bass ?? null,
+		bassVoice: bassVoiceIn(mix.channels),
 		chops: song.chops,
 		guitar: song.guitar,
 		swing: song.swing,

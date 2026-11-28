@@ -3,16 +3,18 @@
  *
  * - One note on each boom of the rhythm grid: beats 1 and 3 in 4/4, beat 1
  *   in 3/4 (a waltz bass holds the downbeat, so root and fifth alternate
- *   bar to bar). Root first, then the fifth, moving the opposite way to the
- *   guitar's boom notes (guitar goes up to its fifth → bass goes down to the
- *   fifth below, and vice versa).
- * - Each new root is taken in whichever octave is closest to the last note,
- *   leaning low, so the line moves by small steps rather than jumping.
+ *   bar to bar). Root first, then the fifth, above or below.
+ * - Where each chord's root and fifth go is one score (`placeChord`): close
+ *   to the last note (good voice leading), low (the line lives at the bottom
+ *   of the instrument: `lowest`, the upright's open E, a cello's open C),
+ *   and the fifth moving the opposite way to the guitar's boom notes
+ *   (guitar up to its fifth → bass down to the fifth below), which wins on
+ *   most chords; parallel now and then is fine.
  * - Notes are released early (punchy, not organ-like), with the odd
  *   staccato note on beat 3.
  *
- * Pitches use the same MIDI numbering as the exported bass track (the open
- * low E of the bass is 40), and are in concert pitch, so the Key setting
+ * Pitches are MIDI where they sound, as the piano roll shows them (the
+ * upright's open E is E1, 28), in concert pitch, so the Key setting
  * (`shift`) transposes the line. Choices are seeded, so the same arrangement always exports the
  * same bass part.
  */
@@ -28,13 +30,22 @@ import { rhythm } from '../chart/timeline.js';
 import { createRng } from './seededRandom.js';
 import { UPRIGHT_RANGE } from './instrumentRanges.js';
 
-/** Bass range in this file's numbering: open E (40) up to the open G string (55). */
-const LOW = UPRIGHT_RANGE.lowest;
-const HIGH = 55;
-/** A fifth above the root may reach a little higher, up the G string. */
-const FIFTH_HIGH = 60;
-/** How strongly the line prefers the low end of the range (per semitone above LOW). */
-const LOW_PULL = 0.25;
+/** Roots stay within this many semitones of the lowest note (an upright: open E up to the open G string). */
+const ROOT_SPAN = 15;
+/** A fifth above the root may reach a little higher (an upright: up the G string). */
+const FIFTH_SPAN = 20;
+/** How strongly the line prefers the low end of the range (per semitone a root sits above the lowest). */
+const LOW_PULL = 0.5;
+/** A leap of an octave or more counts as what's left over plus this: dropping to the same note an octave down is easy on a bass. */
+const OCTAVE_LEAP = 2;
+/**
+ * What a fifth moving the same way as the guitar's costs, in semitones of
+ * leap. Contrary motion sounds much better (the user, by ear), so it's worth
+ * more than an octave's low pull on most chords; parallel is fine sometimes,
+ * as the bass is in another range. 4.5 to 7.5 all give about 90% contrary on
+ * the upright; below 3, about 60%.
+ */
+const SAME_WAY_AS_GUITAR = 5;
 
 /* Articulation: fraction of each note's length it is held */
 const GATE = { downbeat: 0.7, backbeat: 0.6, staccato: 0.35 };
@@ -47,14 +58,18 @@ const VELOCITY_JITTER = 4;
  * @typedef {{ beat: number, length: number, gate: number, pitch: number, velocity: number }} BassNote
  * @typedef {'downbeat' | 'backbeat'} Role
  * @typedef {{ beat: number, length: number, pitch: number, role: Role }} RawNote
+ * @typedef {{ low: number, high: number, fifthHigh: number }} Reach where the line's roots and fifths may go
  */
 
 /**
  * @param {import('../chart/timeline.js').Section[]} sections
- * @param {{ shift?: number }} options
+ * @param {{ shift?: number, lowest?: number }} options lowest: the instrument's lowest note
+ *   (instrumentRanges.js), in this file's numbering
  * @returns {BassNote[]} beats are quarter notes from the start
  */
-export function bassLine(sections, { shift = 0 } = {}) {
+export function bassLine(sections, { shift = 0, lowest = UPRIGHT_RANGE.lowest } = {}) {
+	const reach = { low: lowest, high: lowest + ROOT_SPAN, fifthHigh: lowest + FIFTH_SPAN };
+	const LOW = reach.low;
 	const { beats, slots } = rhythm(sections);
 	/** @type {RawNote[]} */
 	const notes = [];
@@ -73,7 +88,7 @@ export function bassLine(sections, { shift = 0 } = {}) {
 			!slot.hit;
 		if (sameChord) boomOfChord++;
 		else {
-			chord = placeChord(slot.name, notes.at(-1)?.pitch ?? LOW, shift);
+			chord = placeChord(slot.name, notes.at(-1)?.pitch ?? LOW, shift, reach);
 			boomOfChord = 0;
 		}
 		previousSlot = slot;
@@ -89,35 +104,76 @@ export function bassLine(sections, { shift = 0 } = {}) {
 }
 
 /**
- * Where a chord's root and fifth go, near a pitch.
+ * Where a chord's root and fifth go, near a pitch: of every root in reach
+ * and the fifth below or above it, the placing with the lowest score
+ * (`placingScore`).
  * @param {string} name
  * @param {number} near
  * @param {number} shift
+ * @param {Reach} reach
  */
-function placeChord(name, near, shift) {
+function placeChord(name, near, shift, reach) {
 	const slashBass = slashBassPitchClass(name);
 	if (slashBass !== null) {
 		// The slash note is the bass's root, alternating with the chord's fifth (or root)
-		const bass = nearest((slashBass + shift) % 12, near);
-		return { root: bass, fifth: nearest((alternatingPitchClass(name) + shift) % 12, bass) };
+		const bass = nearest((slashBass + shift) % 12, near, reach);
+		return { root: bass, fifth: nearest((alternatingPitchClass(name) + shift) % 12, bass, reach) };
 	}
-	let root = nearest((rootPitchClass(name) + shift) % 12, near);
-	let fifth = contraryFifth(name, root);
-	if (fifth === null) {
-		// Move the root an octave so the fifth can go the contrary way
-		// (e.g. G: open G string down to open D, against the guitar's G up to D)
-		for (const other of [root + 12, root - 12]) {
-			const otherFifth = other >= LOW && other <= HIGH ? contraryFifth(name, other) : null;
-			if (otherFifth !== null) {
-				root = other;
-				fifth = otherFifth;
-				break;
+	const up = fifthInterval(name);
+	const guitarUp = guitarFifthIsAbove(name);
+	const rootPc = (rootPitchClass(name) + shift) % 12;
+	let best = null;
+	let bestScore = Infinity;
+	for (const root of pitchesOf(rootPc, reach.low, reach.high)) {
+		for (const fifth of [root - (12 - up), root + up]) {
+			if (fifth < reach.low || fifth > reach.fifthHigh) continue;
+			const score = placingScore({ root, fifth }, near, reach, guitarUp);
+			if (score < bestScore) {
+				best = { root, fifth };
+				bestScore = score;
 			}
 		}
 	}
-	const up = fifthInterval(name);
-	fifth ??= root - (12 - up) >= LOW ? root - (12 - up) : root + up;
-	return { root, fifth };
+	return best ?? { root: nearest(rootPc, near, reach), fifth: nearest(rootPc, near, reach) };
+}
+
+/**
+ * Lower is better: how far the root leaps from the last note, how high it
+ * sits, and a little if the fifth goes the guitar's way.
+ * @param {{ root: number, fifth: number }} placing
+ * @param {number} near the last note
+ * @param {Reach} reach
+ * @param {boolean} guitarUp the guitar's boom goes up from root to fifth
+ */
+function placingScore({ root, fifth }, near, reach, guitarUp) {
+	const sameWayAsGuitar = fifth > root === guitarUp;
+	return (
+		leapCost(root, near) +
+		(root - reach.low) * LOW_PULL +
+		(sameWayAsGuitar ? SAME_WAY_AS_GUITAR : 0)
+	);
+}
+
+/**
+ * How hard a leap is to play smoothly, in semitones: an octave or more counts as what's left over, plus `OCTAVE_LEAP`.
+ * @param {number} pitch
+ * @param {number} from
+ */
+function leapCost(pitch, from) {
+	const leap = Math.abs(pitch - from);
+	return leap >= 12 ? leap - 12 + OCTAVE_LEAP : leap;
+}
+
+/**
+ * Every pitch of this pitch class from low to high.
+ * @param {number} pc
+ * @param {number} low
+ * @param {number} high
+ */
+function pitchesOf(pc, low, high) {
+	const pitches = [];
+	for (let pitch = low; pitch <= high; pitch++) if (pitch % 12 === pc) pitches.push(pitch);
+	return pitches;
 }
 
 /**
@@ -148,13 +204,14 @@ function articulate(notes) {
  * leaning toward the low end where a bass player lives.
  * @param {number} pc
  * @param {number} near
+ * @param {Reach} reach
  */
-function nearest(pc, near) {
+function nearest(pc, near, reach) {
 	let best = null;
 	let bestScore = Infinity;
-	for (let pitch = LOW; pitch <= HIGH; pitch++) {
+	for (let pitch = reach.low; pitch <= reach.high; pitch++) {
 		if (pitch % 12 !== pc) continue;
-		const score = Math.abs(pitch - near) + (pitch - LOW) * LOW_PULL;
+		const score = leapCost(pitch, near) + (pitch - reach.low) * LOW_PULL;
 		if (score < bestScore) {
 			best = pitch;
 			bestScore = score;
@@ -164,20 +221,11 @@ function nearest(pc, near) {
 }
 
 /**
- * The fifth moving the opposite way to the guitar's boom: if the guitar's
- * fifth sits above its root, the bass takes the fifth below, and vice versa.
+ * Whether the guitar's boom goes up from its root to its fifth on this chord.
  * @param {string} name chord name
- * @param {number} root bass root pitch
- * @returns {number | null} null when that fifth is out of range
  */
-function contraryFifth(name, root) {
-	const guitarRoot = bassNote(name, 'root');
-	const guitarFifth = bassNote(name, 'fifth');
-	const guitarUp =
-		midiNote(guitarFifth.string, guitarFifth.fret) > midiNote(guitarRoot.string, guitarRoot.fret);
-
-	const below = root - (12 - fifthInterval(name));
-	const above = root + fifthInterval(name);
-	if (guitarUp) return below >= LOW ? below : null;
-	return above <= FIFTH_HIGH ? above : null;
+function guitarFifthIsAbove(name) {
+	const root = bassNote(name, 'root');
+	const fifth = bassNote(name, 'fifth');
+	return midiNote(fifth.string, fifth.fret) > midiNote(root.string, root.fret);
 }

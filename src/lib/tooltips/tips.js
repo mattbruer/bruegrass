@@ -688,7 +688,8 @@ export const TIPS = Object.freeze({
 			roots: 'Add or remove a bass singer’s line: the chord’s root, under the melody.',
 			layouts: {
 				two: 'Two parts: the melody and a line above it, the usual bluegrass duet.',
-				three: 'Three parts: a line above the melody and one below, the bluegrass trio.',
+				three:
+					'Three parts: a line above the melody and one below, the bluegrass trio. On the melody, a reed trio plays it: oboe above, clarinet on the melody, bassoon below.',
 				top: 'The melody on top, with two lines below filling out the chord.'
 			},
 			rewrite:
@@ -706,6 +707,8 @@ export const TIPS = Object.freeze({
 			'What you’re listening on. Save the EQs for each speaker or pair of headphones, and this device uses them on every song.',
 		stripEq: 'Open this strip’s EQ: shape its tone, from deep bass to bright treble.',
 		instrument: 'What this part of the tune plays on. Tap to choose another.',
+		bassVoice:
+			'What the bass plays on: our upright, a recorded upright bass plucked, or a plucked cello.',
 		send: 'How much of this instrument goes to the reverb.',
 		pan: 'Where this instrument sits, from left to right.',
 		mute: 'Silence this strip.',

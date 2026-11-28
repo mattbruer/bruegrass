@@ -7,7 +7,7 @@ import { blankBassAbc, generatedBassAbc } from './bassAbc.js';
 import { bassSongOf } from './bassSong.js';
 
 /**
- * @param {{ arrangement: any, melodyKey: any, bass: { notation: string } }} arranger
+ * @param {{ arrangement: any, melodyKey: any, bassRange: any, bass: { notation: string } }} arranger
  * @param {{ startsEmpty?: boolean }} [options] startsEmpty: an unedited line starts blank, to write by ear
  * @returns {string}
  */

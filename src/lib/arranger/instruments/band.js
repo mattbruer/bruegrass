@@ -1,14 +1,14 @@
 /**
  * The band as sound: turns a performance (performance.js) into sample
- * players and the upright's synth, playing into the mixer's channels. It
+ * players and the bass's voice, playing into the mixer's channels. It
  * doesn't decide *when* notes are queued: live playback queues them a little
  * ahead (playback/livePlayback.js), an export queues them all at once
  * (export/renderSong.js). Both get the same sound from here.
  */
-import { createUpright } from './upright.js';
+import { createBassPlayer } from './bassPlayer.js';
 import { createTuneVoice } from './tuneVoice.js';
 import { tuneInstrument } from './tuneInstruments.js';
-import { melodyPitch } from '../melody/melody.js';
+import { writtenPitch } from '../melody/melody.js';
 import { startOnTheBeat } from './soundStart.js';
 import { CHOP_ARTICULATION } from './mandolin.js';
 import { CHOP_DECAY, CHOP_FADE_OUT, chopFilter, createChopTick } from './chopSound.js';
@@ -78,7 +78,8 @@ export async function createBand(
 			Q: Math.SQRT1_2
 		}).connect(guitarInput);
 	const guitarOut = { bass: touchFilter('bass'), strum: touchFilter('strum') };
-	const upright = createUpright(Tone, await channelInput('bass'));
+	const bassPlayer = createBassPlayer(Tone, await channelInput('bass'), bass.voice, { live });
+	await bassPlayer.ready;
 	const mandolinOut = new Tone.Filter({
 		type: 'lowpass',
 		frequency: CHOP_ARTICULATION.brightness,
@@ -147,7 +148,7 @@ export async function createBand(
 	 * @param {number} at
 	 */
 	const playMelody = (note, at) =>
-		tuneVoice(note.channel).play(melodyPitch(note), note.stop - note.time, at, note.levelDb);
+		tuneVoice(note.channel).play(writtenPitch(note), note.stop - note.time, at, note.levelDb);
 
 	/** @type {Stream[]} */
 	const streams = [
@@ -197,7 +198,7 @@ export async function createBand(
 			notes: bass.notes,
 			period: bass.period,
 			/** @param {import('./upright.js').UprightNote} note @param {number} _i @param {number} at */
-			play: (note, _i, at) => upright.play(note, at)
+			play: (note, _i, at) => bassPlayer.play(note, at)
 		}
 	];
 
@@ -232,7 +233,7 @@ export async function createBand(
 				}
 				release(player);
 			}
-			upright.stop();
+			bassPlayer.stop();
 			for (const voice of tuneVoices.values()) voice.stop();
 			tuneVoices.clear();
 			// Let any fade-outs finish before removing the touch and graze filters

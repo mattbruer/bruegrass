@@ -28,9 +28,13 @@
 		return lines.length === layout.length && layout.every((id) => lines.includes(id));
 	}
 
-	/** One tap: these lines exactly; tapped again, none. @param {readonly string[]} layout */
+	/**
+	 * One tap: these lines exactly, on the layout's instruments; tapped again, none.
+	 * @param {(typeof HARMONY_LAYOUTS)[number]} layout
+	 */
 	function useLayout(layout) {
-		parts.harmonise(lead, isLayout(layout) ? [] : [...layout]);
+		if (isLayout(layout.parts)) parts.harmonise(lead, []);
+		else parts.harmonise(lead, [...layout.parts], { layout: layout.id });
 	}
 
 	/** @param {string} id */
@@ -52,7 +56,7 @@
 					class="ui-button px-2.5 py-1"
 					class:ui-button-on={isLayout(layout.parts)}
 					aria-pressed={isLayout(layout.parts)}
-					onclick={() => useLayout(layout.parts)}
+					onclick={() => useLayout(layout)}
 					use:tooltip={TIPS.melody.harmony.layouts[layout.id]}>{layout.name}</button
 				>
 			{/each}

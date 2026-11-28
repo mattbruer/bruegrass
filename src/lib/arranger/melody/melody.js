@@ -254,6 +254,17 @@ export function melodyPitch(event) {
 	return midiNote(event.string, event.fret) + Math.round(12 * Math.log2(event.rate));
 }
 
+/** The guitar sounds the tune an octave below the way it's written (and the piano roll shows it). */
+const GUITAR_SOUNDS_BELOW = 12;
+
+/**
+ * A melody event's pitch as the piano roll shows it: where any instrument but the guitar plays it.
+ * @param {MelodyEvent} event
+ */
+export function writtenPitch(event) {
+	return melodyPitch(event) + GUITAR_SOUNDS_BELOW;
+}
+
 /**
  * Pick a string and fret for each note (sorted by time), keeping the hand
  * near where it is and giving notes that sound together different strings.

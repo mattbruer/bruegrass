@@ -5,13 +5,6 @@
  */
 import { secondsPerQuarter } from '../chart/tempo.js';
 
-/*
- * bassline.js pitches use the MIDI export's numbering, where 40 is the bass's
- * open E. Sounding pitch is an octave lower: the upright's low E (E1, ~41 Hz)
- * sits an octave under the guitar's.
- */
-const SOUNDING_OFFSET = -12;
-
 /* Synth voice: warm, woody partials with no buzz */
 const PARTIALS = [1, 0.5, 0.33, 0.18, 0.1, 0.05];
 /* Plucked: the note dies away even while held; the gate decides when it's muted */
@@ -37,7 +30,7 @@ const VOLUME_DB = -4;
  */
 
 /**
- * The bass part in seconds, at the upright's sounding pitch.
+ * The bass part in seconds, at the pitch it sounds (as the piano roll shows it).
  * @param {{ notes: import('./bassline.js').BassNote[], passes: number }} part from bassPart()
  * @param {{ bpm?: number }} options
  * @returns {{ notes: UprightNote[], passes: number }} passes: how many passes the notes span
@@ -47,19 +40,11 @@ export function bassEvents({ notes, passes }, { bpm = 120 } = {}) {
 	const timed = notes.map((note) => ({
 		time: note.beat * quarter,
 		duration: note.length * note.gate * quarter,
-		pitch: uprightPitch(note.pitch),
+		pitch: note.pitch,
 		velocity: note.velocity / 127
 	}));
 	timed.sort((a, b) => a.time - b.time);
 	return { notes: timed, passes };
-}
-
-/**
- * Where a bass note sounds on the upright, from its written (file) number.
- * @param {number} pitch
- */
-export function uprightPitch(pitch) {
-	return pitch + SOUNDING_OFFSET;
 }
 
 /**

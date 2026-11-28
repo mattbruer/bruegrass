@@ -9,6 +9,8 @@ import { preparePerformance } from '../instruments/performance.js';
 import { createBand } from '../instruments/band.js';
 import { getChannel } from '../mixer/mixerGraph.svelte.js';
 import { BASS_VOICE } from '../bass/readBass.js';
+import { bassVoiceIn } from '../instruments/bassVoices.js';
+import { mixer } from '../mixer/mixer.svelte.js';
 import { createBandAlong, streamsOnReference } from './bandAlong.js';
 
 /** The mixer channels the band plays into. */
@@ -33,6 +35,7 @@ export class TranscribeBand {
 			style: arrangement.style,
 			loop: false,
 			bass: bass.written,
+			bassVoice: bassVoiceIn(mixer.channels),
 			chops: transcription.arranger.song.chops,
 			guitar: transcription.arranger.song.guitarChords
 		});

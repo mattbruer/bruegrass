@@ -11,8 +11,8 @@
  * its first line: the chart's chords didn't write it, so a chart change never
  * rewrites its bars (state/bassFollowsChart.svelte.js).
  *
- * Pitches are written as bassline.js numbers them: the bass's open E is 40,
- * E,, in ABC. Like the guitar, it sounds an octave below.
+ * Pitches are written where they sound (bassline.js): the upright's open E
+ * is E1, E,,, in ABC. Nothing transposes: the roll shows what plays.
  */
 import { bandsBassLine } from './songBass.js';
 import { barsInPlayOrder } from '../chart/chartBars.js';
@@ -24,8 +24,10 @@ import { TICKS_PER_QUARTER } from '../melody/roll/ticks.js';
  * @typedef {{
  *   sections: import('../chart/timeline.js').Section[],
  *   songKey: import('../chart/key.js').Key | null,
- *   melodyKey: { spelling: import('../theory/musicInKey.js').Key, keyText: string }
- * }} BassSong what the bass line is written from (the melody's key is the concert key)
+ *   melodyKey: { spelling: import('../theory/musicInKey.js').Key, keyText: string },
+ *   range: import('../instruments/instrumentRanges.js').RowRange
+ * }} BassSong what the bass line is written from (the melody's key is the concert key);
+ *   range: where the bass's voice plays (the band's line sits at its bottom)
  */
 
 /** The first line of a bass line written from nothing, by ear. */
@@ -34,7 +36,7 @@ const AS_PLAYED = '% bass as played';
 /** @param {BassSong} song */
 export function generatedBassAbc(song) {
 	const { sections } = song;
-	const notes = bandsBassLine(sections).map((note) => ({
+	const notes = bandsBassLine(sections, { lowest: song.range.lowest }).map((note) => ({
 		midi: note.pitch,
 		start: Math.round(note.beat * TICKS_PER_QUARTER),
 		length: Math.round(note.length * TICKS_PER_QUARTER)

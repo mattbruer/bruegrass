@@ -7,8 +7,7 @@
 	import LaneMenu from '../LaneMenu.svelte';
 	import MuteSoloButtons from '../../mixer/MuteSoloButtons.svelte';
 	import LaneVolume from '../LaneVolume.svelte';
-	import InstrumentButton from '../../mixer/instruments/InstrumentButton.svelte';
-	import { isTuneChannel } from '../../../melody/harmony/partChannels.js';
+	import ChannelInstrument from '../../mixer/instruments/ChannelInstrument.svelte';
 	import { mixer } from '../../../mixer/mixer.svelte.js';
 	import { picksTheLane } from './pickingClick.js';
 	import { BASS_VOICE } from '../../../bass/readBass.js';
@@ -40,7 +39,7 @@
 		<LaneVolume level={channel} name={lane.name} />
 	{/if}
 	<div class="instrument-row">
-		{#if channel && isTuneChannel(lane.id)}<InstrumentButton {channel} />{/if}
+		{#if channel}<ChannelInstrument {channel} />{/if}
 		<LaneMenu {transcription} {lane} />
 	</div>
 </div>
