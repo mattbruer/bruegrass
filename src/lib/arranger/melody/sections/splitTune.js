@@ -4,7 +4,8 @@
  * the tune's bars one for one (bar 1 with bar 1), and each section takes
  * its bars. A section repeated with `as` takes the bars of its first time
  * through. A pickup at the start is the first section's pickup: wherever
- * that section plays, it's sung in the beats before it.
+ * that section plays, it's sung in the beats before it. A short bar later
+ * on (the last, missing the pickup's beats) is filled out with rests.
  *
  * Only a tune written straight through can be cut this way: repeats and
  * endings would need playing out first. Things the piano roll can't write
@@ -74,12 +75,17 @@ export function hasRepeats(abc) {
  * @param {TuneBySection} split
  */
 export function splitScore(score, pickup, id, instances, barCounts, split) {
-	const write = (/** @type {import('../roll/readScore.js').ScoreBar} */ bar, isPickup = false) =>
-		writeBar(bar, barEvents(bar, score.notes, score.chords), {
+	const write = (/** @type {import('../roll/readScore.js').ScoreBar} */ bar, isPickup = false) => {
+		const whole = isPickup ? bar : wholeBar(bar);
+		const end = bar.start + bar.length;
+		const notes = score.notes.filter((note) => note.start < end);
+		const chords = score.chords.filter((chord) => chord.at < end);
+		return writeBar(whole, barEvents(whole, notes, chords), {
 			key: bar.key ?? score.key,
 			unit: score.unit,
 			pickup: isPickup
 		});
+	};
 	const tuneKey = tuneKeyText(split.header);
 	const first = instances[0]?.source;
 	if (pickup && first !== undefined) {
@@ -102,6 +108,17 @@ export function splitScore(score, pickup, id, instances, barCounts, split) {
 		);
 		split.parts[source] = { ...split.parts[source], [id]: music };
 	});
+}
+
+/**
+ * A bar as long as its time signature says, rests after its notes. A tune
+ * that ends on a short bar (the beats its opening pickup took, an old ABC
+ * habit) would otherwise make whatever follows its section a beat early.
+ * @param {import('../roll/readScore.js').ScoreBar} bar
+ */
+function wholeBar(bar) {
+	const length = (bar.meter.num * 4 * TICKS_PER_QUARTER) / bar.meter.den;
+	return bar.length < length ? { ...bar, length } : bar;
 }
 
 /**

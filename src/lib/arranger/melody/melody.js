@@ -119,8 +119,9 @@ function pickupLength(tune, notes) {
 	const after = notes.filter((note) => note.startChar >= firstBar).map((note) => note.time);
 	const meter = tune.getMeterFraction();
 	const bar = meter.den ? (meter.num * 4) / meter.den : 4;
-	// A tune of only rests has no notes to measure by, so ask abcjs
-	const pickup = after.length === 0 ? tune.getPickupLength() * 4 : Math.min(...after);
+	// With nothing to measure by (only rests, or bar 1 empty), ask abcjs
+	const firstAfter = after.length === 0 ? Infinity : Math.min(...after);
+	const pickup = firstAfter < bar ? firstAfter : tune.getPickupLength() * 4;
 	return pickup > 0 && pickup < bar - 1e-9 ? pickup : 0;
 }
 

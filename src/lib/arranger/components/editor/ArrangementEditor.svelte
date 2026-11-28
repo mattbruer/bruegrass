@@ -169,7 +169,10 @@
 
 <style>
 	/* The textarea and the copy under it lay the text out the same, character for character */
+	/* The chart is on white paper with black text whatever the theme, as on the printed sheet */
 	.chart-text {
+		background: white;
+		color: black;
 		padding: 1rem;
 		font-family: var(--font-mono);
 		font-size: var(--text-sm);
@@ -188,7 +191,7 @@
 		background: transparent;
 		box-shadow: none;
 		color: transparent;
-		caret-color: var(--color-ink);
+		caret-color: black;
 	}
 	.playing-bar {
 		color: var(--color-surface-deep);

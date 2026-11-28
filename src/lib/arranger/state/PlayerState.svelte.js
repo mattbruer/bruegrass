@@ -63,11 +63,11 @@ export class PlayerState {
 	/** Called once when this playback stops (recording saves its take then). */
 	#onStop = /** @type {(() => void) | null} */ (null);
 	/**
-	 * With the loop off, where Stop left off (quarters from bar 1 of the
-	 * song), so Play carries on from there; 0 is the start.
+	 * Where Stop left off (quarters from bar 1 of the song), so the playhead
+	 * stays there and, with the loop off, Play carries on from there; 0 is the start.
 	 */
 	resumeAt = $state(0);
-	/** This playback carries on from where it's stopped (the loop is off, and it isn't a recording). */
+	/** Stopping this playback remembers where it was (not a recording, nor a restart to move). */
 	#resumable = false;
 	/** When this playback's count-in starts (audio-clock seconds; the band's start without one). */
 	countInAt = 0;
@@ -133,7 +133,7 @@ export class PlayerState {
 			});
 			this.countInAt = this.playback.songStartsAt;
 			if (countInBars > 0) await this.#countIn(this.playback, bar, countInBars);
-			this.#resumable = once;
+			this.#resumable = passes === undefined;
 			this.#onStop = onStop ?? null;
 			const playback = this.playback;
 			const endsIn = playback.secondsLeft() + RING_OUT;
@@ -204,13 +204,15 @@ export class PlayerState {
 	}
 
 	/**
-	 * Where in the song this playback is (quarters from bar 1), or 0 once
-	 * it has played through.
+	 * Where in the song this playback is (quarters from bar 1; in a loop,
+	 * where in the loop it is), or 0 once it has played through.
 	 * @param {Playback} playback
 	 */
 	#stoppedAt(playback) {
 		const clock = playback.beats();
-		return clock ? this.#loop.startInSong + Math.max(0, clock.elapsed) : 0;
+		if (!clock) return 0;
+		const into = Math.max(0, clock.elapsed);
+		return this.#loop.startInSong + (clock.length > 0 ? into % clock.length : into);
 	}
 
 	/** Where the next Play carries on in what's about to play (quarters into it): 0 for the top. */

@@ -74,8 +74,11 @@
 	/** The sticky control bar's height: the editor scrolls into view below it. */
 	let controlsHeight = $state(0);
 
-	/** @param {string | null} id the part to edit (null: close the editor, as Back does) */
-	async function edit(id) {
+	/**
+	 * @param {string | null} id the part to edit (null: close the editor, as Back does)
+	 * @param {{ scroll?: boolean }} [options] scroll: bring the editor into view (not for a tap on the bars, which stay under your finger)
+	 */
+	async function edit(id, { scroll = true } = {}) {
 		if (id === editing) return;
 		if (id === null) return history.back();
 		if (editing) replaceState('', { editing: id });
@@ -85,7 +88,7 @@
 			pushState('', { editing: id });
 		}
 		await tick();
-		pane?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		if (scroll) pane?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 	}
 
 	/**

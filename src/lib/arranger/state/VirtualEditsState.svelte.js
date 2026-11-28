@@ -9,12 +9,16 @@
  * Bars are picked as the part is written (repeats not played out), so a
  * bar the band plays twice is one bar here; `spans` says every place it
  * sounds. Copy keeps the notes and lets go, so the next tap picks where they go
- * (on any virtual lane), and Paste lays them there.
+ * (on any virtual lane), and Paste lays them there. Moving them (dragged on
+ * the lane) moves only this part: the chords stay, and notes moved in front
+ * of their section become its pickup (virtuals/pickupReach.js).
  */
 import { BASS_VOICE, bassVoice, readBassScore } from '../bass/readBass.js';
 import { bassAbcInUse } from '../bass/bassInUse.js';
 import { playheadTicks } from '../melody/roll/playheadTicks.js';
-import { clipOf, cleared, inserted, pasted, repeated } from '../virtuals/barEdits.js';
+import { clipOf, cleared, inserted, moved, pasted, repeated } from '../virtuals/barEdits.js';
+import { barOne, pickupReach } from '../virtuals/pickupReach.js';
+import { TICKS_PER_QUARTER } from '../melody/roll/ticks.js';
 import { playedSpans } from '../virtuals/playedSpans.js';
 import { barsText } from '../virtuals/describeWhere.js';
 import { writeVoiceNotes } from './writeVoiceNotes.js';
@@ -153,6 +157,55 @@ export class VirtualEditsState {
 		);
 	}
 
+	/**
+	 * The picked bars moved this far (quarters; earlier is negative), over
+	 * what's where they land; the moved bars are picked after.
+	 * @param {number} quarters
+	 */
+	async move(quarters) {
+		const lane = this.picked?.lane;
+		const reach = lane && this.#pickupReach(quarters);
+		if (reach && !this.#arranger.melody.bySection) await this.#arranger.splitTuneIntoSections();
+		const { range, voice } = this;
+		if (!lane || !range || !voice || voice.problem || quarters === 0) return;
+		const shift = Math.round(quarters * TICKS_PER_QUARTER);
+		const label = `Move ${this.#barCount()}`;
+		const end = this.#end();
+		let landsAt = range.from + shift;
+		this.#arranger.history.edit(
+			() => {
+				const again = this.#pickupReach(quarters);
+				if (again) this.#arranger.lengthenPickup(again.source, again.quarters);
+				const now = this.voiceOf(lane) ?? voice;
+				const offset = barStart(now) - barStart(voice);
+				landsAt += offset;
+				const notes = moved(voice.score.notes, range.from, range.to, shift, end)
+					.map((note) => ({ ...note, start: note.start + offset }))
+					.filter((note) => note.start >= 0);
+				writeVoiceNotes(this.#arranger, now, notes);
+			},
+			{ label, where: { lanes: this.#lanesWith(lane), spans: this.#spans(lane, range) } }
+		);
+		this.#pickTicks(Math.max(0, landsAt), landsAt + range.to - range.from);
+	}
+
+	/**
+	 * The section whose pickup the picked bars' notes would reach into if moved this far (null: none).
+	 * @param {number} quarters
+	 */
+	#pickupReach(quarters) {
+		const { range, voice, picked } = this;
+		if (!range || !voice || !picked || picked.lane === BASS_VOICE) return null;
+		const { instances, sections } = this.#arranger.chartLayout();
+		const shift = Math.round(quarters * TICKS_PER_QUARTER);
+		const landed = clipOf(voice.score.notes, range.from, range.to).notes.map((note) => ({
+			...note,
+			start: note.start + range.from + shift
+		}));
+		const barCounts = sections.map((section) => section.measures.length);
+		return pickupReach(voice.score, instances, barCounts, range.from, landed);
+	}
+
 	/** As many empty bars as are picked, put in before them: the rest of the part moves later. */
 	insertBefore() {
 		const { range } = this;
@@ -235,4 +288,9 @@ export class VirtualEditsState {
 		const lines = this.#arranger.melody.generated.filter((part) => part.lead === lane);
 		return [lane, ...lines.map((part) => part.id)];
 	}
+}
+
+/** @param {DrawnVoice} voice where its bar 1 starts (ticks): later when a pickup bar is in front */
+function barStart(voice) {
+	return voice.score.bars[barOne(voice.score)]?.start ?? 0;
 }

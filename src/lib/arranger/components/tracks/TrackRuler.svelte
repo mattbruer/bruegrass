@@ -1,7 +1,8 @@
 <script>
 	/**
-	 * Bar numbers and section names across the top of the tracks, from where the song starts.
-	 * Zoomed far out, only every 2nd, 4th… bar is numbered.
+	 * Bar numbers and section names across the top of the tracks, from where the song starts,
+	 * with a tick on every beat (quarter notes), and on every eighth when there's room.
+	 * Zoomed far out, only every 2nd, 4th… bar is numbered, and the ticks go.
 	 */
 	import { everyNth } from '../../tracks/thinOut.js';
 
@@ -15,6 +16,12 @@
 
 	/** px between bar numbers, at least. */
 	const MIN_NUMBER_GAP = 32;
+	/** px between ticks, at least: closer than this and they're left out. */
+	const MIN_TICK_GAP = { beat: 6, eighth: 12 };
+
+	const quarterWidth = $derived(scale.toX(1) - scale.toX(0));
+	const showBeats = $derived(quarterWidth >= MIN_TICK_GAP.beat);
+	const showEighths = $derived(quarterWidth / 2 >= MIN_TICK_GAP.eighth);
 
 	const barWidth = $derived(scale.toX(bars[1]?.beats ?? 4) - scale.toX(0));
 	const numberEvery = $derived(everyNth(barWidth, MIN_NUMBER_GAP));
@@ -24,7 +31,12 @@
 		numberEvery === 1 || bar.number <= 1 || (bar.number - 1) % numberEvery === 0;
 </script>
 
-<div class="ruler">
+<div
+	class="ruler"
+	class:beats={showBeats}
+	class:eighths={showEighths}
+	style:--quarter="{quarterWidth}px"
+>
 	{#each bars as bar (bar.number)}
 		<div
 			class="bar"
@@ -68,6 +80,27 @@
 		white-space: nowrap;
 		font-size: 0.7rem;
 		line-height: 1.2;
+	}
+
+	/* Ticks along the bottom of each bar: a tile per beat (or eighth) with a line at its left */
+	.beats .bar {
+		background-image: linear-gradient(to right, var(--color-ink-faint) 1px, transparent 1px);
+		background-size: var(--quarter) 0.45rem;
+		background-position: left bottom;
+		background-repeat: repeat-x;
+	}
+
+	.eighths .bar {
+		background-image:
+			linear-gradient(to right, var(--color-ink-faint) 1px, transparent 1px),
+			linear-gradient(to right, var(--color-line) 1px, transparent 1px);
+		background-size:
+			var(--quarter) 0.45rem,
+			calc(var(--quarter) / 2) 0.25rem;
+		background-position:
+			left bottom,
+			left bottom;
+		background-repeat: repeat-x;
 	}
 
 	/* zoomed far out: a numbered bar's number runs on over the unnumbered ones after it */

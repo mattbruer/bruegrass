@@ -1,7 +1,8 @@
 /**
  * A Svelte action for the tracks' playhead: every frame, put it where the
- * band is, hide it when stopped, and keep it in view by scrolling the
- * tracks when it runs off the visible part.
+ * band is, or where Play will start from when stopped. While playing, it's
+ * kept in view by scrolling the tracks when it runs off the visible part;
+ * stopped, the lanes stay where you scrolled them.
  */
 import { onEveryFrame } from '../../audio/analysis/frameLoop.js';
 
@@ -9,8 +10,8 @@ import { onEveryFrame } from '../../audio/analysis/frameLoop.js';
 const LAND_AT = 1 / 3;
 
 /**
- * @typedef {{ timeNow: () => number, toX: (quarters: number) => number, scroller: HTMLElement | undefined, headerWidth: number }} PlayheadParams
- *   timeNow: quarter notes from bar 1, NaN when stopped; toX: pixels into the lanes
+ * @typedef {{ timeNow: () => number, startsAt: () => number, toX: (quarters: number) => number, scroller: HTMLElement | undefined, headerWidth: number }} PlayheadParams
+ *   timeNow: quarter notes from bar 1, NaN when stopped; startsAt: where Play starts from, when stopped; toX: pixels into the lanes
  * @param {HTMLElement} node the playhead line
  * @param {PlayheadParams} params
  */
@@ -19,11 +20,10 @@ export function followPlayhead(node, params) {
 
 	const stop = onEveryFrame(() => {
 		const time = current.timeNow();
-		node.hidden = !Number.isFinite(time);
-		if (node.hidden) return;
-		const x = current.toX(time);
+		const playing = Number.isFinite(time);
+		const x = current.toX(playing ? time : current.startsAt());
 		node.style.transform = `translateX(${x}px)`;
-		keepInView(x);
+		if (playing) keepInView(x);
 	});
 
 	/** @param {number} x */

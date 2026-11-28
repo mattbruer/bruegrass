@@ -46,13 +46,13 @@
 		},
 		{
 			"id": "virtuals-next",
-			"text": "Virtuals, next: move the picked bars, paste an octave down (melody onto the bass), pick bars across several lanes, Repeat ×n",
+			"text": "Virtuals, next: drag a section by its marker to move the whole song's form; snap a drag to beats; paste an octave down (melody onto the bass), pick bars across several lanes, Repeat ×n",
 			"done": false,
 			"addedAt": "2026-11-27"
 		},
 		{
 			"id": "virtuals-iphone",
-			"text": "Virtuals on a real iPhone: tap a part's lane (the roll opens there and the bar is picked), Repeat, Copy then Paste onto another lane, and Undo's caption and marks",
+			"text": "Virtuals on a real iPhone: tap a part's lane (the roll opens there and the bar is picked), drag picked bars with a finger, Repeat, Copy then Paste onto another lane, and Undo's caption and marks",
 			"done": false,
 			"addedAt": "2026-11-27"
 		},

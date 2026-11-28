@@ -1,9 +1,11 @@
 /**
  * Editing a stretch of a part at once (whole bars, picked on a Tracks lane):
- * copy it, clear it, paste or repeat it, take it out and pull the rest in,
- * or open a gap. Plain lists of notes in, a new list out, all in ticks
- * (melody/roll/ticks.js). The part's length never changes: it's the
- * chart's, so notes pushed past the end are lost (Undo brings them back).
+ * copy it, clear it, paste or repeat it, move it, or open a gap. Plain
+ * lists of notes in, a new list out, all in ticks (melody/roll/ticks.js).
+ * Laying notes somewhere replaces only what's under them, from their first
+ * note to the end of their last: the rests around them don't erase
+ * anything. The part's length never changes: it's the chart's, so notes
+ * pushed past the end are lost (Undo brings them back).
  *
  * @typedef {import('../melody/roll/editNotes.js').DrawnNote} DrawnNote
  * @typedef {{ notes: DrawnNote[], length: number }} Clip notes from 0, and how long the stretch is
@@ -40,16 +42,50 @@ export function cleared(notes, from, to) {
 }
 
 /**
- * The clip laid in at a place, over whatever was there.
+ * The clip laid in at a place, over whatever its notes cover.
  * @param {DrawnNote[]} notes
  * @param {Clip} clip
  * @param {number} at
  * @param {number} end the part's last tick
  */
 export function pasted(notes, clip, at, end) {
-	const to = Math.min(at + clip.length, end);
-	const laid = clip.notes.map((note) => ({ ...note, start: note.start + at }));
-	return sorted(fitted([...cleared(notes, at, to), ...laid], end));
+	return laidOver(
+		notes,
+		clip.notes.map((note) => ({ ...note, start: note.start + at })),
+		end
+	);
+}
+
+/**
+ * The stretch moved by `shift` ticks: it's emptied, and its notes laid in
+ * where they land. Notes landing before the part's start keep their
+ * (negative) start, for the caller to make room for or let go.
+ * @param {DrawnNote[]} notes
+ * @param {number} from
+ * @param {number} to
+ * @param {number} shift
+ * @param {number} end the part's last tick
+ */
+export function moved(notes, from, to, shift, end) {
+	const landed = clipOf(notes, from, to).notes.map((note) => ({
+		...note,
+		start: note.start + from + shift
+	}));
+	return laidOver(cleared(notes, from, to), landed, end);
+}
+
+/**
+ * Notes laid in over a part: what's under them goes, from the first one's
+ * start to the end of the last.
+ * @param {DrawnNote[]} notes
+ * @param {DrawnNote[]} laid
+ * @param {number} end
+ */
+function laidOver(notes, laid, end) {
+	if (laid.length === 0) return notes;
+	const from = Math.min(...laid.map((note) => note.start));
+	const to = Math.max(...laid.map((note) => note.start + note.length));
+	return sorted(fitted([...cleared(notes, from, to), ...laid], end));
 }
 
 /**

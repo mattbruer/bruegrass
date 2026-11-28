@@ -41,6 +41,7 @@
 	import TrackBarMenu from './TrackBarMenu.svelte';
 	import BlockLane from './BlockLane.svelte';
 	import SpanMarks from './SpanMarks.svelte';
+	import MovePickedBars from './MovePickedBars.svelte';
 	import TakeClip from './TakeClip.svelte';
 	import AudioLaneMenu from './AudioLaneMenu.svelte';
 	import CameraIcon from '../video/CameraIcon.svelte';
@@ -57,7 +58,7 @@
 	/**
 	 * @type {{
 	 *   editing: string | null,
-	 *   onEdit: (id: string | null) => void,
+	 *   onEdit: (id: string | null, options?: { scroll?: boolean }) => void,
 	 *   cycle: import('../../state/TracksCycleState.svelte.js').TracksCycleState
 	 * }}
 	 *   editing: the lane whose editor is open; onEdit(null) closes it
@@ -81,7 +82,8 @@
 
 	/**
 	 * A tap on a virtual's lane opens its piano roll and picks the bar there;
-	 * stopped, the playhead goes to the bar, so the roll shows it.
+	 * stopped, the playhead goes to the bar, so the roll shows it. The page
+	 * stays where it is, so the bars stay under your finger to drag.
 	 * @param {MouseEvent & { currentTarget: HTMLElement }} event
 	 * @param {string} id
 	 */
@@ -90,7 +92,7 @@
 		virtuals.tapAt(id, scale.start + scale.toQuarters(event.clientX - box.left));
 		const bar = virtuals.picked?.lane === id ? virtuals.spans[0] : null;
 		if (bar && !player.isPlaying) player.goTo(bar.from);
-		if (editing !== id) onEdit(id);
+		if (editing !== id) onEdit(id, { scroll: false });
 	}
 
 	/** What Undo or Redo just changed, to mark on its lanes. */
@@ -481,6 +483,15 @@
 							<BlockLane {lane} {scale} hollow={generated} />
 							{#if virtuals.picked?.lane === lane.id}
 								<SpanMarks spans={virtuals.spans} {scale} kind="picked" />
+								{#if virtuals.spans[0]}
+									<MovePickedBars
+										span={virtuals.spans[0]}
+										barStarts={bars.map((bar) => bar.start)}
+										{scale}
+										onMove={(quarters) => virtuals.move(quarters)}
+										onTap={() => virtuals.letGo()}
+									/>
+								{/if}
 							{/if}
 							{#if shown?.where?.lanes.includes(lane.id)}
 								{#key shown.count}
@@ -543,9 +554,9 @@
 
 			<div
 				class="playhead"
-				hidden
 				use:followPlayhead={{
 					timeNow: player.melodyTimeNow,
+					startsAt: () => player.resumeAt,
 					toX: scale.toX,
 					scroller,
 					headerWidth: HEADER_WIDTH
@@ -882,9 +893,5 @@
 		margin-left: -1px;
 		background: var(--color-danger);
 		pointer-events: none;
-	}
-
-	.playhead[hidden] {
-		display: none;
 	}
 </style>

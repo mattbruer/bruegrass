@@ -331,6 +331,31 @@ export class Arranger {
 		);
 	}
 
+	/**
+	 * A section's pickup made at least this long, for notes moved in front
+	 * of it: its notes stay at its end, a rest before them; a voice with
+	 * none rests.
+	 * @param {string} source the section
+	 * @param {number} quarters
+	 */
+	lengthenPickup(source, quarters) {
+		const line = this.melody.bySection;
+		const pickup = line?.pickups[source];
+		const had = pickup?.quarters ?? 0;
+		if (!line || quarters <= had) return;
+		const rest = this.#tuneLayout(unitOfHeader(line.header))
+			.pickupRests(quarters - had)
+			.replace(/\|\s*$/, '')
+			.trim();
+		const voices = Object.fromEntries(
+			Object.entries(pickup?.voices ?? {}).map(([id, bar]) => [id, `${rest} ${bar.trim()}`])
+		);
+		this.melody.bySection = {
+			...line,
+			pickups: { ...line.pickups, [source]: { quarters, voices } }
+		};
+	}
+
 	/** The bass line by section too, unless it was written by ear from nothing. */
 	splitBassIntoSections() {
 		const own = this.#bandsOwnBass();

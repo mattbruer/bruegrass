@@ -530,6 +530,7 @@ export const TIPS = Object.freeze({
 			clear: 'Empty these bars (Delete).',
 			insert:
 				'Put as many empty bars as are picked in before them, and push the rest of this part later. Notes pushed past the end are lost (Undo brings them back).',
+			drag: 'Drag these bars along the lane to move them; they snap to the bar lines. Only this part moves: the chords stay. Notes dragged in front of their section become its pickup, sung before it wherever it plays. Tap to let go.',
 			done: 'Done with these bars (Esc).',
 			playedAgain:
 				'The part is written with a repeat, so the band plays these bars more than once: a change here is heard every time.',
