@@ -337,10 +337,29 @@ export function readTuneText(text) {
  */
 function partOf(tune, voice, source, index, fill) {
 	const own = tune.parts[source]?.[voice];
-	if (own !== undefined) return own.trim();
-	if (index < 0) return '';
+	if (index < 0) return own?.trim() ?? '';
 	const rests = fill.restsFor(index).trim();
-	return voice === MELODY_VOICE ? rests : rests.replace(/"[^"]*"/g, '');
+	const restsHere = voice === MELODY_VOICE ? rests : rests.replace(/"[^"]*"/g, '');
+	return own === undefined ? restsHere : withRestsToEnd(own.trim(), restsHere);
+}
+
+/**
+ * A section's tune with the chart's rests after it for any bars it's short
+ * of, so the sections after it (and a pickup laid before one) stay on their bars.
+ * @param {string} own its bars
+ * @param {string} rests the whole section as rests
+ */
+function withRestsToEnd(own, rests) {
+	const missing = barsIn(rests).slice(barsIn(own).length);
+	return missing.length === 0 ? own : `${own}\n${missing.join(' | ')} |`;
+}
+
+/** @param {string} music bars separated by `|` */
+function barsIn(music) {
+	return music
+		.split('|')
+		.map((bar) => bar.trim())
+		.filter(Boolean);
 }
 
 /**
