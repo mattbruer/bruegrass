@@ -8,7 +8,7 @@
  */
 import { sliceForPass } from './takeTiming.js';
 import { prepareStretchSources, startStretchSource } from '$lib/audio/stretch/stretchSource.js';
-import { nativeContextOf, nativeNodeOf } from '$lib/audio/nativeContext.js';
+import { keptOpen, nativeContextOf, nativeNodeOf } from '$lib/audio/nativeContext.js';
 import { EDGE_FADE } from './clips.js';
 import { dbToGain } from './clipLevel.js';
 
@@ -101,7 +101,11 @@ export async function createTakePlayback(Tone, clips, pass, channelInput) {
 				duration
 			});
 			source.node.connect(nativeNodeOf(level));
-			return source.stop;
+			const letGo = keptOpen(level, at, at + duration);
+			return () => {
+				source.stop();
+				letGo();
+			};
 		}
 		const source = audio.createBufferSource();
 		source.buffer = clip.buffer;

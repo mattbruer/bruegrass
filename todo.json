@@ -9,6 +9,12 @@
 	],
 	"suggestions": [
 		{
+			"id": "takes-key-by-ear",
+			"text": "Takes in another key or tempo: listen to a real take after the fix (it was silent everywhere before), on the Mac in Safari and on a real iPhone; /dev/stretch shows the levels",
+			"done": false,
+			"addedAt": "2026-11-27"
+		},
+		{
 			"id": "song-bars-check",
 			"text": "Whole-song Take out / Insert: try it on a song with guitar and mandolin changes, a ritard and recorded takes (checked in Node only), and on a real iPhone",
 			"done": false,

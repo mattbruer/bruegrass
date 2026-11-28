@@ -33,3 +33,31 @@ export function nativeNodeOf(node) {
 	}
 	return native;
 }
+
+/**
+ * Keep one of Tone's nodes passing sound on while a native node plays into
+ * it. Tone's context only connects a node onward while something it knows
+ * of is playing into it (standardized-audio-context's "passive" nodes), and
+ * it can't see a native node, so without this the native sound stops there,
+ * silently, in every browser. A silent source of its own (a constant of 0,
+ * adding nothing) plays into the node for that long.
+ * @param {AudioNode} node one of Tone's context's nodes
+ * @param {number} from audio-clock time
+ * @param {number} until
+ * @returns {() => void} lets go early (playback stopped)
+ */
+export function keptOpen(node, from, until) {
+	const silence = node.context.createConstantSource();
+	silence.offset.value = 0;
+	silence.connect(node);
+	silence.start(from);
+	silence.stop(until);
+	silence.onended = () => silence.disconnect();
+	return () => {
+		try {
+			silence.stop();
+		} catch {
+			// already stopped
+		}
+	};
+}
