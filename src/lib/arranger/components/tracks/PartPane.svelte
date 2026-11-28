@@ -23,7 +23,6 @@
 	 *   clock: { playing: boolean, quarters: () => number, seek?: (quarters: number) => void },
 	 *   view: string,
 	 *   bassStartsEmpty?: boolean,
-	 *   keyMenu?: boolean,
 	 *   pickupBar?: boolean,
 	 *   onClose?: () => void,
 	 *   onPick?: (voice: string) => void
@@ -39,7 +38,6 @@
 		clock,
 		view = $bindable(),
 		bassStartsEmpty = false,
-		keyMenu = true,
 		pickupBar = false,
 		onClose,
 		onPick
@@ -84,7 +82,6 @@
 			{voice}
 			{clock}
 			{bassStartsEmpty}
-			{keyMenu}
 			{pickupBar}
 			{onPick}
 			view={view === 'tab' ? 'tab' : 'roll'}

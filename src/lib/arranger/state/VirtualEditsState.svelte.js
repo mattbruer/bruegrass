@@ -14,7 +14,7 @@
 import { BASS_VOICE, bassVoice, readBassScore } from '../bass/readBass.js';
 import { bassAbcInUse } from '../bass/bassInUse.js';
 import { playheadTicks } from '../melody/roll/playheadTicks.js';
-import { clipOf, cleared, inserted, pasted, removed, repeated } from '../virtuals/barEdits.js';
+import { clipOf, cleared, inserted, pasted, repeated } from '../virtuals/barEdits.js';
 import { playedSpans } from '../virtuals/playedSpans.js';
 import { barsText } from '../virtuals/describeWhere.js';
 import { writeVoiceNotes } from './writeVoiceNotes.js';
@@ -151,16 +151,6 @@ export class VirtualEditsState {
 		this.#change(`Clear ${this.#barCount()}`, range.from, range.to, (notes) =>
 			cleared(notes, range.from, range.to)
 		);
-	}
-
-	/** The picked bars taken out, the rest of the part pulled in to close the gap (the chords stay). */
-	takeOut() {
-		const { range } = this;
-		if (!range) return;
-		this.#change(`Take out ${this.#barCount()}`, range.from, this.#end(), (notes) =>
-			removed(notes, range.from, range.to)
-		);
-		this.letGo();
 	}
 
 	/** As many empty bars as are picked, put in before them: the rest of the part moves later. */

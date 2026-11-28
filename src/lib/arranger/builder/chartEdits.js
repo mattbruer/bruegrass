@@ -11,11 +11,14 @@
 import { lyricLines, lyricsFromLines } from '../chart/sectionLyrics.js';
 import { splitMark } from '../chart/analysisMarks.js';
 import { splitHit } from '../chart/hits.js';
+import { NO_CHORD } from '../chart/noChord.js';
 
 /* Characters that would break the chart's syntax in a section's name */
 const NOT_IN_NAME = /["\n]/g;
 /** A key named mid-bar, written in front of the chord it starts on. */
 const LEADING_FIELDS = /^(\s*\[[^\]]*\])*/;
+/** The section added after a repeated last section to hold new bars. */
+const ENDING_NAME = 'Ending';
 
 /**
  * @param {WrittenChart} chart
@@ -79,6 +82,22 @@ export function insertBar(chart, place, chords) {
 		const section = copy.sections[place.section];
 		section.bars.splice(place.bar, 0, { chords, fields: [] });
 		section.lyrics = shiftedWords(section.lyrics, place.bar, 1);
+	});
+}
+
+/**
+ * The song a bar longer: a bar of N.C. on its end, for chords or silence.
+ * A last section that repeats another has no bars of its own, so it goes in
+ * a new section after it.
+ * @param {WrittenChart} chart
+ */
+export function addBarAtEnd(chart) {
+	const last = chart.sections.length - 1;
+	if (last < 0) return chart;
+	const bar = { chords: [NO_CHORD], fields: [] };
+	if (chart.sections[last].repeats) return addSection(chart, last, ENDING_NAME, [bar]);
+	return changed(chart, (copy) => {
+		copy.sections[last].bars.push(bar);
 	});
 }
 

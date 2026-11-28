@@ -64,21 +64,6 @@ export function repeated(notes, from, to, end) {
 }
 
 /**
- * The stretch taken out, and everything after it pulled in to close the gap.
- * @param {DrawnNote[]} notes
- * @param {number} from
- * @param {number} to
- */
-export function removed(notes, from, to) {
-	const gap = to - from;
-	return sorted(
-		cleared(notes, from, to).map((note) =>
-			note.start >= to ? { ...note, start: note.start - gap } : note
-		)
-	);
-}
-
-/**
  * Empty time opened at a place, everything from there on pushed later.
  * @param {DrawnNote[]} notes
  * @param {number} at

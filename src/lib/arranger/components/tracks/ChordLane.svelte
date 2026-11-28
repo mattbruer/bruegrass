@@ -9,7 +9,8 @@
 	 * along the boxes, Enter keeps them, Escape leaves the bar as it was. A
 	 * box is checked as you leave it, and a chord the band can't play isn't
 	 * kept: the bar stays open and says why. The host says what the bars
-	 * hold and writes what's kept.
+	 * hold and writes what's kept. With `addBar`, a + Bar cell after the last
+	 * bar makes the song a bar longer.
 	 */
 	import { tick } from 'svelte';
 	import { changesIn, placesFor, slotsFromPlaces } from '../../transcription/barChords.js';
@@ -30,12 +31,14 @@
 	 *   isHeld: (bar: LaneBar) => boolean,
 	 *   setChords: (bar: LaneBar, typed: (string | null)[]) => string,
 	 *   scale: ReturnType<typeof import('../../tracks/trackScale.js').trackScale>,
-	 *   label?: (name: string) => string
+	 *   label?: (name: string) => string,
+	 *   addBar?: { start: number, beats: number, add: () => void }
 	 * }}
 	 *   label: how a chord is written on its chip (the Tracks page shows the key change; typing still takes the chart's own chords);
-	 *   setChords: writes a bar's boxes, one slot per beat; returns why it couldn't ('' : kept)
+	 *   setChords: writes a bar's boxes, one slot per beat; returns why it couldn't ('' : kept);
+	 *   addBar: where the + Bar cell sits, and what it does
 	 */
-	let { bars, slotsOf, isHeld, setChords, scale, label = (name) => name } = $props();
+	let { bars, slotsOf, isHeld, setChords, scale, label = (name) => name, addBar } = $props();
 
 	/** @type {number | null} the bar open for typing */
 	let editing = $state(null);
@@ -171,6 +174,18 @@
 			</button>
 		{/if}
 	{/each}
+	{#if addBar}
+		<button
+			type="button"
+			class="bar add"
+			style:left="{scale.toX(addBar.start)}px"
+			style:width="{addBar.beats * quarter}px"
+			onclick={addBar.add}
+			use:tooltip={TIPS.chordLane.addBar}
+		>
+			<span class="chip">+ Bar</span>
+		</button>
+	{/if}
 </div>
 
 <style>
@@ -204,6 +219,19 @@
 		border: 1px solid var(--color-line);
 		border-radius: var(--corner-small);
 		background: var(--color-raised);
+	}
+
+	.add {
+		cursor: pointer;
+	}
+
+	.add .chip {
+		left: 2px;
+		right: 2px;
+		justify-content: center;
+		color: var(--color-accent);
+		border: 1px dashed var(--color-accent);
+		background: transparent;
 	}
 
 	.chip.unknown {

@@ -5,7 +5,9 @@
  * its tune (melody/sections/barsFollowChart.js), and bars whose chords
  * changed get the chart's chords as the tune's chord symbols
  * (melody/chordsFollowChart.js), and the harmony parts are written again
- * in those bars (melody/harmonyFollowsChords.js). Cutting, copying and
+ * in those bars (melody/harmonyFollowsChords.js). A tune kept whole is
+ * cut into sections when a section starts playing another again (`as`),
+ * against the chart it was written for, so the copy plays its tune. Cutting, copying and
  * reordering need nothing here: the tune is made from the chart's sections
  * each time. Call once from the arranger's layout,
  * which owns the effect.
@@ -22,6 +24,7 @@ export function keepTuneWithChart(arranger) {
 	let barsBefore = untrack(() => barKeys(arranger));
 	let song = untrack(() => arranger.songsLoaded);
 	let chordsBefore = untrack(() => chordKeys(arranger));
+	let layoutBefore = untrack(() => layoutOf(arranger));
 	$effect(() => {
 		const after = sectionInstances(arranger.arrangement.text);
 		const barsAfter = barKeys(arranger);
@@ -30,6 +33,10 @@ export function keepTuneWithChart(arranger) {
 		song = arranger.songsLoaded;
 		untrack(() => {
 			if (sameSong) arranger.followRenames(before);
+			const layoutAfter = layoutOf(arranger);
+			if (sameSong && layoutBefore && playsAgain(after) > playsAgain(layoutBefore.instances))
+				arranger.splitTuneIntoSections(layoutBefore);
+			if (layoutAfter) layoutBefore = layoutAfter;
 			if (barsAfter) {
 				if (barsBefore && sameSong) arranger.followBars(barsBefore);
 				barsBefore = barsAfter;
@@ -46,6 +53,22 @@ export function keepTuneWithChart(arranger) {
 		});
 		before = after;
 	});
+}
+
+/**
+ * The chart's sections as it is now (null while it can't be read).
+ * @param {import('./Arranger.svelte.js').Arranger} arranger
+ */
+function layoutOf(arranger) {
+	return arranger.arrangement.readError ? null : arranger.chartLayout();
+}
+
+/**
+ * How many sections play one that came before (`as`, or a second line of the same name).
+ * @param {import('../melody/sections/tuneBySection.js').SectionInstance[]} instances
+ */
+function playsAgain(instances) {
+	return instances.length - new Set(instances.map((instance) => instance.source)).size;
 }
 
 /**

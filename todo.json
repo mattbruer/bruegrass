@@ -9,6 +9,18 @@
 	],
 	"suggestions": [
 		{
+			"id": "as-copies-tune",
+			"text": "`\"Verse 2\" as Verse` on a song whose tune was kept whole: the tune is cut into sections then, so the copy sings it with its own words. Try it on your own songs (Oh! Susanna, Amazing Grace) and say if the words land",
+			"done": false,
+			"addedAt": "2026-11-28"
+		},
+		{
+			"id": "bars-past-end-auto",
+			"text": "Bars past the end on Tracks: recording, drawing notes or dropping a clip past the song's end adds the bars by itself (as Logic does); try the Band lane's + Bar (an N.C. bar on the end) first",
+			"done": false,
+			"addedAt": "2026-11-27"
+		},
+		{
 			"id": "takes-key-by-ear",
 			"text": "Takes in another key or tempo: listen to a real take after the fix (it was silent everywhere before), on the Mac in Safari and on a real iPhone; /dev/stretch shows the levels",
 			"done": false,
@@ -40,7 +52,7 @@
 		},
 		{
 			"id": "virtuals-iphone",
-			"text": "Virtuals on a real iPhone: tap bars on a part's lane, Repeat, Copy then Paste onto another lane, Take out, and Undo's caption and marks",
+			"text": "Virtuals on a real iPhone: tap a part's lane (the roll opens there and the bar is picked), Repeat, Copy then Paste onto another lane, and Undo's caption and marks",
 			"done": false,
 			"addedAt": "2026-11-27"
 		},

@@ -68,6 +68,11 @@ import { tuneReader } from '../melody/abcjs.js';
 import { writeBar } from '../melody/roll/writeBar.js';
 import { TICKS_PER_QUARTER } from '../melody/roll/ticks.js';
 
+/**
+ * @typedef {{ instances: import('../melody/sections/tuneBySection.js').SectionInstance[], sections: import('../chart/timeline.js').Section[] }} ChartLayout
+ *   the chart's sections as read, and which section each plays (`as`), in the same order
+ */
+
 export class Arranger {
 	arrangement = new ArrangementState();
 	loop = new LoopState(this.arrangement);
@@ -276,19 +281,20 @@ export class Arranger {
 	/**
 	 * Keep the tune by section: cut the whole tune at the chart's sections,
 	 * so each section owns its bars from now on.
+	 * @param {ChartLayout} [layout] the chart the tune was written for (the chart as it is now)
 	 * @returns {Promise<string>} why it couldn't be ('' when it was)
 	 */
-	async splitTuneIntoSections() {
+	async splitTuneIntoSections(layout) {
 		await abcjsReady();
 		const { melody, arrangement } = this;
 		// A transcription's tune follows the recording bar for bar: arranging it is a new song
 		if (melody.bySection || this.song.reference) return '';
-		if (!arrangement.isPlayable) return 'Fix the chart first.';
+		if (!layout && !arrangement.isPlayable) return 'Fix the chart first.';
 		if (!melody.tune) return 'There is no tune to split yet.';
-		const instances = sectionInstances(arrangement.text);
-		const barCounts = arrangement.sections.map((section) => section.measures.length);
+		const { instances, sections } = layout ?? this.chartLayout();
+		const barCounts = sections.map((section) => section.measures.length);
 		const { tune, problem } = hasRepeats(melody.notation)
-			? this.#splitPlayedOut(instances)
+			? this.#splitPlayedOut(instances, sections)
 			: splitTune(melody.notation, melody.tune, instances, barCounts);
 		if (!tune) return `The tune can't be split: ${problem}`;
 		melody.bySection = tune;
@@ -296,11 +302,20 @@ export class Arranger {
 		return '';
 	}
 
+	/** @returns {ChartLayout} the chart's sections as read now, and which section each plays */
+	chartLayout() {
+		return {
+			instances: sectionInstances(this.arrangement.text),
+			sections: this.arrangement.sections
+		};
+	}
+
 	/**
 	 * The tune's repeats and endings played out, then cut into sections.
 	 * @param {import('../melody/sections/tuneBySection.js').SectionInstance[]} instances
+	 * @param {import('../chart/timeline.js').Section[]} sections
 	 */
-	#splitPlayedOut(instances) {
+	#splitPlayedOut(instances, sections) {
 		const { melody, arrangement } = this;
 		if (!melody.line) return { tune: null, problem: 'It has no notes to play.' };
 		return splitPlayedOut(
@@ -308,7 +323,7 @@ export class Arranger {
 			melody.tune,
 			melody.line,
 			instances,
-			barsInPlayOrder(arrangement.sections),
+			barsInPlayOrder(sections),
 			{
 				songKey: arrangement.key,
 				spelling: this.melodyKey.spelling

@@ -2,30 +2,20 @@
 	/**
 	 * The picked bars' tools, in the Tracks page's control bar so they stay
 	 * in view on a phone: Repeat (Logic's ⌘R: again and again), Copy and
-	 * Paste (onto any virtual's lane), Clear, Take out (the rest pulled in),
-	 * Insert (empty bars, the rest pushed on), the notes in the piano roll,
-	 * and Done. Keys on a computer: R repeats, ⌘C and ⌘V, Delete clears, Esc lets go.
-	 * `onEdit` opens a part's editor.
+	 * Paste (onto any virtual's lane), Clear, Insert (empty bars, the rest
+	 * pushed on) and Done. Keys on a computer: R repeats, ⌘C and ⌘V, Delete
+	 * clears, Esc lets go.
 	 */
 	import { useArranger } from '../../state/context.js';
 	import { isTyping } from '$lib/utils/isTyping.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 
-	/** @type {{ onEdit: (lane: string) => void }} */
-	let { onEdit } = $props();
-
-	const { virtuals, parts, player } = useArranger();
+	const { virtuals, parts } = useArranger();
 	const tips = TIPS.tracks.virtuals;
 
 	const picked = $derived(virtuals.picked);
 	const playedAgain = $derived(virtuals.spans.length - 1);
-
-	function editNotes() {
-		if (!picked) return;
-		if (!player.isPlaying && virtuals.spans[0]) player.goTo(virtuals.spans[0].from);
-		onEdit(picked.lane);
-	}
 
 	/** @param {KeyboardEvent} event */
 	function onKeydown(event) {
@@ -89,24 +79,12 @@
 			<button
 				type="button"
 				class="ui-button px-3 py-1.5"
-				onclick={() => virtuals.takeOut()}
-				use:tooltip={tips.takeOut}>Take out</button
-			>
-			<button
-				type="button"
-				class="ui-button px-3 py-1.5"
 				onclick={() => virtuals.insertBefore()}
 				use:tooltip={tips.insert}>Insert</button
 			>
 		</div>
 
 		<div class="cluster">
-			<button
-				type="button"
-				class="ui-button px-3 py-1.5"
-				onclick={editNotes}
-				use:tooltip={tips.editNotes}>Notes…</button
-			>
 			<button
 				type="button"
 				class="ui-button px-3 py-1.5 ui-button-primary"

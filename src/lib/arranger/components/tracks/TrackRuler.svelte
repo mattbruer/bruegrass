@@ -29,6 +29,7 @@
 		<div
 			class="bar"
 			class:pickup={bar.number === 0}
+			class:spare={bar.spare}
 			class:thinned={numberEvery > 1}
 			class:unnumbered={!numbered(bar)}
 			style:left="{scale.toX(bar.start)}px"
@@ -84,8 +85,17 @@
 		font-variant-numeric: tabular-nums;
 	}
 
-	.pickup .number {
+	.pickup .number,
+	.spare .number {
 		color: var(--color-ink-faint);
+	}
+
+	.spare {
+		background: var(--color-surface-deep);
+	}
+
+	.spare.thinned {
+		overflow: hidden;
 	}
 
 	.section {

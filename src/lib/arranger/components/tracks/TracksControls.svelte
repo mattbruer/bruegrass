@@ -3,12 +3,12 @@
 	 * The Tracks page's control bar, like Transcribe's: where you are (Play,
 	 * back to the start, the clock), Record (on the armed audio lane, after
 	 * the count-in), how it sounds (the click, the tempo), the editor and the mixer, Undo and Zoom, and the
-	 * picked clip's or bars' tools under them (`onEdit` opens a part's editor). Pictures move on hover, or once on a tap (animateKeys.js). It stays
+	 * picked clip's or bars' tools under them. Pictures move on hover, or once on a tap (animateKeys.js). It stays
 	 * in view under the top bar (`height`: how tall it is, for what scrolls
 	 * under it). Space plays and stops.
 	 */
-	/** @type {{ height?: number, onEdit: (lane: string) => void }} */
-	let { height = $bindable(0), onEdit } = $props();
+	/** @type {{ height?: number }} */
+	let { height = $bindable(0) } = $props();
 
 	import { useArranger } from '../../state/context.js';
 	import { rulerBars } from '../../tracks/ruler.js';
@@ -178,7 +178,7 @@
 		</div>
 	</div>
 	<ClipTools />
-	<VirtualTools {onEdit} />
+	<VirtualTools />
 </div>
 
 <style>

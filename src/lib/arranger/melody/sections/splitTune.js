@@ -90,7 +90,7 @@ export function splitScore(score, pickup, id, instances, barCounts, split) {
 	}
 	let at = pickup;
 	instances.forEach(({ source }, index) => {
-		const bars = score.bars.slice(at, at + barCounts[index]);
+		const bars = withRestsToFill(score.bars.slice(at, at + barCounts[index]), barCounts[index]);
 		at += barCounts[index];
 		if (split.parts[source]?.[id] !== undefined || !hasNotes(score, bars)) return;
 		const music = barLines(
@@ -102,6 +102,25 @@ export function splitScore(score, pickup, id, instances, barCounts, split) {
 		);
 		split.parts[source] = { ...split.parts[source], [id]: music };
 	});
+}
+
+/**
+ * A section's bars, as many as the chart has: a tune that ends sooner gets
+ * empty bars like its last, so the sections after it stay on their bars.
+ * @param {import('../roll/readScore.js').ScoreBar[]} bars
+ * @param {number} count
+ */
+function withRestsToFill(bars, count) {
+	const last = bars.at(-1);
+	if (!last || bars.length >= count) return bars;
+	const rests = Array.from({ length: count - bars.length }, (_, i) => ({
+		...last,
+		start: last.start + last.length * (i + 1),
+		from: null,
+		to: null,
+		keyText: undefined
+	}));
+	return [...bars, ...rests];
 }
 
 /**

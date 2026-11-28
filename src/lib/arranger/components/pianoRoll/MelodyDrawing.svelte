@@ -10,8 +10,7 @@
 	 * grid's picked lane) and what to follow (`clock`: a recording's place in
 	 * the song, in quarters; with `seek`, a click on the roll's ruler plays
 	 * from there), and have an unedited bass start empty
-	 * (`bassStartsEmpty`, to write by ear) instead of showing the band's own,
-	 * and leave out the Key menu when it has its own (`keyMenu`).
+	 * (`bassStartsEmpty`, to write by ear) instead of showing the band's own.
 	 *
 	 * In the arranger (no `clock`) a tempo lane sits above the roll, to
 	 * draw tempo changes (a ritard at the end); on a recording the
@@ -60,7 +59,6 @@
 	 *   clock?: { playing: boolean, quarters: () => number, seek?: (quarters: number) => void },
 	 *   bassStartsEmpty?: boolean,
 	 *   pickupQuarters?: number,
-	 *   keyMenu?: boolean,
 	 *   view?: 'roll' | 'tab',
 	 *   pickupBar?: boolean,
 	 *   onPick?: (voice: string) => void
@@ -71,7 +69,6 @@
 		clock,
 		bassStartsEmpty = false,
 		pickupQuarters = 0,
-		keyMenu = true,
 		view = 'roll',
 		pickupBar = false,
 		onPick
@@ -290,7 +287,7 @@
 				<p class="mt-2 text-sm text-ink-soft">{drawing.problem}</p>
 			{/if}
 		{:else}
-			<RollToolbar {drawing} {keyMenu} />
+			<RollToolbar {drawing} />
 			<PianoRoll
 				score={drawing.score}
 				notes={drawing.notes}

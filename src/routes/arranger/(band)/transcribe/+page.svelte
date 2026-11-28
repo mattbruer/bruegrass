@@ -236,7 +236,6 @@
 				clock={transcriptionClock}
 				bind:view={settings.transcribe.bottomView}
 				bassStartsEmpty
-				keyMenu={false}
 				pickupBar={transcription.pickupBar}
 				onPick={(id) => (transcription.lane = id)}
 			/>

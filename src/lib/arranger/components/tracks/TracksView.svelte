@@ -11,8 +11,8 @@
 	 * clips (tap one to edit it). Names stay
 	 * put while the lanes scroll sideways together under the playhead. A
 	 * virtual's (a part written with the piano roll) name opens its editor
-	 * (`onEdit`); a tap on its lane picks bars to edit there (VirtualTools),
-	 * and moves an open editor to it. What Undo or Redo just changed is
+	 * (`onEdit`); a tap on its lane opens it there and picks the bar for
+	 * the bar tools (VirtualTools). What Undo or Redo just changed is
 	 * marked on its lanes, and scrolled to. The Band lane is the chart's chords, typed bar by
 	 * bar; the Guitar's and Mandolin's lanes are those chords as they play
 	 * them: the lane's name, or a chord on it, opens how it's played there.
@@ -26,7 +26,8 @@
 	import { onBarLines } from '../../transcription/cycle.js';
 	import { bassPart } from '../../bass/songBass.js';
 	import { voiceChannels } from '../../melody/harmony/partChannels.js';
-	import { rulerBars, rulerSpan } from '../../tracks/ruler.js';
+	import { rulerBars, rulerSpan, spareBars } from '../../tracks/ruler.js';
+	import { addBarAtEnd } from '../../builder/chartEdits.js';
 	import { PIXELS_PER_QUARTER, trackScale } from '../../tracks/trackScale.js';
 	import { followPlayhead } from '../../tracks/followPlayhead.js';
 	import { audioScale } from '../../tracks/audioScale.js';
@@ -79,15 +80,17 @@
 	} = useArranger();
 
 	/**
-	 * A tap on a virtual's lane picks the bar there; an editor open on another part follows it.
+	 * A tap on a virtual's lane opens its piano roll and picks the bar there;
+	 * stopped, the playhead goes to the bar, so the roll shows it.
 	 * @param {MouseEvent & { currentTarget: HTMLElement }} event
 	 * @param {string} id
 	 */
 	function tapVirtual(event, id) {
 		const box = event.currentTarget.getBoundingClientRect();
 		virtuals.tapAt(id, scale.start + scale.toQuarters(event.clientX - box.left));
-		const open = lanes.find((lane) => lane.id === editing);
-		if (open?.kind === 'notes' && open.id !== id) onEdit(id);
+		const bar = virtuals.picked?.lane === id ? virtuals.spans[0] : null;
+		if (bar && !player.isPlaying) player.goTo(bar.from);
+		if (editing !== id) onEdit(id);
 	}
 
 	/** What Undo or Redo just changed, to mark on its lanes. */
@@ -120,6 +123,9 @@
 	const TEMPO_LANE_HEIGHT = 44;
 
 	const bars = $derived(rulerBars(arrangement.sections, player.songStart));
+	/** The song's bars, then empty ones past its end to add bars into. */
+	const rulerWithSpares = $derived([...bars, ...spareBars(bars)]);
+	const songEnd = $derived(rulerSpan(bars).end);
 	const band = $derived(
 		bandLanes({
 			bass: bassPart(arrangement.sections, {
@@ -137,7 +143,10 @@
 	const lanes = $derived(orderedLanes([...band, ...audioLanes], song.laneOrder));
 	const zoom = $derived(settings.tracks.zoom);
 	const scale = $derived(
-		trackScale(spanWithClips(rulerSpan(bars), audioLanes), PIXELS_PER_QUARTER * zoom.across)
+		trackScale(
+			spanWithClips(rulerSpan(rulerWithSpares), audioLanes),
+			PIXELS_PER_QUARTER * zoom.across
+		)
 	);
 	/** Where audio sits across the lanes (seconds, bent by the tempo lane). */
 	const place = $derived(audioScale(scale, arrangement.clock));
@@ -183,6 +192,16 @@
 		return '';
 	}
 
+	/** The Band lane's + Bar cell: in the first bar past the end, adding a bar of N.C. */
+	const addBar = $derived({
+		start: songEnd,
+		beats: bars.at(-1)?.beats ?? 4,
+		add: () => history.edit(() => arrangement.editWritten(addBarAtEnd), { label: 'Add a bar' })
+	});
+
+	/** Past the song's end is shaded, after the + Bar cell's bar. */
+	const shadeFrom = $derived(addBar.start + addBar.beats);
+
 	/** @param {string} name */
 	async function addInst(name) {
 		const id = await parts.add(name);
@@ -214,7 +233,7 @@
 	const menuBar = $derived(bars.find((bar) => bar.number === menuBarNumber) ?? null);
 
 	/**
-	 * A click on a bar's number opens its menu; anywhere else plays from that spot.
+	 * A click on a bar's number opens its menu; anywhere else in the song plays from that spot.
 	 * @param {MouseEvent & { currentTarget: HTMLElement }} event
 	 */
 	function clickRuler(event) {
@@ -222,7 +241,8 @@
 		const bar = Number(/** @type {HTMLElement | null} */ (number)?.dataset.bar);
 		if (bar > 0) return (menuBarNumber = bar);
 		const box = event.currentTarget.getBoundingClientRect();
-		player.goTo(scale.toQuarters(event.clientX - box.left) + scale.start);
+		const quarters = scale.toQuarters(event.clientX - box.left) + scale.start;
+		if (quarters < songEnd) player.goTo(quarters);
 	}
 
 	/** A lane being dragged by its grip: which, and where it would drop (an index, and its line's height). */
@@ -298,7 +318,7 @@
 			<!-- svelte-ignore a11y_click_events_have_key_events (Home and the clock get there by keyboard) -->
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div class="ruler" onclick={clickRuler} use:tooltip={TIPS.tracks.ruler}>
-				<TrackRuler {bars} {scale} />
+				<TrackRuler bars={rulerWithSpares} {scale} />
 				{#if menuBar}
 					<TrackBarMenu
 						bar={menuBar}
@@ -441,6 +461,7 @@
 							{setChords}
 							label={(name) => arrangement.concertName(name)}
 							{scale}
+							{addBar}
 						/>
 					</div>
 				{:else}
@@ -501,6 +522,12 @@
 					use:tooltip={TIPS.tracks.addVideoLane}>+ A/V</button
 				>
 			</div>
+
+			<div
+				class="past-end"
+				style:left="calc(var(--header-width) + {scale.toX(shadeFrom)}px)"
+				style:width="{scale.width - scale.toX(shadeFrom)}px"
+			></div>
 
 			{#if cycle.on && cycle.region}
 				<div
@@ -802,6 +829,16 @@
 	.ruler {
 		position: relative;
 		cursor: pointer;
+	}
+
+	/* Past the song's last bar and the + Bar cell: room to add bars into, dimmed */
+	.past-end {
+		position: absolute;
+		top: calc(var(--cycle-row-height) + var(--ruler-height));
+		bottom: 0;
+		z-index: 1;
+		background: color-mix(in oklab, var(--color-surface-deep) 55%, transparent);
+		pointer-events: none;
 	}
 
 	/* A lane fills its row, which is as tall as its header, so the dividers line up */

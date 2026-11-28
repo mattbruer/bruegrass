@@ -258,7 +258,9 @@ export const TIPS = Object.freeze({
 	},
 
 	chordLane: {
-		bar: 'Tap to type this bar’s chords: a box on each beat a chord can change on (1 and 3 in 4/4), the chord where it changes.'
+		bar: 'Tap to type this bar’s chords: a box on each beat a chord can change on (1 and 3 in 4/4), the chord where it changes.',
+		addBar:
+			'Make the song a bar longer: a bar of N.C. (the band rests) on the end. Tap it after to type its chords. Undo takes it away.'
 	},
 
 	chordEdit: {
@@ -511,7 +513,7 @@ export const TIPS = Object.freeze({
 		edit: 'Open the editor to write the chords and the melody as text. The lanes change as you type.',
 		editPart: 'Edit this part: its piano roll opens under the lanes, and the band keeps playing.',
 		virtualLane:
-			'Tap a bar to pick it, then tap another to pick the bars between (tap inside to let go). Its tools show under the controls.',
+			'Tap a bar to open this part’s piano roll there and pick the bar; tap another to pick the bars between (tap inside to let go). Their tools show under the controls.',
 		undo: 'Take back the last edit (⌘Z). It says what and where first, and shows the place on the lanes after.',
 		redo: 'Do the edit you took back again (⇧⌘Z).',
 		songBars: {
@@ -526,11 +528,8 @@ export const TIPS = Object.freeze({
 			copy: 'Copy these bars’ notes (⌘C), then tap a bar on any part’s lane and Paste.',
 			paste: 'Lay the copied notes in from the first picked bar, over what’s there (⌘V).',
 			clear: 'Empty these bars (Delete).',
-			takeOut:
-				'Take these bars out of this part and pull the rest of it in to close the gap. The chords stay where they are.',
 			insert:
 				'Put as many empty bars as are picked in before them, and push the rest of this part later. Notes pushed past the end are lost (Undo brings them back).',
-			editNotes: 'Open this part’s piano roll at these bars.',
 			done: 'Done with these bars (Esc).',
 			playedAgain:
 				'The part is written with a repeat, so the band plays these bars more than once: a change here is heard every time.',
@@ -649,7 +648,6 @@ export const TIPS = Object.freeze({
 				sixteenth: 'Notes snap to sixteenth notes: four to a beat, for fast fiddle runs.',
 				triplet: 'Notes snap to triplets: three to a beat, as in Irish tunes.'
 			},
-			key: 'The key the song is in. It’s guessed from the first chord; pick it here if the guess is wrong.',
 			delete: 'Delete the picked note (or press Delete).',
 			lockBar:
 				'Lock this bar: it stays as it is when the chords or the line it’s written from change. Changing a note locks its bar for you.',
