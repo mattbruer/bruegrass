@@ -25,6 +25,9 @@ import { toneSemitones } from '../theory/chordTypes.js';
  */
 
 const PERFECT_FIFTH = 7;
+const NINTH = 2;
+/** An 11th or 13th above the root (semitones): with one, in a seventh chord, the 9th may go. */
+const UPPER_NOTES = [5, 9];
 const FINGERS = 4;
 
 /**
@@ -66,9 +69,10 @@ export function chordShapes(instrument, chord) {
 
 /**
  * The notes a shape must sound, most complete first: every note; then
- * without the plain 5th (when the chord has four notes or more); then
- * without the root too, if there still aren't enough strings. An instrument
- * whose 5th is optional starts without it.
+ * without the plain 5th (when the chord has four notes or more); then, in
+ * a chord with an 11th or 13th, without the 9th too (as a jazz guitarist
+ * leaves it); then without the root too, if there still aren't enough
+ * strings. An instrument whose 5th is optional starts without it.
  * @param {Chord} chord
  * @param {number[]} tones
  * @param {Instrument} instrument
@@ -81,7 +85,12 @@ function whatToKeep(chord, tones, instrument) {
 	const choices = instrument.fifthOptional && tones.includes(fifth) ? [] : [tones];
 	const fifthMayGo = instrument.fifthOptional || tones.length > 3;
 	if (fifthMayGo && withoutFifth.length < tones.length) choices.push(withoutFifth);
-	if (withoutFifth.length > strings) choices.push(withoutFifth.filter((pc) => pc !== chord.root));
+	const ninth = (chord.root + NINTH) % 12;
+	const has = (/** @type {number} */ above) => tones.includes((chord.root + above) % 12);
+	const hasUpperNote = (has(10) || has(11)) && UPPER_NOTES.some(has); // a 6/9 keeps its 9
+	const fewer = hasUpperNote ? withoutFifth.filter((pc) => pc !== ninth) : withoutFifth;
+	if (fewer.length < withoutFifth.length) choices.push(fewer);
+	if (fewer.length > strings) choices.push(fewer.filter((pc) => pc !== chord.root));
 	return choices.filter((needed) => needed.length <= strings);
 }
 

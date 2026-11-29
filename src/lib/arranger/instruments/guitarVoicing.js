@@ -29,19 +29,39 @@ const OPEN_POSITION_GUITAR = {
 	}
 };
 
+/**
+ * When no open-position shape holds a chord (a D7♭9, a C13): a movable
+ * shape up the neck, no open strings, root in the bass, as a jazz guitarist
+ * plays it (D7♯9 = x5456x). Lower on the neck is better.
+ * @type {import('./voicing.js').Instrument}
+ */
+const UP_THE_NECK_GUITAR = {
+	...OPEN_POSITION_GUITAR,
+	lowestFret: 1,
+	highestFret: 12,
+	score: (shape) => {
+		const sounding = shape.filter((fret) => fret !== null);
+		const lowest = Math.min(...sounding.map(Number));
+		return sounding.length * SCORE.perString - lowest * SCORE.perFret;
+	}
+};
+
 /** @type {Map<string, import('./voicing.js').Shape | null>} */
 const made = new Map();
 
 /**
- * A shape for a chord name, or null when the name isn't a chord the theory
- * knows or no open-position shape holds it.
+ * A shape for a chord name: open position if one holds it, else up the
+ * neck; null when the name isn't a chord the theory knows or nothing holds it.
  * @param {string} name without a slash bass or variant, e.g. "Cmaj7", "F#m7b5"
  * @returns {import('./voicing.js').Shape | null}
  */
 export function generatedShape(name) {
 	if (!made.has(name)) {
 		const chord = readChordName(name);
-		made.set(name, chord && voiceChord(OPEN_POSITION_GUITAR, chord));
+		made.set(
+			name,
+			chord && (voiceChord(OPEN_POSITION_GUITAR, chord) ?? voiceChord(UP_THE_NECK_GUITAR, chord))
+		);
 	}
 	return made.get(name) ?? null;
 }

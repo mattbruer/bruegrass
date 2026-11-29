@@ -15,6 +15,12 @@
 			"addedAt": "2026-11-29"
 		},
 		{
+			"id": "jazz-chords-by-ear",
+			"text": "Extended and altered chords now play: type D7b9, D13, Cmaj9, Am11, G7#9, E7alt, D7#11, C69, G9sus4 (and the rest in theory/chordTypes.js) in a chart. Listen to the guitar's shapes (open position where one fits, else a movable shape up the neck) and the mandolin chop, then put a counter line (Over the chords) on it: over D7b9 it leans on the 7th (C) and doesn't reach for the b9 yet; say if it should",
+			"done": false,
+			"addedAt": "2026-11-29"
+		},
+		{
 			"id": "bass-cello-by-ear",
 			"text": "Bass strip dropdown: try Pizz bass (a recorded upright, plucked softly) and Pizz cello against our synth Upright on On and On; say which should be the default and whether the recorded ones are loud and punchy enough (SAMPLED_LEVEL_DB in bassPlayer.js)",
 			"done": false,

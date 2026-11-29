@@ -7,7 +7,12 @@
  */
 import { beatStrength, noteRoles } from '../../theory/noteRoles.js';
 import { passingChords } from '../../theory/passingChords.js';
-import { chordPitchClasses, readChordName, toneSemitones } from '../../theory/chordTypes.js';
+import {
+	chordPitchClasses,
+	isMinorType,
+	readChordName,
+	toneSemitones
+} from '../../theory/chordTypes.js';
 import { beatGroups, barQuarters } from '../../chart/timeline.js';
 
 /** How each number of semitones above the tonic is spelled as a step of the key. */
@@ -99,13 +104,7 @@ function chordIn(key, chord) {
 	const above = (chord.root - key.pc + 12) % 12;
 	const step = STEPS_ABOVE_TONIC[above];
 	const tones = toneSemitones(chord.type);
-	const quality =
-		tones.includes(6) && tones.includes(3)
-			? 'dim'
-			: tones.includes(3)
-				? 'm'
-				: tones.includes(10)
-					? '7'
-					: '';
+	const minor = isMinorType(chord.type);
+	const quality = minor && tones.includes(6) ? 'dim' : minor ? 'm' : tones.includes(10) ? '7' : '';
 	return { root: { step, alt: above - MAJOR_SCALE[step] }, quality, bass: null };
 }

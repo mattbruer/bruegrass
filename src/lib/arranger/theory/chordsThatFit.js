@@ -14,7 +14,7 @@
  * (the bent ♭3 over G) counts, like the book's blues I7 (p. 21). That's our
  * assumption, to be tried by ear.
  */
-import { CHORD_TYPES, toneSemitones } from './chordTypes.js';
+import { CHORD_TYPES, isMinorType, toneSemitones } from './chordTypes.js';
 import { readDegrees } from './degreeLabels.js';
 import { chordScaleFor, numeral } from './chordScaleFor.js';
 
@@ -208,7 +208,7 @@ function countedAs(key, chord, scale, note, strongBeats) {
 	if (as.role !== 'tension') return as;
 	const allowed = STRONG_BEAT_COLOURS[colourAllowedOn(note.strength, strongBeats)];
 	if (allowed === null) return as;
-	const minor = toneSemitones(chord.type).includes(3);
+	const minor = isMinorType(chord.type);
 	const above = mod12(note.pitch - chord.root);
 	return allowed[minor ? 'minor' : 'major'].includes(above)
 		? as

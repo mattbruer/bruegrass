@@ -13,12 +13,13 @@
  * shows (C: T7). A sus chord's 3rd becomes an approach note.
  */
 import { readDegrees } from './degreeLabels.js';
-import { toneSemitones } from './chordTypes.js';
+import { isDominantType, isMinorType, toneSemitones } from './chordTypes.js';
 import {
 	AUXILIARY_DIMINISHED,
 	BORROWED_IN_MAJOR,
 	CHROMATIC_DIMINISHED,
 	PASSING_DIMINISHED,
+	DOMINANT_BY_TENSIONS,
 	DOMINANT_TO_MAJOR,
 	DOMINANT_TO_MINOR,
 	KEY_CHORDS,
@@ -79,7 +80,7 @@ export function chordScaleFor(key, chord, next) {
  * @param {PlainChord | null} next
  */
 function diminishedScale(key, chord, tones, next) {
-	if (!tones.includes(6) || !tones.includes(3) || tones.includes(10)) return null;
+	if (!tones.includes(6) || !isMinorType(chord.type) || tones.includes(10)) return null;
 	const place =
 		SHARP_NUMERALS[/** @type {1 | 3 | 6 | 8} */ (mod12(chord.root - key.tonic))] ??
 		numeral(key, chord.root);
@@ -106,7 +107,7 @@ function diminishedScale(key, chord, tones, next) {
  * @param {PlainChord | null} next
  */
 function dominantScale(key, chord, tones, next) {
-	if (!next || !isDominantShaped(tones)) return null;
+	if (!next || !isDominantType(chord.type)) return null;
 	const target = numeral(key, next.root);
 	const seventh = tones.includes(10) ? '7' : '';
 	const motion = interval(chord.root, next.root);
@@ -115,7 +116,7 @@ function dominantScale(key, chord, tones, next) {
 			const row = KEY_CHORDS[key.minor ? 'minor' : 'major'].find((each) => each.numeral === 'V');
 			return row ? fromRow(row, `V${seventh}`, chord, tones) : null;
 		}
-		const toMinor = toneSemitones(next.type).includes(3);
+		const toMinor = isMinorType(next.type);
 		const row = !toMinor
 			? DOMINANT_TO_MAJOR
 			: target === 'II'
@@ -158,7 +159,7 @@ function borrowedScale(key, chord, tones) {
  * @param {number[]} tones
  */
 function unresolvedDominantScale(key, chord, tones) {
-	if (!isDominantShaped(tones)) return null;
+	if (!isDominantType(chord.type)) return null;
 	const place = numeral(key, chord.root);
 	const row =
 		place === 'I'
@@ -202,6 +203,7 @@ function holds(notes, tones) {
  * @returns {ChordScale}
  */
 function fromRow(row, does, chord, tones) {
+	row = rowForTheSymbol(row, chord, tones);
 	const avoid = chord.type.avoid ? readDegrees(chord.type.avoid)[0].semitones : null;
 	/** @type {Map<number, Role>} */
 	const roles = new Map();
@@ -217,6 +219,28 @@ function fromRow(row, does, chord, tones) {
 	}
 	for (const tone of tones) roles.set(tone, 'tone');
 	return { scale: row.scale, does, page: row.page, roles };
+}
+
+/**
+ * A chord that names its scale (7alt) takes it. A dominant whose symbol has
+ * notes its row doesn't (G7♭9 where the row says Mixolydian) takes the p. 19 scale that has them all, the one closest
+ * to the row it would have had; any other chord keeps its row.
+ * @param {{ scale: string, notes: string, page: number }} row
+ * @param {PlainChord} chord
+ * @param {number[]} tones
+ */
+function rowForTheSymbol(row, chord, tones) {
+	const named = DOMINANT_BY_TENSIONS.find((each) => each.scale === chord.type.scale);
+	if (named) return named;
+	if (holds(row.notes, tones) || !isDominantType(chord.type)) return row;
+	const near = readDegrees(row.notes).map((degree) => degree.semitones);
+	const shared = (/** @type {{ notes: string }} */ each) =>
+		readDegrees(each.notes).filter((degree) => near.includes(degree.semitones)).length;
+	const holding = DOMINANT_BY_TENSIONS.filter((each) => holds(each.notes, tones));
+	return holding.reduce(
+		(best, each) => (shared(each) > shared(best) ? each : best),
+		holding[0] ?? row
+	);
 }
 
 /**
@@ -240,11 +264,6 @@ function fromTheKey(key, chord, tones) {
 }
 
 /* ---- Small helpers ---- */
-
-/** @param {number[]} tones a major 3rd and no minor 3rd: a chord that can act as a dominant */
-function isDominantShaped(tones) {
-	return tones.includes(4) && !tones.includes(3) && !tones.includes(11) && !tones.includes(8);
-}
 
 /**
  * @param {PlainKey} key

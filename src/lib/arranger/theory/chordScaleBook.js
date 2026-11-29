@@ -79,6 +79,21 @@ export const DOMINANT_TO_MINOR = {
 	other: { scale: 'Mixolydian ♭9 ♭13', notes: '1 Tb9 T#9 3 S4 5 Tb13 b7', page: 20 }
 };
 
+/**
+ * The primary dominant's scales by the tensions in its symbol (p. 19): the
+ * one a G7♭9 or a G7♯11 takes, whatever it does. In the book's order, plainest first.
+ */
+export const DOMINANT_BY_TENSIONS = [
+	{ scale: 'Mixolydian', notes: '1 T9 3 S4 5 T13 b7', page: 19 },
+	{ scale: 'Mixolydian ♭9 ♯9', notes: '1 Tb9 T#9 3 S4 5 T13 b7', page: 19 },
+	{ scale: 'Mixolydian ♭13', notes: '1 T9 3 S4 5 Tb13 b7', page: 19 },
+	{ scale: 'Mixolydian ♭9 ♭13', notes: '1 Tb9 T#9 3 S4 5 Tb13 b7', page: 19 },
+	{ scale: 'Lydian ♭7', notes: '1 T9 3 T#11 5 T13 b7', page: 19 },
+	{ scale: 'whole tone', notes: '1 T9 3 T#11 #5 b7', page: 19 },
+	{ scale: 'altered', notes: '1 Tb9 T#9 3 b5 Tb13 b7', page: 19 },
+	{ scale: 'half-whole diminished', notes: '1 Tb9 T#9 3 T#11 5 T13 b7', page: 19 }
+];
+
 /** Every dominant resolving down a half step: a tritone substitute (pp. 20–21). */
 export const SUB_DOMINANT = { scale: 'Lydian ♭7', notes: '1 T9 3 T#11 5 T13 b7', page: 20 };
 
