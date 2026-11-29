@@ -210,9 +210,7 @@ export const TUNE_INSTRUMENT_DEFAULTS = {
 	'high-baritone': 'flute',
 	baritone: 'clarinet',
 	'low-tenor': 'cello',
-	roots: 'bassoon',
-	'counter-below': 'cello',
-	'counter-above': 'violin'
+	roots: 'bassoon'
 };
 const FALLBACK = TUNE_INSTRUMENT_DEFAULTS.melody;
 

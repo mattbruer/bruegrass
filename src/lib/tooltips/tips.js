@@ -693,7 +693,7 @@ export const TIPS = Object.freeze({
 				top: 'The melody on top, with two lines below filling out the chord.'
 			},
 			rewrite:
-				'Write the harmony lines again from the melody as it is now. Changes made to them by hand are replaced.'
+				'Write these lines again from scratch, from the melody and chords as they are now. They already follow your changes in the piano roll and the chart; this catches what they don’t (melody typed in the ABC box, lines written before a newer way of writing them). Bars you’ve locked stay.'
 		},
 		sheetView: {
 			concert: 'The sheet music as the song sounds, for anyone without a capo.',
