@@ -54,9 +54,11 @@ const SEPARATION = 0.04; // seconds a note running into the next of its voice st
  *   pickup: quarters before bar 1; length: quarters from bar 1 to the last note's end
  * @typedef {{
  *   time: number, stop: number, string: number, fret: number, rate: number, levelDb: number,
- *   channel: string, articulation: import('../instruments/articulation.js').ArticulationId
+ *   written: number, channel: string, articulation: import('../instruments/articulation.js').ArticulationId
  * }} MelodyEvent
  *   seconds; rate: playback rate for notes above the highest sample;
+ *   written: the pitch as the piano roll shows it, moved by the Key setting
+ *   (string, fret and rate are the guitar's, folded into its range);
  *   articulation: plucked, or grazed when strummed in a stack
  * @typedef {{ events: MelodyEvent[], intro: MelodyEvent[], leadIn: number, period: number }} MelodyPart
  *   events: one pass, 0 ≤ time < period, sorted; intro: the pickup before
@@ -182,6 +184,7 @@ export function melodyEvents(melody, { sections, offset = 0, bpm = 120, shift = 
 			nextInVoice(note, followers) * quarter - Math.min(SEPARATION, (note.length * quarter) / 4)
 		),
 		...fingered[i],
+		written: note.pitch + shift,
 		channel: note.channel,
 		articulation: /** @type {const} */ ('pluck'),
 		levelDb:
@@ -258,11 +261,14 @@ export function melodyPitch(event) {
 const GUITAR_SOUNDS_BELOW = 12;
 
 /**
- * A melody event's pitch as the piano roll shows it: where any instrument but the guitar plays it.
+ * The note a tune instrument plays: the band's guitar plays it where its
+ * fingering put it (folded into its range); every other instrument plays it
+ * as the piano roll shows it.
  * @param {MelodyEvent} event
+ * @param {boolean} onGuitar
  */
-export function writtenPitch(event) {
-	return melodyPitch(event) + GUITAR_SOUNDS_BELOW;
+export function pitchToPlay(event, onGuitar) {
+	return onGuitar ? melodyPitch(event) + GUITAR_SOUNDS_BELOW : event.written;
 }
 
 /**
