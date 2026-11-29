@@ -18,10 +18,14 @@
 import { EXTRA_PARTS, isExtraPart, withLeadVoice, withoutExtraPart } from '../extraParts.js';
 import { harmonyMusic } from './writeHarmonies.js';
 import { voiceBlocks } from './voiceText.js';
+import { counterPart } from '../counterpoint/counterParts.js';
+import { counterMusic } from '../counterpoint/writeCounterLine.js';
 
 const MARK = /%\s*harmony\s+from=(\S+)\s+sings=(\S+)\s+style=(\S+)/;
 /** A new line's style, until you pick another. */
 export const FIRST_STYLE = 'stack';
+/** A new counter-line's. */
+const FIRST_COUNTER_STYLE = 'chords';
 
 /**
  * @typedef {import('./writeHarmonies.js').HarmonyOf & { id: string }} Generated
@@ -74,12 +78,12 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings, { fresh = fal
 		id: free[i].id,
 		lead,
 		sings: each,
-		style: FIRST_STYLE
+		style: counterPart(each) ? FIRST_COUNTER_STYLE : FIRST_STYLE
 	}));
 	const music = new Map(
 		[...(fresh ? kept : []), ...added].map((part) => [
 			part.id,
-			harmonyMusic(abc, tune, chordAt, part)
+			lineMusic(abc, tune, chordAt, part, sings)
 		])
 	);
 	if ([...music.values()].some((each) => each === null)) {
@@ -104,8 +108,28 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings, { fresh = fal
  * @param {Generated[]} parts
  */
 export function withPartsWritten(abc, tune, chordAt, parts) {
-	const music = new Map(parts.map((part) => [part.id, harmonyMusic(abc, tune, chordAt, part)]));
+	const all = generatedParts(abc);
+	const music = new Map(
+		parts.map((part) => {
+			const alongside = all.filter((each) => each.lead === part.lead).map((each) => each.sings);
+			return [part.id, lineMusic(abc, tune, chordAt, part, alongside)];
+		})
+	);
 	return withParts(abc, parts, music);
+}
+
+/**
+ * A generated line's music: a harmony line, or a counter-line (dev only so far).
+ * @param {string} abc
+ * @param {import('abcjs').TuneObject} tune
+ * @param {ChordAt} chordAt
+ * @param {import('./writeHarmonies.js').HarmonyOf} part
+ * @param {string[]} alongside the parts written from the same lead
+ */
+function lineMusic(abc, tune, chordAt, part, alongside) {
+	return counterPart(part.sings)
+		? counterMusic(abc, tune, chordAt, part, alongside)
+		: harmonyMusic(abc, tune, chordAt, part);
 }
 
 /**

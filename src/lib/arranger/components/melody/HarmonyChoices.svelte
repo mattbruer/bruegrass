@@ -5,12 +5,16 @@
 	 * HARMONY_LAYOUTS), or each line on its own, each a lane of its own that
 	 * follows the lead and the chords; the others stay as they are. Rewrite
 	 * writes every line again from the lead as it is now. The host places it
-	 * (a lane's ⋯ menu, the Melody tab).
+	 * (a lane's ⋯ menu, the Melody tab). In dev only, counter-lines too
+	 * (counterpoint/counterParts.js), laid out the same way.
 	 */
 	import { useArranger } from '../../state/context.js';
 	import { HARMONY_LAYOUTS, HARMONY_PARTS } from '../../melody/harmony/harmonyParts.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
+	import { COUNTER_LAYOUTS } from '../../melody/counterpoint/counterParts.js';
+	import { page } from '$app/state';
+	import { isLocalDev } from '$lib/devOnly.js';
 
 	/**
 	 * @type {{ lead: string, heading?: string }}
@@ -30,7 +34,7 @@
 
 	/**
 	 * One tap: these lines exactly, on the layout's instruments; tapped again, none.
-	 * @param {(typeof HARMONY_LAYOUTS)[number]} layout
+	 * @param {{ id: string, parts: readonly string[] }} layout
 	 */
 	function useLayout(layout) {
 		if (isLayout(layout.parts)) parts.harmonise(lead, []);
@@ -73,6 +77,20 @@
 				>
 			{/each}
 		</div>
+		{#if isLocalDev(page.url)}
+			<span class="heading">Counter-lines (dev)</span>
+			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Counter-lines">
+				{#each COUNTER_LAYOUTS as layout (layout.id)}
+					<button
+						type="button"
+						class="ui-button px-2.5 py-1"
+						class:ui-button-on={isLayout(layout.parts)}
+						aria-pressed={isLayout(layout.parts)}
+						onclick={() => useLayout(layout)}>{layout.name}</button
+					>
+				{/each}
+			</div>
+		{/if}
 		{#if lines.length > 0}
 			<button
 				type="button"

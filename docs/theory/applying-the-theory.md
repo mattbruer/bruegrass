@@ -59,3 +59,33 @@ To see the rules at work, tap a chord (or any beat) on the strip: under the chor
 | 3    | A, quarter | no      | approach: steps to G     | not counted  | not counted | not counted   |
 
 With **chord notes** (the default) only Em fits: B is its 5th. With **sweet colours**, D fits too (B is its 6th). With **any colour**, F fits as well (B is its ♯11).
+
+## 7. Counter-lines
+
+A counter-line is a second melody against the given one, with its own rhythm, instead of a harmony that copies the melody's rhythm. Dev only for now; built as written here except where it says **not built**, and not tried by ear yet. Sources: **(Fux)** species counterpoint as the textbooks teach it; **(book p. n)** the chord-scale rules above; **(arr.)** arranging and bluegrass backup practice; **(ours)** to check by ear. The research behind it is in `reference/reports/Counterpoint over chord changes.md`.
+
+**Reading the melody: nothing new.** The ladder (A), the roles (3) and what's allowed by beat (4, B) apply to the counter-line's own notes, exactly as to the melody's.
+
+**Rhythm (the user):** on the melody's grid: never a note shorter than the melody's shortest. (ours, from arr.)
+
+- The melody is **busy** (two or more notes in a beat): the counter-line holds, or moves once on a chord change.
+- The melody **holds** a note a beat or longer: the counter-line moves, up to two notes a beat.
+- The melody **rests** two beats or more (a line end): a short fill, two to four notes, landing on the next chord and ending before the melody comes back. (arr.: "two or three notes can say everything")
+- With two counter-lines, only one fills each gap. (arr.)
+
+**Motion between the lines** (both styles):
+
+- Never parallel fifths or octaves with the melody, or with the other counter-line. (Fux)
+- Contrary and oblique motion preferred to similar. (Fux)
+- A leap is followed by a step back the other way; at most two leaps in a row. (Fux)
+- It stays on its side of the melody (above or below), within a twelfth of it. (Fux)
+- Never parallel octaves with the band's bass. (ours; **not built**)
+
+**The two styles** (to compare by ear):
+
+- **Species:** consonant with the melody on strong beats (3rds and 6ths preferred, a 5th or octave sometimes), in the key, no chromatic notes; off the strong beats only passing and neighbour notes, and suspensions (**not built**). It hears the chord only as which notes are consonant. Ends on the tonic or the 5th. (Fux)
+- **Over the chords:** the chord decides. Strong beats: chord notes (or sweet colours, any colour: the same choice as in B; **only chord notes so far**). The 3rd and 7th preferred where the chord changes, and a 7th falls by step to the next chord's 3rd (guide tones). Weaker beats: tensions of the chord's scale; approach notes only stepping into a chord tone, chromatic from below allowed. (book pp. 11–15, 106; guide tones: Berklee)
+
+**Choosing the line:** every rule has a cost; the line with the lowest total wins, worked out over the whole tune at once. Since the cheapest line is often dull (all steps), it's offered with its high point in two or three places to pick from (**not built**: one line per style so far). (Schottstaedt, Farbood: ours to tune)
+
+**Two parts / three parts:** two parts is the melody and a counter-line below; three adds one above, written against both, that doesn't fill the melody's rests (only one line fills each gap). (ours)

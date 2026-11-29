@@ -9,6 +9,12 @@
 	],
 	"suggestions": [
 		{
+			"id": "counter-lines-by-ear",
+			"text": "Counter-lines (dev only): on Amazing Grace 5 they're already on (Melody counter below, on cello; counter above, on violin). Play it, then in the piano roll pick a counter line and switch between Over the chords and Species. Say which is closer, and where a note or the rhythm sounds wrong (the rules are §7 of docs/theory/applying-the-theory.md). Then try 2 parts / 3 parts from the Melody lane's ⋯ menu on Oh! Susanna",
+			"done": false,
+			"addedAt": "2026-11-29"
+		},
+		{
 			"id": "bass-cello-by-ear",
 			"text": "Bass strip dropdown: try Pizz bass (a recorded upright, plucked softly) and Pizz cello against our synth Upright on On and On; say which should be the default and whether the recorded ones are loud and punchy enough (SAMPLED_LEVEL_DB in bassPlayer.js)",
 			"done": false,

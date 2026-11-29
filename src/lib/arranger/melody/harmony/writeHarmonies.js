@@ -227,7 +227,7 @@ function withPitch(text, pitch) {
  * annotations and lyrics. Blank lines would end the tune.
  * @param {string} text
  */
-function withoutWords(text) {
+export function withoutWords(text) {
 	return text
 		.replace(/"[^"]*"/g, '')
 		.split('\n')

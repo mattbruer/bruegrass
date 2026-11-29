@@ -1,11 +1,13 @@
 /**
  * Other ways to sing a generated line: the line written in every harmony
- * style (harmony/harmonyStyles.js), to try by ear. Styles that come out the
+ * style (harmony/harmonyStyles.js), or a counter-line in every counter style
+ * (counterpoint/counterParts.js), to try by ear. Styles that come out the
  * same for this tune are offered once. An option replaces the whole line
  * but the bars you've locked, and the line keeps that style when it follows
  * its lead and the chords.
  */
 import { HARMONY_STYLES } from '../harmony/harmonyStyles.js';
+import { COUNTER_STYLES, counterPart } from '../counterpoint/counterParts.js';
 import { generatedParts, withPartsWritten } from '../harmony/generatedParts.js';
 import { voiceMusic } from '../harmony/voiceText.js';
 import { concertChordAt } from '../../chart/concertChords.js';
@@ -31,7 +33,7 @@ export function harmonyOptions(abc, tune, partId, song, parse) {
 
 	/** @type {Map<string, HarmonyOption>} */
 	const byLine = new Map();
-	for (const style of HARMONY_STYLES) {
+	for (const style of counterPart(part.sings) ? COUNTER_STYLES : HARMONY_STYLES) {
 		const written = withPartsWritten(abc, tune, chordAt, [{ ...part, style: style.id }]);
 		const range = voiceMusic(written, partId);
 		const line = range ? written.slice(range.from, range.to).trim() : '';
