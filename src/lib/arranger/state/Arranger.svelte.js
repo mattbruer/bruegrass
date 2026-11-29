@@ -47,6 +47,7 @@ import { respellBass } from '../bass/respellBass.js';
 import { abcWithWords } from '../melody/words/abcWithWords.js';
 import { readLyrics } from '../chart/sectionLyrics.js';
 import { withHarmonyFollowingChords } from '../melody/harmonyFollowsChords.js';
+import { withLinesFollowingTyping } from '../melody/roll/freshHarmonyBars.js';
 import { concertChordAt } from '../chart/concertChords.js';
 import { withKeyField } from '../chart/keyField.js';
 import { respellDrawnMelody } from '../melody/roll/drawnMelody.js';
@@ -425,6 +426,19 @@ export class Arranger {
 		const abc = this.melody.notation;
 		const chordNow = concertChordAt(this.arrangement.sections);
 		const followed = withHarmonyFollowingChords(abc, tuneReader(abcjs), chordBefore, chordNow);
+		if (followed !== abc) this.melody.notation = followed;
+	}
+
+	/**
+	 * The generated lines written again where their lead was typed in the ABC box (bars you've locked stay).
+	 * @param {string} before the ABC before the typing
+	 */
+	linesFollowTyping(before) {
+		const abcjs = abcjsIfLoaded();
+		if (!abcjs || !this.arrangement.isPlayable) return;
+		const abc = this.melody.notation;
+		const chordAt = concertChordAt(this.arrangement.sections);
+		const followed = withLinesFollowingTyping(before, abc, tuneReader(abcjs), chordAt);
 		if (followed !== abc) this.melody.notation = followed;
 	}
 

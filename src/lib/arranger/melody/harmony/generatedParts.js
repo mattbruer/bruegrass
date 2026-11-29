@@ -51,17 +51,16 @@ export function generatedParts(abc) {
 
 /**
  * Have exactly these harmony parts written from one lead: one it has
- * already stays as it is (or, `fresh`, is written again in its style), a new
+ * already stays as it is, a new
  * one goes in the next free added part, one not asked for goes.
  * @param {string} abc
  * @param {import('abcjs').TuneObject} tune parsed from this ABC
  * @param {ChordAt} chordAt
  * @param {string} lead
  * @param {string[]} sings harmony part ids
- * @param {{ fresh?: boolean }} [options]
  * @returns {{ abc: string, added: Generated[], removed: string[], problem: string }}
  */
-export function withLeadHarmonies(abc, tune, chordAt, lead, sings, { fresh = false } = {}) {
+export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
 	const all = generatedParts(abc);
 	const own = all.filter((part) => part.lead === lead);
 	const removed = own.filter((part) => !sings.includes(part.sings)).map((part) => part.id);
@@ -80,17 +79,12 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings, { fresh = fal
 		sings: each,
 		style: counterPart(each) ? FIRST_COUNTER_STYLE : FIRST_STYLE
 	}));
-	const music = new Map(
-		[...(fresh ? kept : []), ...added].map((part) => [
-			part.id,
-			lineMusic(abc, tune, chordAt, part, sings)
-		])
-	);
+	const music = new Map(added.map((part) => [part.id, lineMusic(abc, tune, chordAt, part, sings)]));
 	if ([...music.values()].some((each) => each === null)) {
 		return { abc, added: [], removed: [], problem: 'That lane has no notes to harmonise yet.' };
 	}
 
-	let text = withParts(abc, fresh ? kept : [], music);
+	let text = abc;
 	for (const id of removed) text = withoutExtraPart(text, id);
 	if (added.length > 0) {
 		const blocks = added.map((part) => `${generatedLine(part)}\n${music.get(part.id)}`);

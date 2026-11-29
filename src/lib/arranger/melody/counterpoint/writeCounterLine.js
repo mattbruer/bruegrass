@@ -123,9 +123,10 @@ export function counterNotes(lead, part, styleId, others) {
 	return units.flatMap((unit, i) => {
 		const next = skeleton[i + 1] ?? skeleton[i];
 		const notes = figureNotes(unit, figures[i], skeleton[i], next, scales[i]);
+		const played = figures[i].filter(([, what]) => what !== 'rest');
 		const fits = notes.every(
 			(note, j) =>
-				note.midi === skeleton[i] ||
+				played[j][1] === 'sk' ||
 				(sitsWell(note, lead.notes, part.side) && note.midi !== notes[j - 1]?.midi)
 		);
 		return fits ? notes : figureNotes(unit, plainly(figures[i]), skeleton[i], next, scales[i]);

@@ -3,8 +3,8 @@
 	 * Harmony lines generated from one lane (the lead: the melody, or a part
 	 * you wrote): a layout in one tap (2 parts, 3 parts, lead on top:
 	 * HARMONY_LAYOUTS), or each line on its own, each a lane of its own that
-	 * follows the lead and the chords; the others stay as they are. Rewrite
-	 * writes every line again from the lead as it is now. The host places it
+	 * follows the lead and the chords (piano roll, ABC box, chart); the others
+	 * stay as they are. The host places it
 	 * (a lane's ⋯ menu, the Melody tab). In dev only, counter-lines too
 	 * (counterpoint/counterParts.js), laid out the same way.
 	 */
@@ -90,14 +90,6 @@
 					>
 				{/each}
 			</div>
-		{/if}
-		{#if lines.length > 0}
-			<button
-				type="button"
-				class="self-start ui-button px-2.5 py-1"
-				onclick={() => parts.harmonise(lead, lines, { fresh: true })}
-				use:tooltip={TIPS.melody.harmony.rewrite}>Rewrite the lines</button
-			>
 		{/if}
 		{#if problem}
 			<p class="text-accent">{problem}</p>
