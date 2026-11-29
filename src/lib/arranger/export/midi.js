@@ -2,7 +2,7 @@ import { buildEvents, guitarTuning, midiNote } from '../instruments/guitar.js';
 import { guitarChords } from '../instruments/guitarPlan.js';
 import { endBeforeStops, sectionsToPlay, stops, withoutStops } from '../chart/noChord.js';
 import { DEFAULT_METER, barQuarters, rhythm, slotPositions } from '../chart/timeline.js';
-import { melodyEvents, melodyPitch } from '../melody/melody.js';
+import { melodyEvents } from '../melody/melody.js';
 import { EXTRA_PARTS } from '../melody/extraParts.js';
 import { partName } from '../melody/partNames.js';
 import { bassPart } from '../bass/songBass.js';
@@ -169,7 +169,7 @@ export function arrangementToMidi(
 			.map((event) => ({
 				tick: toTicks(event.time),
 				end: toTicks(event.stop),
-				note: melodyPitch(event) + GUITAR_OFFSET,
+				note: event.written,
 				velocity: velocityFromDb((tuneDb[id] ?? 0) + event.levelDb)
 			}))
 	})).filter((voice) => voice.notes.length > 0);

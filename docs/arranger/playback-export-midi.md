@@ -16,7 +16,7 @@
 ### `midi.js`
 
 - A hand-written Standard MIDI File (format 1, PPQ 480), not `@tonejs/midi`.
-- It contains a tempo track with markers per section, the guitar track (channel 1), a separate bass track (channel 2), the mandolin chop (channel 3) and, when there's an ABC melody, a Melody track (channel 4, same guitar-sampler mapping, one pass with no trailing pickup).
+- It contains a tempo track with markers per section, the guitar track (channel 1), a separate bass track (channel 2), the mandolin chop (channel 3) and, when there's an ABC melody, a Melody track (channel 4, one pass with no trailing pickup), and a track per extra part. The tune's tracks carry each note as the piano roll shows it, not folded into the guitar's range.
 - If the melody has a pickup, every track moves one bar later so the pickup can end that bar; the arrangement then starts on Logic's bar 2.
 - Track names match the user's Logic instruments ("Bluegrass Guitar" sampler preset, "Roots Upright").
 
