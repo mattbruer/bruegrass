@@ -13,10 +13,11 @@ import { firstSoundings } from '../harmony/writeHarmonies.js';
  * @typedef {{ start: number, length: number, midi: number }} LeadNote ticks; a stack's top note
  * @typedef {{
  *   score: Score, notes: LeadNote[], barTimes: number[],
- *   chordAt: (tick: number) => string | null, end: number
+ *   chordAt: (tick: number) => string | null, end: number, sectionStarts: Set<number>
  * }} Lead
  *   barTimes: when each written bar is first played (quarters from bar 1);
- *   chordAt: the band's concert chord at a tick of the written tune; end: its last tick
+ *   chordAt: the band's concert chord at a tick of the written tune; end: its last tick;
+ *   sectionStarts: the written bars a part of the song starts on (a `P:` line before them)
  */
 
 /**
@@ -37,6 +38,7 @@ export function readLead(abc, tune, voice, music, chordAt) {
 		notes,
 		barTimes,
 		end: last ? last.start + last.length : 0,
+		sectionStarts: sectionStarts(abc, score),
 		chordAt: (tick) => {
 			const index = score.bars.findLastIndex((bar) => bar.start <= tick);
 			const bar = score.bars[Math.max(index, 0)];
@@ -44,6 +46,21 @@ export function readLead(abc, tune, voice, music, chordAt) {
 			return chordAt(barTimes[Math.max(index, 0)] + (tick - bar.start) / TICKS_PER_QUARTER);
 		}
 	};
+}
+
+/**
+ * The bars a `P:` line (a part of the song) comes just before.
+ * @param {string} abc
+ * @param {Score} score
+ */
+function sectionStarts(abc, score) {
+	const starts = new Set();
+	score.bars.forEach((bar, index) => {
+		const before = score.bars[index - 1];
+		const between = abc.slice(before?.to ?? 0, bar.from ?? 0);
+		if (/^P:/m.test(between)) starts.add(index);
+	});
+	return starts;
 }
 
 /**

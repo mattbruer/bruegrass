@@ -66,12 +66,13 @@ A counter-line is a second melody against the given one, with its own rhythm, in
 
 **Reading the melody: nothing new.** The ladder (A), the roles (3) and what's allowed by beat (4, B) apply to the counter-line's own notes, exactly as to the melody's.
 
-**Rhythm (the user):** on the melody's grid: never a note shorter than the melody's shortest. (ours, from arr.)
+**How a line is made (the user's pick, 2026-11-29):** the first version chose the safest note beat by beat and sounded mechanical ("not musical, lyrical, expressive or human"). Of two hand-written sketches on Amazing Grace, the user chose **a line with a goal** over call and response. Its recipe:
 
-- The melody is **busy** (two or more notes in a beat): the counter-line holds, or moves once on a chord change.
-- The melody **holds** a note a beat or longer: the counter-line moves, up to two notes a beat.
-- The melody **rests** two beats or more (a line end): a short fill, two to four notes, landing on the next chord and ending before the melody comes back. (arr.: "two or three notes can say everything")
-- With two counter-lines, only one fills each gap. (arr.)
+1. **Phrases first.** A phrase ends where the melody leaves a gap (a long note or a rest before its next note) bigger than its usual note; where it leaves none, 4 bars is preferred (then 3, then 2, 5, 6, 8), so a crooked tune keeps its own phrases (the user's question; how melody segmentation models weigh gaps against regular lengths). The song's parts (the chart's sections) are the strains. The line enters a beat late at the start, and breathes (a rest on the last beat) where a phrase ends, while the melody sings its pickup. (ours, from the sketch)
+2. **An arc with one high point.** In each strain (a part of the song), the line climbs to one high point and comes back down to the root at the end. The high point is where the melody holds a long note high up, so there's room to be heard and to climb under it (bars 7–8 of Amazing Grace, "me"; not in the strain's last phrase, where the line comes home). (ours)
+3. **A skeleton note per chord.** One chord tone each time the chord changes (each bar, or each half bar when a bar has two chords), chosen as near the arc as it can be, mostly a 3rd or 6th from the melody, moving by step where it can. This is where the search and the rules below work. (ours)
+4. **Figures around the skeleton, as data.** Each bar is its skeleton note in a small figure: mostly a half note and a step towards the next skeleton note (walking). Where the melody holds, eighths walk towards the next note; at the high point, a turn; just after it, a lean-in note resolving by step; before the end, a cadence figure. Matching bars get the same figure, which is the motif. Never a note shorter than the melody's shortest. (ours, from the sketch)
+5. **With two lines**, only the one below decorates (runs, turns); the one above holds where the melody holds. (arr.)
 
 **Motion between the lines** (both styles):
 
@@ -86,6 +87,6 @@ A counter-line is a second melody against the given one, with its own rhythm, in
 - **Species:** consonant with the melody on strong beats (3rds and 6ths preferred, a 5th or octave sometimes), in the key, no chromatic notes; off the strong beats only passing and neighbour notes, and suspensions (**not built**). It hears the chord only as which notes are consonant. Ends on the tonic or the 5th. (Fux)
 - **Over the chords:** the chord decides. Strong beats: chord notes (or sweet colours, any colour: the same choice as in B; **only chord notes so far**). The 3rd and 7th preferred where the chord changes, and a 7th falls by step to the next chord's 3rd (guide tones). Weaker beats: tensions of the chord's scale; approach notes only stepping into a chord tone, chromatic from below allowed. (book pp. 11–15, 106; guide tones: Berklee)
 
-**Choosing the line:** every rule has a cost; the line with the lowest total wins, worked out over the whole tune at once. Since the cheapest line is often dull (all steps), it's offered with its high point in two or three places to pick from (**not built**: one line per style so far). (Schottstaedt, Farbood: ours to tune)
+**Choosing the skeleton:** every rule has a cost (the arc among them); the skeleton with the lowest total wins, over the whole tune at once. (Schottstaedt, Farbood: ours to tune) Not built: a choice of high points to pick from.
 
-**Two parts / three parts:** two parts is the melody and a counter-line below; three adds one above, written against both, that doesn't fill the melody's rests (only one line fills each gap). (ours)
+**Two parts / three parts:** two parts is the melody and a counter-line below; three adds one above, written against both. (ours)

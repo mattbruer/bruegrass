@@ -10,7 +10,7 @@
 	"suggestions": [
 		{
 			"id": "counter-lines-by-ear",
-			"text": "Counter-lines (dev only): on Amazing Grace 5 they're already on (Melody counter below, on cello; counter above, on violin). Play it, then in the piano roll pick a counter line and switch between Over the chords and Species. Say which is closer, and where a note or the rhythm sounds wrong (the rules are §7 of docs/theory/applying-the-theory.md). Then try 2 parts / 3 parts from the Melody lane's ⋯ menu on Oh! Susanna",
+			"text": "Counter-lines (dev only), rebuilt on the sketch you chose: in the app's browser pane, Amazing Grace sketches now has the engine's line (Melody counter below) beside Sketch 1: goal. Mute one, then the other: say how close the engine gets and what it misses. Then try 2 parts / 3 parts from the Melody lane's ⋯ menu on Oh! Susanna (its verse and chorus each get their own arc). The recipe is §7 of docs/theory/applying-the-theory.md",
 			"done": false,
 			"addedAt": "2026-11-29"
 		},

@@ -6,12 +6,12 @@
  * the tune's V: line), so it follows the lead and the chords the same way.
  *
  * id: kept in the V: line (`sings=counter-below`); side: where it sits
- * against the lead; fills: it plays the fills where the lead rests (with
- * two lines, only one does).
+ * against the lead; decorates: it plays the runs and turns where the lead
+ * holds (with two lines, only the one below does).
  */
 export const COUNTER_PARTS = Object.freeze([
-	{ id: 'counter-below', name: 'Counter below', side: -1, fills: true },
-	{ id: 'counter-above', name: 'Counter above', side: 1, fills: false }
+	{ id: 'counter-below', name: 'Counter below', side: -1, decorates: true },
+	{ id: 'counter-above', name: 'Counter above', side: 1, decorates: false }
 ]);
 
 /** One tap each, as the harmony layouts: 2 parts is the lead and one line, 3 parts adds a second. */
