@@ -38,7 +38,7 @@
 	 */
 	function useLayout(layout) {
 		if (isLayout(layout.parts)) parts.harmonise(lead, []);
-		else parts.harmonise(lead, [...layout.parts], { layout: layout.id });
+		else parts.harmonise(lead, [...layout.parts]);
 	}
 
 	/** @param {string} id */

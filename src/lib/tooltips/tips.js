@@ -688,8 +688,7 @@ export const TIPS = Object.freeze({
 			roots: 'Add or remove a bass singer’s line: the chord’s root, under the melody.',
 			layouts: {
 				two: 'Two parts: the melody and a line above it, the usual bluegrass duet.',
-				three:
-					'Three parts: a line above the melody and one below, the bluegrass trio. On the melody, a reed trio plays it: oboe above, clarinet on the melody, bassoon below.',
+				three: 'Three parts: a line above the melody and one below, the bluegrass trio.',
 				top: 'The melody on top, with two lines below filling out the chord.'
 			}
 		},

@@ -16,7 +16,7 @@ import {
 import { withBarsKept } from '../melody/harmony/keptBars.js';
 import { MELODY_CHANNEL } from '../melody/harmony/partChannels.js';
 import { concertChordAt } from '../chart/concertChords.js';
-import { defaultTuneInstrument, layoutInstruments } from '../instruments/tuneInstruments.js';
+import { defaultTuneInstrument } from '../instruments/tuneInstruments.js';
 import { withPartBars } from '../melody/roll/freshHarmonyBars.js';
 import { tuneReader } from '../melody/abcjs.js';
 import {
@@ -75,10 +75,8 @@ export class PartsState {
 	 * instrument (the melody's lines on each part's own), one not asked for goes.
 	 * @param {string} lead the melody or an added part
 	 * @param {string[]} sings harmony part ids
-	 * @param {{ layout?: string }} [options] layout: the layout picked
-	 *   (HARMONY_LAYOUTS id), whose instruments the melody and its lines then play on
 	 */
-	async harmonise(lead, sings, { layout } = {}) {
+	async harmonise(lead, sings) {
 		const { arrangement, melody } = this.#arranger;
 		if (!arrangement.isPlayable) return;
 		await abcjsReady();
@@ -97,21 +95,6 @@ export class PartsState {
 			if (channel && instrument) channel.instrument = instrument;
 		}
 		for (const id of result.removed) this.#letGo(id);
-		if (lead === MELODY_CHANNEL) this.#playOn(lead, layoutInstruments(layout));
-	}
-
-	/**
-	 * Put a lead and its lines on these instruments.
-	 * @param {string} lead
-	 * @param {Record<string, string>} instruments by `lead` or harmony part id
-	 */
-	#playOn(lead, instruments) {
-		const lines = this.#arranger.melody.generated.filter((part) => part.lead === lead);
-		for (const [sings, instrument] of Object.entries(instruments)) {
-			const id = sings === 'lead' ? lead : lines.find((part) => part.sings === sings)?.id;
-			const channel = id && channelOf(id);
-			if (channel) channel.instrument = instrument;
-		}
 	}
 
 	/**

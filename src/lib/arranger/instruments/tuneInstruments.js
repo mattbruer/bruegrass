@@ -207,36 +207,11 @@ export const TUNE_INSTRUMENTS = [
 	fluidR3('steel_drums', 'Steel drums', 'Tuned percussion')
 ];
 
-/** What each tune channel starts on, so the parts stand apart from the lead and each other. */
-export const TUNE_INSTRUMENT_DEFAULTS = {
-	melody: 'piano',
-	tenor: 'violin',
-	'high-baritone': 'flute',
-	baritone: 'clarinet',
-	'low-tenor': 'cello',
-	roots: 'bassoon'
-};
-const FALLBACK = TUNE_INSTRUMENT_DEFAULTS.melody;
-
-/**
- * What the melody and its lines play on when a harmony layout
- * (harmony/harmonyParts.js HARMONY_LAYOUTS) is picked for the melody, by
- * layout id: `lead` is the melody, the rest are harmony part ids. A layout
- * not listed keeps each line's own default. 3 parts is a reed trio (trio
- * d'anches), voiced as one usually is: oboe on top, clarinet in the middle,
- * bassoon below.
- */
-export const LAYOUT_INSTRUMENTS = {
-	three: { lead: 'clarinet', tenor: 'oboe', baritone: 'bassoon' }
-};
-
-/**
- * @param {string | undefined} layoutId
- * @returns {Record<string, string>} by `lead` or harmony part id
- */
-export function layoutInstruments(layoutId) {
-	return LAYOUT_INSTRUMENTS[/** @type {keyof typeof LAYOUT_INSTRUMENTS} */ (layoutId)] ?? {};
-}
+/** What every tune channel starts on. */
+const FALLBACK = 'electric-piano-1';
+/** A channel listed here starts on its own instrument instead, by channel id. */
+/** @type {Record<string, string>} */
+export const TUNE_INSTRUMENT_DEFAULTS = {};
 
 /**
  * The instruments by family, in list order.
@@ -267,10 +242,7 @@ export function tuneInstrument(id, fallback = FALLBACK) {
  * @param {string} channelId
  */
 export function defaultTuneInstrument(channelId) {
-	return (
-		TUNE_INSTRUMENT_DEFAULTS[/** @type {keyof typeof TUNE_INSTRUMENT_DEFAULTS} */ (channelId)] ??
-		FALLBACK
-	);
+	return TUNE_INSTRUMENT_DEFAULTS[channelId] ?? FALLBACK;
 }
 
 /**
