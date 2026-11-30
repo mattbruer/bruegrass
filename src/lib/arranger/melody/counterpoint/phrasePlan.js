@@ -19,12 +19,14 @@ const ARC_START = 0.25;
  * @typedef {{
  *   start: number, length: number, chord: string | null, bar: number,
  *   height: number, first: boolean, last: boolean, phraseEnd: boolean,
- *   high: boolean, beforeHigh: boolean, afterHigh: boolean, held: boolean, holdingOn: boolean
+ *   high: boolean, beforeHigh: boolean, afterHigh: boolean, held: boolean, holdingOn: boolean,
+ *   rests: boolean
  * }} Unit
  *   start/length: ticks; bar: the written bar's index; height: where the arc is (0 to 1);
  *   first/last: of the tune; phraseEnd: the end of a phrase; high: its strain's high point;
  *   beforeHigh / afterHigh: the unit before it, the bar after it; held: the melody holds through it (no new note);
- *   holdingOn: a melody note from before still sounds as it starts
+ *   holdingOn: a melody note from before still sounds as it starts;
+ *   rests: the band has no chord (N.C.) and the melody is silent, so the line rests too
  */
 
 /**
@@ -64,7 +66,8 @@ export function phrasePlan(lead) {
 			held: isHeld(lead, unit),
 			holdingOn: lead.notes.some(
 				(note) => note.start < unit.start && note.start + note.length > unit.start
-			)
+			),
+			rests: unit.chord === null && isSilent(lead, unit)
 		};
 	});
 }
@@ -147,6 +150,17 @@ function isHeld(lead, { start, length }) {
 		sounding &&
 		!starting &&
 		lead.notes.some((note) => note.start <= start && note.start + note.length >= end)
+	);
+}
+
+/**
+ * No melody note sounds anywhere in it.
+ * @param {Lead} lead
+ * @param {{ start: number, length: number }} unit
+ */
+function isSilent(lead, { start, length }) {
+	return !lead.notes.some(
+		(note) => note.start < start + length && note.start + note.length > start
 	);
 }
 

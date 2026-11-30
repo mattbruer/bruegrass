@@ -16,6 +16,7 @@ import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 /** @type {Record<string, Record<number, Figure>>} */
 // prettier-ignore
 export const FIGURES = {
+	rest: { 1: [[1, 'rest']], 2: [[2, 'rest']], 3: [[3, 'rest']], 4: [[4, 'rest']] },
 	hold: { 1: [[1, 'sk']], 2: [[2, 'sk']], 3: [[3, 'sk']], 4: [[4, 'sk']] },
 	// a long note and a step towards the next: the line's everyday walk
 	walk: { 2: [[1, 'sk'], [1, 'toward']], 3: [[2, 'sk'], [1, 'toward']], 4: [[3, 'sk'], [1, 'toward']] },
@@ -58,7 +59,8 @@ export function figureFor(unit, next, { decorates, eighths }) {
 	const choose = (/** @type {string[]} */ names) =>
 		names.map(pick).find(Boolean) ?? FIGURES.hold[beats] ?? [[beats, 'sk']];
 
-	if (unit.last) return choose(['hold']);
+	if (unit.rests) return FIGURES.rest[beats] ?? [[beats, 'rest']];
+	if (unit.last || next?.rests) return choose(['hold']);
 	if (unit.first) return choose(['enter', 'walk']);
 	if (unit.held && unit.high) return choose(['turn', 'run', 'walk']);
 	if (unit.held && next?.last) return choose(['cadence', 'walk']);
