@@ -9,8 +9,8 @@
 	],
 	"suggestions": [
 		{
-			"id": "counter-lines-by-ear",
-			"text": "Counter-lines (dev only), rebuilt on the sketch you chose: in the app's browser pane, Amazing Grace sketches now has the engine's line (Melody counter below) beside Sketch 1: goal. Mute one, then the other: say how close the engine gets and what it misses. Then try 2 parts / 3 parts from the Melody lane's ⋯ menu on Oh! Susanna (its verse and chorus each get their own arc). The recipe is §7 of docs/theory/applying-the-theory.md",
+			"id": "counter-lines-busy-melodies",
+			"text": "Counter-lines (dev only): try 3 parts with the lead on top or at the bottom (Melody lane's ⋯ menu) on Amazing Grace, and say if a high line is too shrill. Parked: for busy, even melodies (all eighths, like Blackberry Blossom) the engine still writes square quarter notes; your pick of the hand sketches was P4 (New from… Blackberry Blossom sketches), and building its figures into the engine (late entry, pushes tied over the chord change, neighbour notes, a turn at the high point) is about half a day, only for melodies whose rhythm hardly varies. Twin harmony (the harmony lines) may suit those tunes better",
 			"done": false,
 			"addedAt": "2026-11-29"
 		},
