@@ -10,7 +10,8 @@
 	import SheetMusic from '../melody/SheetMusic.svelte';
 	import TabSwitch from '$lib/components/TabSwitch.svelte';
 	import { useArranger } from '../../state/context.js';
-	import { PART_VIEWS } from '../../tracks/partViews.js';
+	import { FIRST_PART_VIEW, partViewsFor } from '../../tracks/partViews.js';
+	import { dev } from '$app/environment';
 	import { BASS_VOICE } from '../../bass/readBass.js';
 	import { bassAbcInUse } from '../../bass/bassInUse.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
@@ -49,14 +50,17 @@
 	const sheetNotation = $derived(
 		voice === BASS_VOICE ? bassAbcInUse(arranger, { startsEmpty: bassStartsEmpty }) : undefined
 	);
+	const views = $derived(partViewsFor(arranger.arrangement.style, dev));
+	/** The view chosen, or the first when it isn't offered for this song (a Celtic view on a bluegrass song). */
+	const shown = $derived(views.some((each) => each.id === view) ? view : FIRST_PART_VIEW);
 	const nothingWritten = $derived((sheetNotation ?? melody.notation).trim() === '');
 </script>
 
 <section class="flex flex-col gap-2 ui-card p-3 sm:p-4" aria-label="The picked part">
 	<div class="flex flex-wrap items-center gap-3">
 		<TabSwitch
-			bind:value={view}
-			tabs={PART_VIEWS}
+			bind:value={() => shown, (picked) => (view = picked)}
+			tabs={views}
 			tips={TIPS.partPane.views}
 			label="Show the part as"
 		/>
@@ -71,20 +75,13 @@
 			>
 		{/if}
 	</div>
-	{#if view === 'sheet'}
+	{#if shown === 'sheet'}
 		{#if nothingWritten}
 			<p class="text-sm text-ink-soft">Nothing written yet. Draw it in the piano roll.</p>
 		{:else}
 			<SheetMusic notation={sheetNotation} {clock} />
 		{/if}
 	{:else}
-		<MelodyDrawing
-			{voice}
-			{clock}
-			{bassStartsEmpty}
-			{pickupBar}
-			{onPick}
-			view={view === 'tab' || view === 'cornet' ? view : 'roll'}
-		/>
+		<MelodyDrawing {voice} {clock} {bassStartsEmpty} {pickupBar} {onPick} view={shown} />
 	{/if}
 </section>

@@ -183,6 +183,7 @@ export const TIPS = Object.freeze({
 			roll: 'Write and edit the picked part as notes on a grid.',
 			sheet: 'See what you’ve written as a score.',
 			tab: 'The picked part as TAB, for guitar, mandolin or banjo: pick a number to change its fret or string.',
+			whistle: 'The picked part as tin whistle fingerings: which holes to cover for each note.',
 			cornet: 'The picked part as B♭ cornet fingerings, at the band’s pitch.'
 		},
 		close: 'Close the editor (or go Back).'
@@ -614,6 +615,8 @@ export const TIPS = Object.freeze({
 		tabStringUp: 'Play this note on the string above, at the fret that gives the same note.',
 		tabStringDown: 'Play this note on the string below, at the fret that gives the same note.',
 		tabInstrument: 'The instrument this part’s TAB is written for.',
+		whistleKey:
+			'Which tin whistle you play: the fingerings are for it. Whistles are named for their lowest note; a D whistle also plays tunes in G.',
 		tabTuning:
 			'How the instrument is tuned. The frets follow the tuning; the notes stay the same. Custom lets you pick each string’s note.',
 		tabStringTuning: 'The note this string is tuned to, top line of the TAB first.',

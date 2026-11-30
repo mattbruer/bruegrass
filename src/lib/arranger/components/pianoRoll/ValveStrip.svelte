@@ -5,7 +5,7 @@
 	 * its top note (a horn plays one). Tap a note to hear it.
 	 */
 	import { tabX } from '../../tab/tabLayout.js';
-	import { valvesFor } from '../../brass/valves.js';
+	import { valvesFor } from '../../winds/valves.js';
 	import { noteName } from '../../melody/roll/pitchRows.js';
 
 	const VALVES = [1, 2, 3];
@@ -16,7 +16,7 @@
 	/**
 	 * @type {{
 	 *   notes: import('../../melody/roll/editNotes.js').DrawnNote[],
-	 *   horn: import('../../brass/valves.js').Horn,
+	 *   horn: import('../../winds/valves.js').Horn,
 	 *   shift: number,
 	 *   spelling: import('../../theory/musicInKey.js').Key,
 	 *   bars: import('../../melody/roll/readScore.js').ScoreBar[],

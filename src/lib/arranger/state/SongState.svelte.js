@@ -48,6 +48,8 @@ export class SongState {
 	);
 	/** Which audio lanes film (A/V lanes) and how their tiles are laid out (video/songVideo.js). */
 	video = /** @type {import('../video/songVideo.js').SongVideo} */ ($state.raw(NO_VIDEO));
+	/** The whistle you chose for the tin whistle view (winds/whistles.js), or null: the one the key suggests. */
+	whistle = /** @type {string | null} */ ($state(null));
 	/** The example this song started from, until it has a name of its own: it titles a new tune. */
 	exampleName = $state('');
 	/** The last song is open and its tune can be read (it names the song), so changes get saved from now on. */

@@ -18,7 +18,7 @@
 	 *
 	 * `view`: the notes on the piano roll, or the same part as TAB (fix
 	 * where each note is played; the bass has no TAB yet), or as a
-	 * cornet's valves (read only, for playing along at the band's pitch). Both zoom with
+	 * cornet's valves or a tin whistle's holes (read only, to play along). Both zoom with
 	 * settings.pianoRoll.zoom (TAB only across).
 	 *
 	 * A generated line is written from another lane and the chords; a bar
@@ -44,7 +44,10 @@
 	import BarsView from './BarsView.svelte';
 	import TabStrip from './TabStrip.svelte';
 	import ValveStrip from './ValveStrip.svelte';
-	import { CORNET } from '../../brass/valves.js';
+	import { CORNET } from '../../winds/valves.js';
+	import WhistleStrip from './WhistleStrip.svelte';
+	import WhistleChoice from './WhistleChoice.svelte';
+	import { octaveShiftFor, suggestedWhistle, whistleOf } from '../../winds/whistles.js';
 	import TabChoice from './TabChoice.svelte';
 	import TuningChoice from './TuningChoice.svelte';
 	import TabFretBar from './TabFretBar.svelte';
@@ -63,7 +66,7 @@
 	 *   clock?: { playing: boolean, quarters: () => number, seek?: (quarters: number) => void },
 	 *   bassStartsEmpty?: boolean,
 	 *   pickupQuarters?: number,
-	 *   view?: 'roll' | 'tab' | 'cornet',
+	 *   view?: 'roll' | 'tab' | 'cornet' | 'whistle',
 	 *   pickupBar?: boolean,
 	 *   onPick?: (voice: string) => void
 	 * }} pickupBar: the first bar is a pickup, so the next is numbered 1
@@ -219,6 +222,16 @@
 		drawing.commit(drawing.notes.filter((each) => each !== note));
 	}
 
+	/* Whistle: the song's, or the one its key suggests; the part moved by octaves to sit on it */
+	const suggested = $derived(
+		suggestedWhistle((arranger.melodyKey.spelling.pc + arrangement.transpose + 12) % 12)
+	);
+	const whistle = $derived(whistleOf(arranger.song.whistle ?? suggested));
+	const whistleShift = $derived.by(() => {
+		const heard = drawing.notes.map((note) => note.midi + arrangement.transpose);
+		return arrangement.transpose + 12 * octaveShiftFor(heard, whistle);
+	});
+
 	/** @param {import('../../chart/tempoCurve.js').TempoPoint[]} points */
 	function changeTempoCurve(points) {
 		arrangement.tempoCurve = points;
@@ -299,6 +312,46 @@
 			{/if}
 			{#if drawing.problem}
 				<p class="mt-2 text-sm text-ink-soft">{drawing.problem}</p>
+			{/if}
+		{:else if view === 'whistle'}
+			<div class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+				<WhistleChoice whistle={whistle.id} {suggested} />
+				<ZoomControl {zoom} axes={['across']} />
+			</div>
+			<BarsView
+				label="{whistle.name} whistle fingering"
+				score={drawing.score}
+				chordsUnder={drawing.chordsUnder}
+				chordName={arrangement.chordName}
+				end={drawing.end}
+				gridStep={drawing.gridStep}
+				{zoom}
+				{playing}
+				playhead={() => drawing.tickAt(timeNow())}
+				onSeek={clock?.seek ? seek : undefined}
+				{pickupBar}
+			>
+				{#snippet strip({ tickWidth, width, labelWidth })}
+					<WhistleStrip
+						notes={drawing.notes}
+						{whistle}
+						shift={whistleShift}
+						spelling={arranger.melodyKey.spelling}
+						bars={drawing.score.bars}
+						{tickWidth}
+						{width}
+						{labelWidth}
+						onSelect={(note) => sound(note.midi)}
+					/>
+				{/snippet}
+			</BarsView>
+			{#if drawing.notes.length === 0}
+				<p class="mt-2 text-sm text-ink-soft">Nothing written yet. Draw it in the piano roll.</p>
+			{:else}
+				<p class="mt-2 text-sm text-ink-soft">
+					Filled holes are covered, top hole first; half filled, half covered. + means blow harder
+					for the high octave. A dash is a note the whistle can't play.
+				</p>
 			{/if}
 		{:else if view === 'cornet'}
 			<div class="mb-2"><ZoomControl {zoom} axes={['across']} /></div>
