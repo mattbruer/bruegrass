@@ -178,6 +178,7 @@ K:Dmaj
 "D"fa a{bagf}g a2 fa|"G"gfed Bdef|{f}g2 fe f2 fe|dfed {A}B2 A[Gd]:|
 `,
 	bass: '',
+	style: 'celtic',
 	tempo: TEMPO_DEFAULT,
 	capo: 0,
 	transpose: 0,
