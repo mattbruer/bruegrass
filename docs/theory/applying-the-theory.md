@@ -72,14 +72,14 @@ A counter-line is a second melody against the given one, with its own rhythm, in
 2. **An arc with one high point.** In each strain (a part of the song), the line climbs to one high point and comes back down to the root at the end. The high point is where the melody holds a long note high up, so there's room to be heard and to climb under it (bars 7–8 of Amazing Grace, "me"; not in the strain's last phrase, where the line comes home). (ours)
 3. **A skeleton note per chord.** One chord tone each time the chord changes (each bar, or each half bar when a bar has two chords), chosen as near the arc as it can be, mostly a 3rd or 6th from the melody, moving by step where it can. This is where the search and the rules below work. (ours)
 4. **Figures around the skeleton, as data.** Each bar is its skeleton note in a small figure: mostly a half note and a step towards the next skeleton note (walking). Where the melody holds, eighths walk towards the next note; at the high point, a turn; just after it, a lean-in note resolving by step; before the end, a cadence figure. Matching bars get the same figure, which is the motif. Never a note shorter than the melody's shortest. (ours, from the sketch)
-5. **With two lines**, only the one below decorates (runs, turns); the one above holds where the melody holds. (arr.)
+5. **With two lines**, only the one nearest the melody that's written first decorates (runs, turns): the one below, or with the melody at the bottom the one above; the other holds where the melody holds. (arr.)
 
 **Motion between the lines** (both styles):
 
 - Never parallel fifths or octaves with the melody, or with the other counter-line. (Fux)
 - Contrary and oblique motion preferred to similar. (Fux)
 - A leap is followed by a step back the other way; at most two leaps in a row. (Fux)
-- It stays on its side of the melody (above or below), within a twelfth of it. (Fux)
+- It stays on its side of the melody (above or below), within a twelfth of it; the outer line of two on one side stays outside the inner one, and never a half step or major 7th from any voice. (Fux)
 - Never parallel octaves with the band's bass. (ours; **not built**)
 
 **The two styles** (to compare by ear):
@@ -89,4 +89,4 @@ A counter-line is a second melody against the given one, with its own rhythm, in
 
 **Choosing the skeleton:** every rule has a cost (the arc among them); the skeleton with the lowest total wins, over the whole tune at once. (Schottstaedt, Farbood: ours to tune) Not built: a choice of high points to pick from.
 
-**Two parts / three parts:** two parts is the melody and a counter-line below; three adds one above, written against both. (ours)
+**Two parts / three parts:** two parts is the melody and a counter-line below. Three parts puts the melody in any voice (the user's call, 2026-11-29; in species counterpoint the given melody moves between voices): in the middle (a line below, then one above), on top (a line below, then a lowest line under it) or at the bottom (a line above, then a highest line over it). Each line is written against the ones before it. (ours)

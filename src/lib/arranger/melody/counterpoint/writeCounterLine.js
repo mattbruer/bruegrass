@@ -10,7 +10,7 @@ import { readLead } from './readLead.js';
 import { phrasePlan } from './phrasePlan.js';
 import { figureFor, skeletonLength, skeletonOffset, stepsToward } from './figures.js';
 import { bestSkeleton } from './skeleton.js';
-import { counterPart, COUNTER_PARTS } from './counterParts.js';
+import { counterPart, linesBefore } from './counterParts.js';
 import { chordScaleFor } from '../../theory/chordScaleFor.js';
 import { chordPitchClasses, readChordName } from '../../theory/chordTypes.js';
 import { voiceChannels } from '../harmony/partChannels.js';
@@ -28,10 +28,6 @@ const STYLES = {
 	chords: { perfect: 1, guideTone: 2, scale: 'chord' },
 	species: { perfect: 3, guideTone: 0, scale: 'key' }
 };
-/** The line's range (semitones): below, from the key's note this far under the melody's middle, this wide. */
-const BELOW = { under: 10, wide: 14 };
-/** Above: from this far over the melody's middle, this wide. */
-const ABOVE = { over: 3, wide: 9 };
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const EIGHTH = TICKS_PER_QUARTER / 2;
 
@@ -49,8 +45,8 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  * @param {import('abcjs').TuneObject} tune parsed from this ABC
  * @param {import('../harmony/writeHarmonies.js').ChordAt} chordAt
  * @param {HarmonyOf} line sings: a counter part (counterParts.js); style: a counter style
- * @param {string[]} [alongside] the other lines written from the same lead (part ids):
- *   a line above is written against the line below when there is one
+ * @param {string[]} [alongside] the lines written from the same lead (part ids): each is
+ *   written against those before it (counterParts.js)
  * @returns {string | null} its music (no V: line); null when the lead can't be found
  */
 export function counterMusic(abc, tune, chordAt, { lead, sings, style }, alongside = []) {
@@ -61,12 +57,7 @@ export function counterMusic(abc, tune, chordAt, { lead, sings, style }, alongsi
 	const read = readLead(abc, tune, voice, music, chordAt);
 	if (read.notes.length === 0) return null;
 
-	const below = COUNTER_PARTS.find((each) => each.side < 0 && each.id !== part.id);
-	const others =
-		part.side > 0 && below && alongside.includes(below.id)
-			? [counterNotes(read, below, style, [])]
-			: [];
-	const notes = counterNotes(read, part, style, others);
+	const notes = writtenUpTo(read, part, style, alongside);
 
 	const written = rewriteAbc(abc, { ...read.score, chords: [] }, notes, { every: true });
 	const grown = written.length - abc.length;
@@ -74,33 +65,53 @@ export function counterMusic(abc, tune, chordAt, { lead, sings, style }, alongsi
 }
 
 /**
- * The line's notes.
+ * The lines before this one and then this one, each written against those before it.
  * @param {Lead} lead
  * @param {CounterPart} part
  * @param {string} styleId
- * @param {DrawnNote[][]} others lines already written, to move well against
+ * @param {string[]} alongside
  * @returns {DrawnNote[]}
  */
-export function counterNotes(lead, part, styleId, others) {
+function writtenUpTo(lead, part, styleId, alongside) {
+	/** @type {Map<string, DrawnNote[]>} */
+	const written = new Map();
+	for (const each of [...linesBefore(part, alongside), part]) {
+		const decorates = linesBefore(each, alongside).length === 0;
+		written.set(each.id, counterNotes(lead, each, styleId, written, decorates));
+	}
+	return written.get(part.id) ?? [];
+}
+
+/**
+ * The line's notes. It keeps to its side of its neighbour: the lead, or
+ * the line it sits outside of; every other voice it moves well against.
+ * @param {Lead} lead
+ * @param {CounterPart} part
+ * @param {string} styleId
+ * @param {Map<string, DrawnNote[]>} written the lines already written
+ * @param {boolean} decorates it plays the runs and turns where the lead holds
+ * @returns {DrawnNote[]}
+ */
+function counterNotes(lead, part, styleId, written, decorates) {
 	const style = STYLES[/** @type {keyof STYLES} */ (styleId)] ?? STYLES.chords;
 	const key = lead.score.key.pc;
 	const units = phrasePlan(lead);
 	const eighths = lead.notes.some((note) => note.length <= EIGHTH);
-	const figures = units.map((unit, i) =>
-		figureFor(unit, units[i + 1], { decorates: part.decorates, eighths })
-	);
+	const figures = units.map((unit, i) => figureFor(unit, units[i + 1], { decorates, eighths }));
 	const scales = units.map((unit) => scaleOf(unit, key, style.scale));
-	const range = rangeOf(lead, part.side, key);
+	const range = rangeOf(lead, part.range, key);
+	const neighbour = (part.outside && written.get(part.outside)) || lead.notes;
+	const others = [...written.values(), lead.notes].filter((line) => line !== neighbour);
 
 	const slots = units.map((unit, i) => {
 		const tick = unit.start + skeletonOffset(figures[i]);
 		const chord = unit.chord ? readChordName(unit.chord.split('/')[0]) : null;
 		const tones = chord ? chordPitchClasses(chord) : [0, 4, 7].map((above) => (key + above) % 12);
-		const melody = soundingAt(lead.notes, tick);
+		const melody = soundingAt(neighbour, tick);
 		const until = tick + skeletonLength(figures[i]);
 		return {
 			tick,
-			melodyWhile: lead.notes
+			melodyWhile: neighbour
 				.filter((note) => note.start < until && note.start + note.length > tick)
 				.map((note) => note.midi),
 			side: part.side,
@@ -127,7 +138,7 @@ export function counterNotes(lead, part, styleId, others) {
 		const fits = notes.every(
 			(note, j) =>
 				played[j][1] === 'sk' ||
-				(sitsWell(note, lead.notes, part.side) && note.midi !== notes[j - 1]?.midi)
+				(sitsWell(note, neighbour, part.side) && note.midi !== notes[j - 1]?.midi)
 		);
 		return fits ? notes : figureNotes(unit, plainly(figures[i]), skeleton[i], next, scales[i]);
 	});
@@ -183,13 +194,13 @@ function plainly(figure) {
 }
 
 /**
- * A decoration sits well: on its side of the melody, never a half step or major 7th from it.
+ * A decoration sits well: on its side of its neighbour, never a half step or major 7th from it.
  * @param {DrawnNote} note
- * @param {import('./readLead.js').LeadNote[]} lead
+ * @param {{ start: number, length: number, midi: number }[]} neighbour
  * @param {number} side
  */
-function sitsWell(note, lead, side) {
-	const melody = soundingAt(lead, note.start);
+function sitsWell(note, neighbour, side) {
+	const melody = soundingAt(neighbour, note.start);
 	if (melody === null) return true;
 	const apart = (melody - note.midi) * -side;
 	return apart > 0 && ![1, 11].includes(apart % 12);
@@ -210,18 +221,17 @@ function choicesFor(tones, { low, high }, melody, side) {
 }
 
 /**
- * Where the line lives: below, from the key's note under the melody's middle; above, over it.
+ * Where the line lives, measured from the middle of the lead's notes (counterParts.js).
  * @param {Lead} lead
- * @param {number} side
+ * @param {CounterPart['range']} range
  * @param {number} key
  */
-function rangeOf(lead, side, key) {
+function rangeOf(lead, { from, wide, onKeyNote }, key) {
 	const pitches = lead.notes.map((note) => note.midi).sort((a, b) => a - b);
 	const middle = pitches[Math.floor(pitches.length / 2)] ?? 60;
-	if (side > 0) return { low: middle + ABOVE.over, high: middle + ABOVE.over + ABOVE.wide };
-	let low = middle - BELOW.under;
-	while (mod(low - key, 12) !== 0) low--;
-	return { low, high: low + BELOW.wide };
+	let low = middle + from;
+	while (onKeyNote && mod(low - key, 12) !== 0) low--;
+	return { low, high: low + wide };
 }
 
 /**

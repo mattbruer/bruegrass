@@ -13,6 +13,8 @@ const OFF_THE_ARC = 0.6;
 /** Against the melody, by the interval between them (semitones, within an octave). */
 const AGAINST_MELODY = { 0: 'perfect', 7: 'perfect', 1: NEVER, 11: NEVER, 2: 8, 10: 8, 6: 3, 5: 1 };
 const UNISON = 100;
+/** A half step or major 7th (or 9th) with another voice. */
+const CLASH = [1, 11];
 /** Meeting or crossing the melody while it's held. */
 const CROSSES = 200;
 /** Moving from one skeleton note to the next with nothing between (semitones). */
@@ -30,8 +32,8 @@ const ENDING_NOT_ROOT = 100;
  *   walkStart: (a: number, b: number) => number
  * }} SkeletonSlot
  *   tick: where the skeleton note starts; choices: the chord tones it may be; target: the arc's pitch;
- *   melody / others: what sounds there; melodyWhile: every melody note heard while it's held;
- *   side: -1 the line is below the melody, 1 above; guideTones: the chord's 3rd and 7th (pitch classes);
+ *   melody: what sounds there in its neighbour (the lead, or the line it sits outside of); others: in the other voices; melodyWhile: every melody note heard while it's held;
+ *   side: -1 the line is below its neighbour, 1 above; guideTones: the chord's 3rd and 7th (pitch classes);
  *   towardSteps: how many notes walk from this one to the next; stepsBetween: scale steps between two notes;
  *   walkStart: the first of the notes walking from a to b (where the line really leaps to)
  * @typedef {{ perfect: number, guideTone: number }} SkeletonStyle
@@ -87,6 +89,8 @@ export function bestSkeleton(slots, style) {
 function ownCost(slot, note, style) {
 	let cost = OFF_THE_ARC * Math.abs(note - slot.target);
 	if (slot.melody !== null) cost += againstMelody(slot.melody - note, style);
+	if (slot.others.some((other) => other !== null && CLASH.includes(mod(other - note, 12))))
+		cost += NEVER;
 	if (slot.melodyWhile.some((melody) => (melody - note) * -slot.side <= 0)) cost += CROSSES;
 	if (slot.change && style.guideTone && !slot.guideTones.includes(mod(note, 12)))
 		cost += style.guideTone;
