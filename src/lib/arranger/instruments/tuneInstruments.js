@@ -133,6 +133,17 @@ const fluidR3 = (folder, name, family) => ({
 /** The band's own guitar, for a part the guitar plays (its fills). */
 export const BAND_GUITAR = 'band-guitar';
 
+/**
+ * Fretted instruments: a string sounds one note at a time, so its notes cut each other (melody.js).
+ * A mandolin melody sample set joins under the id 'mandolin' when it's added.
+ */
+const STRUNG = new Set([BAND_GUITAR, 'banjo', 'mandolin']);
+
+/** @param {TuneInstrument} instrument */
+export function isStrung(instrument) {
+	return STRUNG.has(instrument.id);
+}
+
 /** @type {TuneInstrument[]} */
 export const TUNE_INSTRUMENTS = [
 	tonejs(

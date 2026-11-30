@@ -7,7 +7,7 @@
  */
 import { createBassPlayer } from './bassPlayer.js';
 import { createTuneVoice } from './tuneVoice.js';
-import { BAND_GUITAR, tuneInstrument } from './tuneInstruments.js';
+import { BAND_GUITAR, isStrung, tuneInstrument } from './tuneInstruments.js';
 import { pitchToPlay } from '../melody/melody.js';
 import { startOnTheBeat } from './soundStart.js';
 import { CHOP_ARTICULATION } from './mandolin.js';
@@ -148,9 +148,10 @@ export async function createBand(
 	 * @param {number} at
 	 */
 	const playMelody = (note, at) => {
-		const onGuitar = instrumentFor(note.channel).id === BAND_GUITAR;
-		const pitch = pitchToPlay(note, onGuitar);
-		tuneVoice(note.channel).play(pitch, note.stop - note.time, at, note.levelDb);
+		const instrument = instrumentFor(note.channel);
+		const pitch = pitchToPlay(note, instrument.id === BAND_GUITAR);
+		const end = isStrung(instrument) ? note.stringStop : note.stop;
+		tuneVoice(note.channel).play(pitch, end - note.time, at, note.levelDb);
 	};
 
 	/** @type {Stream[]} */

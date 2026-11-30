@@ -12,3 +12,10 @@ body {
 	color: var(--color-ink);
 	-webkit-tap-highlight-color: transparent;
 }
+
+/* Debugging: add class "red" to any element to outline it. An outline is drawn
+   outside the box layout, so nothing moves; the negative offset keeps it inside. */
+.red {
+	outline: 2px solid red;
+	outline-offset: -2px;
+}

@@ -53,7 +53,7 @@ const SEPARATION = 0.04; // seconds a note running into the next of its voice st
  * @typedef {{ notes: MelodyNote[], pickup: number, length: number }} Melody
  *   pickup: quarters before bar 1; length: quarters from bar 1 to the last note's end
  * @typedef {{
- *   time: number, stop: number, string: number, fret: number, rate: number, levelDb: number,
+ *   time: number, stop: number, stringStop: number, string: number, fret: number, rate: number, levelDb: number,
  *   written: number, channel: string, articulation: import('../instruments/articulation.js').ArticulationId
  * }} MelodyEvent
  *   seconds; rate: playback rate for notes above the highest sample;
@@ -327,14 +327,22 @@ function reach(hand, fret) {
 }
 
 /**
- * A string playing again cuts off its previous note.
+ * On a guitar, a string playing again cuts off its previous note. Only
+ * notes of the same voice share strings: each voice is its own guitar.
+ * Sets `stringStop`, which only a guitar plays to (band.js); `stop` stays
+ * as written.
  * @param {MelodyEvent[]} events sorted by time
  */
 function cutOnStringReuse(events) {
 	events.forEach((event, i) => {
 		const next = events
 			.slice(i + 1)
-			.find((other) => other.string === event.string && other.time > event.time);
-		if (next) event.stop = Math.min(event.stop, next.time);
+			.find(
+				(other) =>
+					other.channel === event.channel &&
+					other.string === event.string &&
+					other.time > event.time
+			);
+		event.stringStop = next ? Math.min(event.stop, next.time) : event.stop;
 	});
 }
