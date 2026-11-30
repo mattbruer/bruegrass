@@ -51,6 +51,8 @@ const FIRST_OCTAVE = [
 const SECOND_OCTAVE_CHANGES = { 10: 'oxoooo' };
 
 const OCTAVE = 12;
+/** The share of a tune's notes that can be awkward on the D whistle before another is suggested. */
+const AWKWARD_SHARE_ON_D = 0.05;
 /** The highest note worth playing, in semitones above the bottom one. */
 const HIGHEST_STEP = 2 * OCTAVE - 1;
 
@@ -89,15 +91,33 @@ export function octaveShiftFor(midis, whistle) {
 }
 
 /**
- * The whistle that plays a key most easily: one whose bottom note is the
- * key's, or a fifth below it (a D whistle plays G, with its C cross-fingered).
- * @param {number} majorPitchClass the major key with the song's key signature
+ * The whistle a player would most likely reach for: the D whistle, unless
+ * this tune would need too many half-covered holes on it (the key's
+ * sharps or flats it doesn't have); then whichever whistle needs the fewest (the usual ones first).
+ * @param {number[]} midis the part's notes as the band plays them
  */
-export function suggestedWhistle(majorPitchClass) {
-	const plays = (/** @type {Whistle} */ whistle, /** @type {number} */ above) =>
-		(whistle.lowest + above) % OCTAVE === majorPitchClass;
+export function suggestedWhistle(midis) {
 	const usual = WHISTLES.filter((whistle) => whistle.id !== 'lowD');
-	const found =
-		usual.find((whistle) => plays(whistle, 0) || plays(whistle, 5)) ?? whistleOf(DEFAULT_WHISTLE);
-	return found.id;
+	const [first, ...others] = usual.map((whistle) => ({
+		whistle,
+		awkward: awkwardNotes(midis, whistle)
+	}));
+	if (first.awkward <= midis.length * AWKWARD_SHARE_ON_D) return first.whistle.id;
+	return others.reduce((best, each) => (each.awkward < best.awkward ? each : best), first).whistle
+		.id;
+}
+
+/**
+ * How many of the part's notes need a half-covered hole on this whistle,
+ * once the part is moved by octaves to fit. A note off the whistle isn't
+ * counted: a player just takes it an octave up or down, on any whistle.
+ * @param {number[]} midis
+ * @param {Whistle} whistle
+ */
+function awkwardNotes(midis, whistle) {
+	const shift = octaveShiftFor(midis, whistle) * OCTAVE;
+	return midis.filter((midi) => {
+		const fingering = whistleFingering(midi + shift, whistle);
+		return fingering?.holes.includes('h') ?? false;
+	}).length;
 }

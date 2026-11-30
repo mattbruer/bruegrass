@@ -222,15 +222,11 @@
 		drawing.commit(drawing.notes.filter((each) => each !== note));
 	}
 
-	/* Whistle: the song's, or the one its key suggests; the part moved by octaves to sit on it */
-	const suggested = $derived(
-		suggestedWhistle((arranger.melodyKey.spelling.pc + arrangement.transpose + 12) % 12)
-	);
+	/* Whistle: the song's, or the one a player would likely pick for this part; the part moved by octaves to sit on it */
+	const heardNotes = $derived(drawing.notes.map((note) => note.midi + arrangement.transpose));
+	const suggested = $derived(suggestedWhistle(heardNotes));
 	const whistle = $derived(whistleOf(arranger.song.whistle ?? suggested));
-	const whistleShift = $derived.by(() => {
-		const heard = drawing.notes.map((note) => note.midi + arrangement.transpose);
-		return arrangement.transpose + 12 * octaveShiftFor(heard, whistle);
-	});
+	const whistleShift = $derived(arrangement.transpose + 12 * octaveShiftFor(heardNotes, whistle));
 
 	/** @param {import('../../chart/tempoCurve.js').TempoPoint[]} points */
 	function changeTempoCurve(points) {
