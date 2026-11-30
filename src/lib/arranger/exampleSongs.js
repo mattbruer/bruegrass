@@ -117,9 +117,12 @@ w: come from Al-a-bam-a with my ban-jo on my knee.
 
 /**
  * Blackberry Blossom: a traditional fiddle tune, public domain; the A part
- * as the user wrote it, in G. P1 and P2 are hand-written counter-line
- * sketches to compare by ear (a descant in long notes; one with a motif of
- * its own), for the rules a busy melody needs (docs/theory/applying-the-theory.md §7).
+ * as the user wrote it, in G. Hand-written counter-line sketches to compare
+ * by ear, for the rules a busy melody needs (docs/theory/applying-the-theory.md §7):
+ * P2 a long note and a pickup (the user's pick of the first two, "marginally
+ * better, still not great"); P3 busier, a different rhythm each bar
+ * (3+3+2 pushes, a run, the chromatic echo, a lean at the high point); P4
+ * busier still, entering late, notes tied over the bar, a turn at the high point.
  */
 const BLACKBERRY_BLOSSOM_SKETCHES = Object.freeze({
 	arrangement: `
@@ -134,12 +137,15 @@ K:G
 V:1
 "G"GA BG "D"FG AF |"C"EF GE "G"DB, G,B, |"C"CD EC "G"DB, G,B, |"A"^CD E_D "D7"=D=C A,F, |
 "G"GA BG "D"FG AF |"C"EF GE "G"DB, G,B, |"C"CD EC "G"DB, G,B, |"D"A,G, F,A, "G"G,4 |
-V:part-1 name="P1"
-d8 | e4 g4 | g4 g2 f2 | e4 f4 |
-g4 a4 | g4 g2 f2 | e4 d4 | c4 B4 |
 V:part-2 name="P2"
 d6 e2 | g6 z2 | e6 d2 | ^c4 =c4 |
 B6 d2 | g6 f2 | e4 d4 | c2 A2 B4 |
+V:part-3 name="P3"
+g3 a3 f2 | g3 e3 d2 | e4 d c B A | e2 ^c2 d2 =c2 |
+B2 d4 f2 | g3 a3 g2 | e2 g2 b2 a2 | f2 e2 g4 |
+V:part-4 name="P4"
+z2 d e f3 a- | a2 g2 B4 | e2 d e g2 d2 | e3 ^c d2 =c B |
+d4- d e f2 | g a b a g2 d2 | e3 g d2 B2 | c B A2 B4 |
 `,
 	bass: '',
 	tempo: TEMPO_DEFAULT,
