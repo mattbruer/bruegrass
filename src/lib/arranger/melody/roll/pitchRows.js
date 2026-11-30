@@ -50,7 +50,7 @@ export function pitchRows(spelling, range = PIANO_ROWS) {
  * @param {import('../../theory/musicInKey.js').Key} spelling
  * @param {number} midi
  */
-function noteName(spelling, midi) {
+export function noteName(spelling, midi) {
 	const { letter, accidental } = spell(
 		spelling,
 		melodyNote(spelling, midi - MIDDLE_C - spelling.pc, 1)

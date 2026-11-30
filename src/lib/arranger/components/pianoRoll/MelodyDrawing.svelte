@@ -17,7 +17,8 @@
 	 * recording sets the tempo.
 	 *
 	 * `view`: the notes on the piano roll, or the same part as TAB (fix
-	 * where each note is played; the bass has no TAB yet). Both zoom with
+	 * where each note is played; the bass has no TAB yet), or as a
+	 * cornet's valves (read only, for playing along at the band's pitch). Both zoom with
 	 * settings.pianoRoll.zoom (TAB only across).
 	 *
 	 * A generated line is written from another lane and the chords; a bar
@@ -40,7 +41,10 @@
 	import { voiceColour } from '../../melody/voiceColours.js';
 	import BassLineNote from './BassLineNote.svelte';
 	import { abcjsIfLoaded } from '../../state/abcjsLoaded.svelte.js';
-	import TabView from './TabView.svelte';
+	import BarsView from './BarsView.svelte';
+	import TabStrip from './TabStrip.svelte';
+	import ValveStrip from './ValveStrip.svelte';
+	import { CORNET } from '../../brass/valves.js';
 	import TabChoice from './TabChoice.svelte';
 	import TuningChoice from './TuningChoice.svelte';
 	import TabFretBar from './TabFretBar.svelte';
@@ -59,7 +63,7 @@
 	 *   clock?: { playing: boolean, quarters: () => number, seek?: (quarters: number) => void },
 	 *   bassStartsEmpty?: boolean,
 	 *   pickupQuarters?: number,
-	 *   view?: 'roll' | 'tab',
+	 *   view?: 'roll' | 'tab' | 'cornet',
 	 *   pickupBar?: boolean,
 	 *   onPick?: (voice: string) => void
 	 * }} pickupBar: the first bar is a pickup, so the next is numbered 1
@@ -245,25 +249,35 @@
 					<TuningChoice voice={tabVoice} instrument={tabInstrument} steps={partTab?.tuning} />
 					<ZoomControl {zoom} axes={['across']} />
 				</div>
-				<TabView
-					tabNotes={tab}
-					{board}
+				<BarsView
+					label="{board.name} TAB"
 					score={drawing.score}
 					chordsUnder={drawing.chordsUnder}
 					chordName={arrangement.chordName}
 					end={drawing.end}
 					gridStep={drawing.gridStep}
 					{zoom}
-					selected={drawing.notes[drawing.selected] ?? null}
 					{playing}
 					playhead={() => drawing.tickAt(timeNow())}
 					onSeek={clock?.seek ? seek : undefined}
-					onSelect={selectTab}
-					onFret={setFret}
-					onString={moveString}
-					onDelete={deleteTab}
 					{pickupBar}
-				/>
+				>
+					{#snippet strip({ tickWidth, width, labelWidth })}
+						<TabStrip
+							tabNotes={tab}
+							{board}
+							bars={drawing.score.bars}
+							{tickWidth}
+							{width}
+							{labelWidth}
+							selected={drawing.notes[drawing.selected] ?? null}
+							onSelect={selectTab}
+							onFret={setFret}
+							onString={moveString}
+							onDelete={deleteTab}
+						/>
+					{/snippet}
+				</BarsView>
 				{#if pickedTab?.place}
 					<TabFretBar tabNote={pickedTab} {board} onFret={setFret} onString={moveString} />
 				{/if}
@@ -286,6 +300,40 @@
 			{#if drawing.problem}
 				<p class="mt-2 text-sm text-ink-soft">{drawing.problem}</p>
 			{/if}
+		{:else if view === 'cornet'}
+			<div class="mb-2"><ZoomControl {zoom} axes={['across']} /></div>
+			<BarsView
+				label="{CORNET.name} fingering"
+				score={drawing.score}
+				chordsUnder={drawing.chordsUnder}
+				chordName={arrangement.chordName}
+				end={drawing.end}
+				gridStep={drawing.gridStep}
+				{zoom}
+				{playing}
+				playhead={() => drawing.tickAt(timeNow())}
+				onSeek={clock?.seek ? seek : undefined}
+				{pickupBar}
+			>
+				{#snippet strip({ tickWidth, width, labelWidth })}
+					<ValveStrip
+						notes={drawing.notes}
+						horn={CORNET}
+						shift={arrangement.transpose}
+						spelling={arranger.melodyKey.spelling}
+						bars={drawing.score.bars}
+						{tickWidth}
+						{width}
+						{labelWidth}
+						onSelect={(note) => sound(note.midi)}
+					/>
+				{/snippet}
+			</BarsView>
+			<p class="mt-2 text-sm text-ink-soft">
+				Each note as the band hears it, and the valves to press on a B♭ cornet to play it at that
+				pitch (filled = down). The open notes need the right lip: a higher note on the same valves
+				is a tighter buzz.
+			</p>
 		{:else}
 			<RollToolbar {drawing} />
 			<PianoRoll

@@ -1,8 +1,10 @@
 <script>
 	/**
-	 * The part as TAB, on its own: the chart's chords over the notes they
-	 * go with, the TAB, and the bars numbered under it (click to play from
-	 * there, where the page can), all scrolling sideways together at the piano roll's scale.
+	 * The part bar by bar, for a strip that shows its notes some other way
+	 * than the roll (TAB, a horn's valves): the chart's chords over the
+	 * notes they go with, the strip, and the bars numbered under it (click
+	 * to play from there, where the page can), all scrolling sideways
+	 * together at the piano roll's scale. Notes go across by tabLayout.js.
 	 * While playing, a line shows where the band is and the view follows it
 	 * (it lets go for a moment when you scroll it yourself).
 	 */
@@ -10,49 +12,38 @@
 	import { followScroll } from '../../melody/roll/followView.js';
 	import { barLabel, tickWidthFor } from '../../melody/roll/rollLayout.js';
 	import { tabX, tickAtTabX } from '../../tab/tabLayout.js';
-	import TabStrip from './TabStrip.svelte';
 
 	const LABEL_WIDTH = 44;
 	const FOLLOW_PAUSE_MS = 3000;
 
 	/**
 	 * @type {{
-	 *   tabNotes: import('../../tab/fingering.js').TabNote[],
-	 *   board: import('../../tab/fretboards.js').Fretboard,
+	 *   label: string,
+	 *   strip: import('svelte').Snippet<[{ tickWidth: number, width: number, labelWidth: number }]>,
 	 *   score: import('../../melody/roll/readScore.js').Score,
 	 *   chordsUnder: import('../../melody/roll/chordsUnderBars.js').ChordUnder[],
 	 *   chordName: (name: string, place?: import('../../chart/chartAnalysis.js').ChordPlace) => string,
 	 *   end: number,
 	 *   gridStep: number,
 	 *   zoom?: { across: number, down: number },
-	 *   selected: import('../../melody/roll/editNotes.js').DrawnNote | null,
 	 *   playing: boolean,
 	 *   playhead: () => number | null,
 	 *   onSeek?: (ticks: number) => void,
-	 *   onSelect: (tabNote: import('../../tab/fingering.js').TabNote) => void,
-	 *   onFret: (tabNote: import('../../tab/fingering.js').TabNote, fret: number) => void,
-	 *   onString: (tabNote: import('../../tab/fingering.js').TabNote, direction: -1 | 1) => void,
-	 *   onDelete: (tabNote: import('../../tab/fingering.js').TabNote) => void,
 	 *   pickupBar?: boolean
 	 * }}
 	 */
 	let {
-		tabNotes,
-		board,
+		label,
+		strip,
 		score,
 		chordsUnder,
 		chordName,
 		end,
 		gridStep,
 		zoom = { across: 1, down: 1 },
-		selected,
 		playing,
 		playhead,
 		onSeek,
-		onSelect,
-		onFret,
-		onString,
-		onDelete,
 		pickupBar = false
 	} = $props();
 
@@ -107,7 +98,7 @@
 	bind:this={scroller}
 	class="tab-view relative overflow-x-auto ui-well"
 	role="region"
-	aria-label="{board.name} TAB"
+	aria-label={label}
 	onwheel={pauseFollowing}
 	ontouchstart={pauseFollowing}
 >
@@ -124,19 +115,7 @@
 		</div>
 
 		<div class="flex">
-			<TabStrip
-				{tabNotes}
-				{board}
-				bars={score.bars}
-				{tickWidth}
-				{width}
-				labelWidth={LABEL_WIDTH}
-				{selected}
-				{onSelect}
-				{onFret}
-				{onString}
-				{onDelete}
-			/>
+			{@render strip({ tickWidth, width, labelWidth: LABEL_WIDTH })}
 		</div>
 
 		<div class="flex">

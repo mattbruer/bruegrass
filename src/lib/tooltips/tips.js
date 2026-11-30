@@ -182,7 +182,8 @@ export const TIPS = Object.freeze({
 		views: {
 			roll: 'Write and edit the picked part as notes on a grid.',
 			sheet: 'See what you’ve written as a score.',
-			tab: 'The picked part as TAB, for guitar, mandolin or banjo: pick a number to change its fret or string.'
+			tab: 'The picked part as TAB, for guitar, mandolin or banjo: pick a number to change its fret or string.',
+			cornet: 'The picked part as B♭ cornet fingerings, at the band’s pitch.'
 		},
 		close: 'Close the editor (or go Back).'
 	},

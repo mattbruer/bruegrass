@@ -84,7 +84,7 @@
 			{bassStartsEmpty}
 			{pickupBar}
 			{onPick}
-			view={view === 'tab' ? 'tab' : 'roll'}
+			view={view === 'tab' || view === 'cornet' ? view : 'roll'}
 		/>
 	{/if}
 </section>

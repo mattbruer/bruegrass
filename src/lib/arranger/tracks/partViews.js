@@ -2,5 +2,6 @@
 export const PART_VIEWS = Object.freeze([
 	{ id: 'roll', name: 'Piano roll' },
 	{ id: 'sheet', name: 'Score' },
-	{ id: 'tab', name: 'TAB' }
+	{ id: 'tab', name: 'TAB' },
+	{ id: 'cornet', name: 'Cornet' }
 ]);
