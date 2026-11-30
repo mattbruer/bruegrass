@@ -26,20 +26,18 @@ const ENDING_NOT_ROOT = 100;
 
 /**
  * @typedef {{
- *   tick: number, choices: number[], colours: number[], target: number, melody: number | null, melodyWhile: number[], side: number,
+ *   tick: number, choices: number[], target: number, melody: number | null, melodyWhile: number[], side: number,
  *   others: (number | null)[], root: number | null, guideTones: number[],
  *   change: boolean, last: boolean, towardSteps: number, stepsBetween: (a: number, b: number) => number,
  *   walkStart: (a: number, b: number) => number
  * }} SkeletonSlot
- *   tick: where the skeleton note starts; choices: the notes it may be; colours: those that are tensions
- *   (pitch classes); target: the arc's pitch;
+ *   tick: where the skeleton note starts; choices: the notes it may be; target: the arc's pitch;
  *   melody: what sounds there in its neighbour (the lead, or the line it sits outside of); others: in the other voices; melodyWhile: every melody note heard while it's held;
  *   side: -1 the line is below its neighbour, 1 above; guideTones: the chord's 3rd and 7th (pitch classes);
  *   towardSteps: how many notes walk from this one to the next; stepsBetween: scale steps between two notes;
  *   walkStart: the first of the notes walking from a to b (where the line really leaps to)
- * @typedef {{ perfect: number, guideTone: number, colour: number }} SkeletonStyle
- *   perfect: a 5th or octave with the melody; guideTone: not the 3rd or 7th where the chord changes;
- *   colour: a tension (counterStyles.js)
+ * @typedef {{ perfect: number, guideTone: number }} SkeletonStyle
+ *   perfect: a 5th or octave with the melody; guideTone: not the 3rd or 7th where the chord changes
  */
 
 /**
@@ -94,7 +92,6 @@ function ownCost(slot, note, style) {
 	if (slot.others.some((other) => other !== null && CLASH.includes(mod(other - note, 12))))
 		cost += NEVER;
 	if (slot.melodyWhile.some((melody) => (melody - note) * -slot.side <= 0)) cost += CROSSES;
-	if (slot.colours.includes(mod(note, 12))) cost += style.colour;
 	if (slot.change && style.guideTone && !slot.guideTones.includes(mod(note, 12)))
 		cost += style.guideTone;
 	if (slot.last && slot.root !== null && mod(note - slot.root, 12) !== 0) cost += ENDING_NOT_ROOT;

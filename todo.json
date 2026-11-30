@@ -10,7 +10,7 @@
 	"suggestions": [
 		{
 			"id": "counter-own-rhythm",
-			"text": "Counter-lines (dev): five styles to pick by ear, now in the Melody lane's ⋯ menu under Counter-lines, a row under the layouts (one tap rewrites every counter-line): Over the chords, Species, Own rhythm, Folk (triads, pentatonic, on the beat, lines taking turns) and Jazz (9ths and 13ths, chromatic approaches, ties over the bar line). Try 3, lead in the middle on Amazing Grace and Oh! Susanna, and say which to keep; a style that loses is one line to delete in counterStyles.js",
+			"text": "Counter-lines (dev): you kept Over the chords and Folk (Species and Jazz are gone). Own rhythm is still there: Over the chords' notes in Folk's independent rhythm, with ties over the bar line. Say if it should go too. Melody lane's ⋯ menu, Counter-lines, the row under the layouts",
 			"done": false,
 			"addedAt": "2026-11-30T00:00:00.000Z"
 		},
