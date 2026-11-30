@@ -196,10 +196,15 @@ export class Arranger {
 			return;
 
 		this.player.stop();
+		const asPlayed = this.melody.notation;
 		this.arrangement.text = `\n${written.text}\n`;
 		this.arrangement.capo = written.capo;
 		this.arrangement.transpose = 0;
 		this.loop.loopEverything();
+		// The new chart is made from this tune, so the tune is cut at its sections
+		// now (cut by the watcher, it would be cut at the old chart's sections)
+		this.melody.load(asPlayed, null);
+		this.#cutTuneIntoSections();
 
 		const withCapo = written.capo ? `, with capo ${written.capo}` : '';
 		this.conversionReport = {
@@ -289,6 +294,14 @@ export class Arranger {
 	 */
 	async splitTuneIntoSections(layout) {
 		await abcjsReady();
+		return this.#cutTuneIntoSections(layout);
+	}
+
+	/**
+	 * splitTuneIntoSections, once abcjs has loaded.
+	 * @param {ChartLayout} [layout]
+	 */
+	#cutTuneIntoSections(layout) {
 		const { melody, arrangement } = this;
 		// A transcription's tune follows the recording bar for bar: arranging it is a new song
 		if (melody.bySection || this.song.reference) return '';
