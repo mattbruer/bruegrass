@@ -42,8 +42,12 @@ const HIGHEST = 96;
 const VSCO_COMMIT = '440300901dfe9275fd84e0b7763af1f8443ae62e';
 /** The plucked cello section's notes: C2 to F5, a third apart. */
 const VSCO_CELLO_PIZZ_NOTES = [36, 40, 43, 47, 50, 53, 57, 60, 64, 67, 71, 74, 77];
-/** The plucked solo double bass's notes: E1 to B3, about a third apart. */
-const VSCO_BASS_PIZZ_NOTES = [28, 30, 31, 34, 36, 38, 40, 42, 44, 45, 49, 52, 56, 59];
+/**
+ * The plucked solo double bass's notes: E1 to B3, about a third apart.
+ * Not its D2 (38) or F#2 (42): they drone with no pluck, so a D sounded
+ * quiet on a downbeat (the user), and G2, played from F#2, was weak too.
+ */
+const VSCO_BASS_PIZZ_NOTES = [28, 30, 31, 34, 36, 40, 44, 45, 49, 52, 56, 59];
 
 /** A General MIDI set has every note; a sample every this many semitones is plenty. */
 const GM_STEP = 3;
