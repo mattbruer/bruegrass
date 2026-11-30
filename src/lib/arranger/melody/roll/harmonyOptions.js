@@ -1,13 +1,14 @@
 /**
  * Other ways to sing a generated line: the line written in every harmony
  * style (harmony/harmonyStyles.js), or a counter-line in every counter style
- * (counterpoint/counterParts.js), to try by ear. Styles that come out the
+ * (counterpoint/counterStyles.js), to try by ear. Styles that come out the
  * same for this tune are offered once. An option replaces the whole line
  * but the bars you've locked, and the line keeps that style when it follows
  * its lead and the chords.
  */
 import { HARMONY_STYLES } from '../harmony/harmonyStyles.js';
-import { COUNTER_STYLES, counterPart } from '../counterpoint/counterParts.js';
+import { counterPart } from '../counterpoint/counterParts.js';
+import { COUNTER_STYLES } from '../counterpoint/counterStyles.js';
 import { generatedParts, withPartsWritten } from '../harmony/generatedParts.js';
 import { voiceMusic } from '../harmony/voiceText.js';
 import { concertChordAt } from '../../chart/concertChords.js';

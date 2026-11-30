@@ -42,10 +42,11 @@ const PLAIN = ['walk', 'hold', 'run', 'lean'];
  * @param {Unit[]} units
  * @param {{ start: number }[][]} lines the counter-lines written before this one
  * @param {{ start: number }[]} lead
- * @param {boolean} eighths the melody has eighths, so the line may
+ * @param {{ eighths: boolean, syncopated: boolean }} line eighths: the melody has eighths, so the
+ *   line may; syncopated: it may come in late, tied over
  * @returns {Figure[]}
  */
-export function apartFigures(units, lines, lead, eighths) {
+export function apartFigures(units, lines, lead, { eighths, syncopated }) {
 	const lineStarts = new Set(lines.flat().map((note) => note.start));
 	const leadStarts = new Set(lead.map((note) => note.start));
 	/** @type {Figure[]} */
@@ -54,7 +55,7 @@ export function apartFigures(units, lines, lead, eighths) {
 		const planned = figureFor(unit, units[i + 1], { decorates: true, eighths });
 		const framed = unit.first || unit.last || unit.rests || unit.phraseEnd || units[i + 1]?.rests;
 		const before = figures[i - 1];
-		const canTie = Boolean(before) && before.at(-1)?.[1] !== 'rest';
+		const canTie = syncopated && Boolean(before) && before.at(-1)?.[1] !== 'rest';
 		const choices = framed ? [planned] : candidates(unit, planned, eighths, canTie);
 		const cost = (/** @type {Figure} */ figure) =>
 			startsOf(figure, unit.start).reduce(

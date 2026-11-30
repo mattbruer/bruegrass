@@ -52,17 +52,6 @@ export const COUNTER_LAYOUTS = Object.freeze([
 ]);
 
 /**
- * The ways to write one, to compare by ear (writeCounterLine.js has each
- * one's rules). Own rhythm: over the chords, in a rhythm of its own against
- * the lines written before it (the same as Over the chords for the first).
- */
-export const COUNTER_STYLES = Object.freeze([
-	{ id: 'chords', name: 'Over the chords' },
-	{ id: 'species', name: 'Species' },
-	{ id: 'apart', name: 'Own rhythm' }
-]);
-
-/**
  * @typedef {{
  *   id: string, name: string, side: number,
  *   range: { from: number, wide: number, onKeyNote?: boolean }, outside?: string

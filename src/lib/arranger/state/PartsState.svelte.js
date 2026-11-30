@@ -17,7 +17,7 @@ import { withBarsKept } from '../melody/harmony/keptBars.js';
 import { MELODY_CHANNEL } from '../melody/harmony/partChannels.js';
 import { concertChordAt } from '../chart/concertChords.js';
 import { defaultTuneInstrument } from '../instruments/tuneInstruments.js';
-import { withPartBars } from '../melody/roll/freshHarmonyBars.js';
+import { withKeptBarsFrom, withPartBars } from '../melody/roll/freshHarmonyBars.js';
 import { tuneReader } from '../melody/abcjs.js';
 import {
 	isExtraPart,
@@ -95,6 +95,23 @@ export class PartsState {
 			if (channel && instrument) channel.instrument = instrument;
 		}
 		for (const id of result.removed) this.#letGo(id);
+	}
+
+	/**
+	 * Generated lines written again whole in one style, the bars you've locked kept.
+	 * @param {string[]} ids generated lines
+	 * @param {string} style a style for them all (harmonyStyles.js or counterStyles.js)
+	 */
+	async restyle(ids, style) {
+		const { arrangement, melody } = this.#arranger;
+		if (!arrangement.isPlayable) return;
+		const parse = tuneReader(await abcjsReady());
+		const lines = melody.generated.filter((part) => ids.includes(part.id));
+		if (!melody.tune || lines.length === 0) return;
+		const chordAt = concertChordAt(arrangement.sections);
+		const restyled = lines.map((part) => ({ ...part, style }));
+		const fresh = withPartsWritten(melody.notation, melody.tune, chordAt, restyled);
+		melody.notation = withKeptBarsFrom(fresh, melody.notation, parse, ids);
 	}
 
 	/**

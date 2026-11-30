@@ -12,7 +12,8 @@
 	import { HARMONY_LAYOUTS, HARMONY_PARTS } from '../../melody/harmony/harmonyParts.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
-	import { COUNTER_LAYOUTS } from '../../melody/counterpoint/counterParts.js';
+	import { COUNTER_LAYOUTS, counterPart } from '../../melody/counterpoint/counterParts.js';
+	import { COUNTER_STYLES } from '../../melody/counterpoint/counterStyles.js';
 	import { page } from '$app/state';
 	import { isLocalDev } from '$lib/devOnly.js';
 
@@ -26,6 +27,13 @@
 
 	const lines = $derived(parts.harmonyOf(lead));
 	const problem = $derived(parts.harmonyProblem.lead === lead ? parts.harmonyProblem.problem : '');
+	const counterLines = $derived(
+		melody.generated.filter((part) => part.lead === lead && counterPart(part.sings))
+	);
+	/** The style the counter-lines share ('' when they differ). */
+	const counterStyle = $derived(
+		new Set(counterLines.map((part) => part.style)).size === 1 ? counterLines[0].style : ''
+	);
 
 	/** @param {readonly string[]} layout */
 	function isLayout(layout) {
@@ -90,6 +98,23 @@
 					>
 				{/each}
 			</div>
+			{#if counterLines.length > 0}
+				<div class="flex flex-wrap gap-1.5" role="group" aria-label="Counter-line style">
+					{#each COUNTER_STYLES as style (style.id)}
+						<button
+							type="button"
+							class="ui-button px-2.5 py-1"
+							class:ui-button-on={counterStyle === style.id}
+							aria-pressed={counterStyle === style.id}
+							onclick={() =>
+								parts.restyle(
+									counterLines.map((part) => part.id),
+									style.id
+								)}>{style.name}</button
+						>
+					{/each}
+				</div>
+			{/if}
 		{/if}
 		{#if problem}
 			<p class="text-accent">{problem}</p>

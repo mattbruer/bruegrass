@@ -12,7 +12,7 @@ import { figureFor, skeletonLength, skeletonOffset, stepsToward } from './figure
 import { apartFigures, untied } from './apartFigures.js';
 import { bestSkeleton } from './skeleton.js';
 import { counterPart, linesBefore } from './counterParts.js';
-import { chordScaleFor } from '../../theory/chordScaleFor.js';
+import { counterStyle, skeletonNotes, stepNotes } from './counterStyles.js';
 import { chordPitchClasses, readChordName } from '../../theory/chordTypes.js';
 import { voiceChannels } from '../harmony/partChannels.js';
 import { voiceMusic } from '../harmony/voiceText.js';
@@ -20,18 +20,6 @@ import { withoutWords } from '../harmony/writeHarmonies.js';
 import { rewriteAbc } from '../roll/scoreToAbc.js';
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 
-/**
- * How each style writes: perfect, the cost of a 5th or octave with the
- * melody; guideTone, of not landing on the 3rd or 7th where the chord
- * changes; scale, what the steps between skeleton notes walk on; apart:
- * its rhythm is chosen against the lines written before it (apartFigures.js).
- */
-const STYLES = {
-	chords: { perfect: 1, guideTone: 2, scale: 'chord', apart: false },
-	species: { perfect: 3, guideTone: 0, scale: 'key', apart: false },
-	apart: { perfect: 1, guideTone: 2, scale: 'chord', apart: true }
-};
-const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const EIGHTH = TICKS_PER_QUARTER / 2;
 
 /**
@@ -41,6 +29,8 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  * @typedef {import('./counterParts.js').CounterPart} CounterPart
  * @typedef {import('../roll/editNotes.js').DrawnNote} DrawnNote
  * @typedef {import('../harmony/writeHarmonies.js').HarmonyOf} HarmonyOf
+ * @typedef {{ scale: number[], chromatic: boolean }} Steps
+ *   scale: pitch classes the steps walk on; chromatic: the last step into a skeleton note is a half step
  */
 
 /**
@@ -101,19 +91,20 @@ function writtenUpTo(lead, part, styleId, alongside) {
  * @returns {DrawnNote[]}
  */
 function counterNotes(lead, part, styleId, written, decorates) {
-	const style = STYLES[/** @type {keyof STYLES} */ (styleId)] ?? STYLES.chords;
+	const style = counterStyle(styleId);
 	const key = lead.score.key.pc;
 	const units = phrasePlan(lead);
 	const eighths = lead.notes.some((note) => note.length <= EIGHTH);
 	const figures =
-		style.apart && written.size > 0
-			? apartFigures(units, [...written.values()], lead.notes, eighths)
+		style.rhythm === 'apart'
+			? apartFigures(units, written.size > 0 ? [...written.values()] : [lead.notes], lead.notes, {
+					eighths,
+					syncopated: style.syncopated
+				})
 			: units.map((unit, i) => figureFor(unit, units[i + 1], { decorates, eighths }));
-	const scales = units.map((unit) => scaleOf(unit, key, style.scale));
 	const chords = units.map((unit) => (unit.chord ? readChordName(unit.chord.split('/')[0]) : null));
-	const toneSets = chords.map((chord) =>
-		chord ? chordPitchClasses(chord) : [0, 4, 7].map((above) => (key + above) % 12)
-	);
+	const scales = chords.map((chord) => stepNotes(style, chord, key));
+	const notesOn = chords.map((chord) => skeletonNotes(style, chord, key));
 	const range = rangeOf(lead, part.range, key);
 	const neighbour = (part.outside && written.get(part.outside)) || lead.notes;
 	const others = [...written.values(), lead.notes].filter((line) => line !== neighbour);
@@ -121,7 +112,7 @@ function counterNotes(lead, part, styleId, written, decorates) {
 	const slots = units.map((unit, i) => {
 		const tick = unit.start + skeletonOffset(figures[i]);
 		const chord = chords[i];
-		const tones = toneSets[i];
+		const { tones, colours } = notesOn[i];
 		const melody = soundingAt(neighbour, tick);
 		const until = tick + skeletonLength(figures[i]);
 		return {
@@ -130,7 +121,8 @@ function counterNotes(lead, part, styleId, written, decorates) {
 				.filter((note) => note.start < until && note.start + note.length > tick)
 				.map((note) => note.midi),
 			side: part.side,
-			choices: choicesFor(tones, range, melody, part.side),
+			choices: choicesFor([...tones, ...colours], range, melody, part.side),
+			colours,
 			target: range.low + unit.height * (range.high - range.low),
 			melody,
 			others: others.map((line) => soundingAt(line, tick)),
@@ -153,11 +145,13 @@ function counterNotes(lead, part, styleId, written, decorates) {
 		const before = line.at(-1);
 		let figure = figures[i];
 		if (figure[0][1] === 'tie') {
-			const tied = tiesWell(before, unit.start, skeleton[i], toneSets[i], neighbour, part.side);
+			const consonant = [...notesOn[i].tones, ...notesOn[i].colours];
+			const tied = tiesWell(before, unit.start, skeleton[i], consonant, neighbour, part.side);
 			if (tied && before) before.length += figure[0][0] * TICKS_PER_QUARTER;
 			else figure = untied(figure);
 		}
-		line.push(...notesThatFit(unit, figure, skeleton[i], next, scales[i], neighbour, part.side));
+		const steps = { scale: scales[i], chromatic: style.approach === 'chromatic' };
+		line.push(...notesThatFit(unit, figure, skeleton[i], next, steps, neighbour, part.side));
 	});
 	return line;
 }
@@ -168,18 +162,18 @@ function counterNotes(lead, part, styleId, written, decorates) {
  * @param {Figure} figure
  * @param {number} skeleton
  * @param {number} next the next unit's skeleton note
- * @param {number[]} scale
+ * @param {Steps} steps
  * @param {{ start: number, length: number, midi: number }[]} neighbour
  * @param {number} side
  */
-function notesThatFit(unit, figure, skeleton, next, scale, neighbour, side) {
-	const notes = figureNotes(unit, figure, skeleton, next, scale);
+function notesThatFit(unit, figure, skeleton, next, steps, neighbour, side) {
+	const notes = figureNotes(unit, figure, skeleton, next, steps);
 	const played = figure.filter(([, what]) => what !== 'rest' && what !== 'tie');
 	const fits = notes.every(
 		(note, j) =>
 			played[j][1] === 'sk' || (sitsWell(note, neighbour, side) && note.midi !== notes[j - 1]?.midi)
 	);
-	return fits ? notes : figureNotes(unit, plainly(figure), skeleton, next, scale);
+	return fits ? notes : figureNotes(unit, plainly(figure), skeleton, next, steps);
 }
 
 /**
@@ -189,7 +183,7 @@ function notesThatFit(unit, figure, skeleton, next, scale, neighbour, side) {
  * @param {DrawnNote | undefined} before
  * @param {number} start the unit's
  * @param {number} skeleton the unit's skeleton note
- * @param {number[]} tones the unit's chord (pitch classes)
+ * @param {number[]} tones the notes that sound well on the unit's chord (pitch classes)
  * @param {{ start: number, length: number, midi: number }[]} neighbour
  * @param {number} side
  */
@@ -201,15 +195,16 @@ function tiesWell(before, start, skeleton, tones, neighbour, side) {
 
 /**
  * A figure's notes around its skeleton note: steps towards the next
- * skeleton note come at it from this one's side (from below if it's the same note).
+ * skeleton note come at it from this one's side (from below if it's the same note);
+ * chromatic: the last of them a half step from it.
  * @param {Unit} unit
  * @param {Figure} figure
  * @param {number} skeleton
  * @param {number} next the next unit's skeleton note
- * @param {number[]} scale pitch classes the steps walk on
+ * @param {Steps} steps
  * @returns {DrawnNote[]}
  */
-function figureNotes(unit, figure, skeleton, next, scale) {
+function figureNotes(unit, figure, skeleton, next, { scale, chromatic }) {
 	const side = next < skeleton ? 1 : -1;
 	/** @type {DrawnNote[]} */
 	const notes = [];
@@ -222,7 +217,9 @@ function figureNotes(unit, figure, skeleton, next, scale) {
 				what === 'sk'
 					? skeleton
 					: what === 'toward'
-						? stepFrom(next, side * fromEnd, scale)
+						? chromatic && fromEnd === 1
+							? next + side
+							: stepFrom(next, side * fromEnd, scale)
 						: stepFrom(skeleton, what, scale);
 			notes.push({ midi, start: at, length });
 		}
@@ -287,20 +284,6 @@ function rangeOf(lead, { from, wide, onKeyNote }, key) {
 	let low = middle + from;
 	while (onKeyNote && mod(low - key, 12) !== 0) low--;
 	return { low, high: low + wide };
-}
-
-/**
- * The notes the line's steps walk on in a unit: the key's (species) or the chord's scale.
- * @param {Unit} unit
- * @param {number} key
- * @param {string} kind
- */
-function scaleOf(unit, key, kind) {
-	const inKey = MAJOR_SCALE.map((step) => (key + step) % 12);
-	const chord = unit.chord ? readChordName(unit.chord.split('/')[0]) : null;
-	if (kind === 'key' || !chord) return inKey;
-	const roles = chordScaleFor({ tonic: key, minor: false }, chord, null).roles;
-	return [...roles.keys()].map((above) => (chord.root + above) % 12);
 }
 
 /**
