@@ -5,13 +5,14 @@
  * [beats, what] where what is
  *   'sk'      the unit's skeleton note
  *   'rest'
+ *   'tie'     the note before held on into this unit (only first; apartFigures.js)
  *   'toward'  a step towards the next skeleton note (several in a row walk there)
  *   a number  that many steps of the scale from the skeleton note (-1 a step below)
  * From the Amazing Grace sketch the user chose.
  */
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 
-/** @typedef {[number, 'sk' | 'rest' | 'toward' | number][]} Figure */
+/** @typedef {[number, 'sk' | 'rest' | 'tie' | 'toward' | number][]} Figure */
 
 /** @type {Record<string, Record<number, Figure>>} */
 // prettier-ignore

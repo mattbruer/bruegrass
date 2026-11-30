@@ -79,7 +79,10 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
 		sings: each,
 		style: counterPart(each) ? FIRST_COUNTER_STYLE : FIRST_STYLE
 	}));
-	const music = new Map(added.map((part) => [part.id, lineMusic(abc, tune, chordAt, part, sings)]));
+	const alongside = [...kept, ...added];
+	const music = new Map(
+		added.map((part) => [part.id, lineMusic(abc, tune, chordAt, part, alongside)])
+	);
 	if ([...music.values()].some((each) => each === null)) {
 		return { abc, added: [], removed: [], problem: 'That lane has no notes to harmonise yet.' };
 	}
@@ -105,7 +108,9 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
 	const all = generatedParts(abc);
 	const music = new Map(
 		parts.map((part) => {
-			const alongside = all.filter((each) => each.lead === part.lead).map((each) => each.sings);
+			const alongside = all
+				.filter((each) => each.lead === part.lead)
+				.map((each) => parts.find((asked) => asked.id === each.id) ?? each);
 			return [part.id, lineMusic(abc, tune, chordAt, part, alongside)];
 		})
 	);
@@ -118,7 +123,7 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
  * @param {import('abcjs').TuneObject} tune
  * @param {ChordAt} chordAt
  * @param {import('./writeHarmonies.js').HarmonyOf} part
- * @param {string[]} alongside the parts written from the same lead
+ * @param {import('./writeHarmonies.js').HarmonyOf[]} alongside the parts written from the same lead
  */
 function lineMusic(abc, tune, chordAt, part, alongside) {
 	return counterPart(part.sings)

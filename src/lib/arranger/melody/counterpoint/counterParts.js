@@ -51,10 +51,15 @@ export const COUNTER_LAYOUTS = Object.freeze([
 	}
 ]);
 
-/** The ways to write one, to compare by ear (counterCosts.js has each one's rules). */
+/**
+ * The ways to write one, to compare by ear (writeCounterLine.js has each
+ * one's rules). Own rhythm: over the chords, in a rhythm of its own against
+ * the lines written before it (the same as Over the chords for the first).
+ */
 export const COUNTER_STYLES = Object.freeze([
 	{ id: 'chords', name: 'Over the chords' },
-	{ id: 'species', name: 'Species' }
+	{ id: 'species', name: 'Species' },
+	{ id: 'apart', name: 'Own rhythm' }
 ]);
 
 /**
@@ -75,10 +80,12 @@ export function counterPart(sings) {
 /**
  * The lines written before this one, of those written from the same lead.
  * @param {CounterPart} part
- * @param {string[]} alongside part ids
+ * @param {{ sings: string }[]} alongside
  * @returns {CounterPart[]}
  */
 export function linesBefore(part, alongside) {
 	const at = COUNTER_PARTS.indexOf(part);
-	return COUNTER_PARTS.slice(0, at).filter((each) => alongside.includes(each.id));
+	return COUNTER_PARTS.slice(0, at).filter((each) =>
+		alongside.some((line) => line.sings === each.id)
+	);
 }

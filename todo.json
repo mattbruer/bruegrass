@@ -9,6 +9,12 @@
 	],
 	"suggestions": [
 		{
+			"id": "counter-own-rhythm",
+			"text": "Counter-lines (dev): new style Own rhythm. Put 3 parts, lead in the middle, on Amazing Grace or The Silver Spear, then on the line above pick Own rhythm from Other ways to sing this line, and compare with Over the chords. It comes in late with ties over the bar line, moves where the line below holds and holds where it runs. Say if it ties too often (TIE in apartFigures.js) or still follows too closely",
+			"done": false,
+			"addedAt": "2026-11-30T00:00:00.000Z"
+		},
+		{
 			"id": "grace-notes-by-ear",
 			"text": "Grace notes now play as Celtic cuts (your pick): load The Silver Spear from New from… and listen, and say if the cut (a 1/64 note, CUT_QUARTERS) should be shorter or longer. Slurred notes now play without a fresh attack on every instrument: say if they still sound re-struck (20 ms of attack left out). On the band guitar, a slur's new 'As a grace note' lands it after the cut instead of on the 'and'",
 			"done": false,
