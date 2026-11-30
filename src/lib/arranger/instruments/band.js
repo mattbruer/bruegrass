@@ -152,8 +152,13 @@ export async function createBand(
 		const instrument = instrumentFor(note.channel);
 		const pitch = pitchToPlay(note, instrument.id === BAND_GUITAR);
 		const end = isStrung(instrument) ? note.stringStop : note.stop;
-		const { skip } = ARTICULATIONS[note.articulation];
-		tuneVoice(note.channel).play(pitch, end - note.time, at, note.levelDb, skip);
+		tuneVoice(note.channel).play(
+			pitch,
+			end - note.time,
+			at,
+			note.levelDb,
+			ARTICULATIONS[note.articulation]
+		);
 	};
 
 	/** @type {Stream[]} */

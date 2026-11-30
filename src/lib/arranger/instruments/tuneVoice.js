@@ -12,6 +12,8 @@ import { startOnTheBeat } from './soundStart.js';
 /** Seconds a note fades out when it ends, or when the same pitch is struck again. */
 const RELEASE = 0.15;
 const DAMP = 0.02;
+/** A note started afresh: its whole attack, no fade-in. */
+const FRESH = { skip: 0, attack: 0 };
 
 /**
  * Loaded, by instrument id; each sample's `gainDb` brings the set to one loudness (sampleLoudness.js).
@@ -62,9 +64,11 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 		 * @param {number} duration seconds
 		 * @param {number} time audio-clock time
 		 * @param {number} levelDb the note's level as the guitar would play it
-		 * @param {number} [skip] seconds of a struck sample after its strike left out: not picked (a hammer-on)
+		 * @param {{ skip: number, attack: number }} [touch] how the note starts (articulation.js):
+		 *   skip: seconds of the sample after its attack left out (a slurred note: not started afresh);
+		 *   attack: seconds of fade-in
 		 */
-		play(midi, duration, time, levelDb, skip = 0) {
+		play(midi, duration, time, levelDb, touch = FRESH) {
 			const samples = loaded.get(instrument.id);
 			if (!samples) return;
 			const nearest = samples.reduce((best, each) =>
@@ -76,6 +80,7 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 			const player = new Tone.Player({
 				url: nearest.buffer,
 				volume: nearest.gainDb + instrument.volumeDb + levelDb,
+				fadeIn: touch.attack,
 				fadeOut: RELEASE,
 				playbackRate: rate
 			}).connect(/** @type {any} */ (destination));
@@ -87,7 +92,8 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 				};
 			players.add(player);
 			lastOn.set(midi, player);
-			if (instrument.struck) startOnTheBeat(player, nearest.buffer, time, skip, rate);
+			if (instrument.struck || touch.skip > 0)
+				startOnTheBeat(player, nearest.buffer, time, touch.skip, rate);
 			else player.start(time);
 			player.stop(time + duration);
 		},

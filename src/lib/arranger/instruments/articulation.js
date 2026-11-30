@@ -21,8 +21,12 @@
  */
 export const ARTICULATIONS = {
 	pluck: { levelDb: 0, brightness: 16000, skip: 0, attack: 0 },
-	/** A hammer-on, pull-off or slide: the left hand sounds it, so no pick click and a little softer. */
-	hammer: { levelDb: -2, brightness: 16000, skip: 0.012, attack: 0 },
+	/**
+	 * A note a slur leads into, not started afresh: a hammer-on or pull-off on a
+	 * fretted instrument, one bow on a fiddle, one breath on a whistle. The sample's
+	 * attack is left out (faded in, so it doesn't click) and it's a little softer.
+	 */
+	hammer: { levelDb: -2, brightness: 16000, skip: 0.02, attack: 0.005 },
 	graze: { levelDb: -4, brightness: 5000, skip: 0.006, attack: 0.004 },
 	chop: { levelDb: -4, brightness: 9000, skip: 0, attack: 0 }
 };

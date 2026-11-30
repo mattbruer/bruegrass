@@ -155,43 +155,47 @@ d4- d e f2 | g a b a g2 d2 | e3 g d2 B2 | c B A2 B4 |
 });
 
 /**
- * Grace notes, three ways, to choose by ear: Blackberry Blossom's A part
- * (public domain; the user's setting, above) with grace notes written in
- * here. Melody: as written, played as abcjs plays them (each takes time
- * from the note after). P2 and P3 write them out as quick notes on the
- * beat under a slur, so the note after is hammered, not picked again
- * (melody/slurs.js): P2 a Celtic cut (1/64 notes), P3 a bluegrass hammer-on
- * (1/32 notes). P4 isn't a grace note at all: a hammer-on written in rhythm,
- * two slurred sixteenths (the user: bluegrass often writes them that way).
+ * Grace notes, three ways, to choose by ear: The Silver Spear (a traditional
+ * reel), the ABC as the user gave it, to hear how its grace notes play.
+ * Melody: as written, played as abcjs plays them (each takes time from the
+ * note after). P2 and P3 write them out (a scratch script did, the same way
+ * for each) as quick notes on the beat under a slur, so the note after isn't
+ * started afresh (melody/slurs.js): P2 a Celtic cut (1/64 notes), P3 a
+ * bluegrass hammer-on (1/32 notes); either at most half the note they lead into.
  */
 const GRACE_NOTE_SKETCHES = Object.freeze({
 	arrangement: `
-"Verse" [M:4/4] [K:G] |G,D|C,G|C,G|A,D7|G,D|C,G|C,G|D,G|
+"A" [M:4/4] [K:D] |D|D|D|G|D|D|G|G|
+"A" as A
+"B" |D|G|D|G|D|G|G|G|
+"B" as B
 `,
-	abc: `X:1
-T:Blackberry Blossom, grace notes
-C:Traditional
+	abc: `X:5
+T:The Silver Spear
+R:reel
 M:4/4
 L:1/8
-K:G
+K:Dmaj
 V:1
-"G"{F}GA BG "D"FG AF |"C"EF GE "G"{C}DB, G,B, |"C"{B,}CD EC "G"DB, G,B, |"A"{=C}^CD E_D "D7"=D=C A,F, |
-"G"GA {c}BG "D"FG AF |"C"EF {A}GE "G"DB, G,B, |"C"CD EC "G"{C}DB, G,B, |"D"A,G, F,A, "G"{A,G,F,}G,4 |
+|:"D"FA {BcB}A2 {A}BAFA|{A}BAFA ecdA|FA {BcB}A2 {A}BAFA|"G"{c}dfed BcdA|
+"D"FA {BcB}A2 {A}BAFA|{A}BAFA d2 ef|"G"{f}g2 fe f2 fe|dfed {A}B2 A[Gd]:|
+|:"D"fa (3agf afff|"G"{f}gefd edcd|"D"fa (3agf a2 fa|"G"gfed (3BdB AG|
+"D"fa a{bagf}g a2 fa|"G"gfed Bdef|{f}g2 fe f2 fe|dfed {A}B2 A[Gd]:|
 V:part-2 name="P2"
-(F/8G7/8)A BG FG AF |EF GE (C/8D7/8)B, G,B, |(B,/8C7/8)D EC DB, G,B, |(=C/8^C7/8)D E_D =D=C A,F, |
-GA (c/8B7/8)G FG AF |EF (A/8G7/8)E DB, G,B, |CD EC (C/8D7/8)B, G,B, |A,G, F,A, (A,/8G,/8F,/8G,3-G,/2-G,/8) |
+|:FA (B/8c/8B/8A-A/2-A/8) (A/8B/2-B/4-B/8)AFA|(A/8B/2-B/4-B/8)AFA ecdA|FA (B/8c/8B/8A-A/2-A/8) (A/8B/2-B/4-B/8)AFA|(c/8d/2-d/4-d/8)fed BcdA|
+FA (B/8c/8B/8A-A/2-A/8) (A/8B/2-B/4-B/8)AFA|(A/8B/2-B/4-B/8)AFA d2 ef|(f/8g-g/2-g/4-g/8) fe f2 fe|dfed (A/8B-B/2-B/4-B/8) A[Gd]:|
+|:fa (3agf afff|(f/8g/2-g/4-g/8)efd edcd|fa (3agf a2 fa|gfed (3BdB AG|
+fa a(b/8a/8g/8f/8g/2) a2 fa|gfed Bdef|(f/8g-g/2-g/4-g/8) fe f2 fe|dfed (A/8B-B/2-B/4-B/8) A[Gd]:|
 V:part-3 name="P3"
-(F/4G3/4)A BG FG AF |EF GE (C/4D3/4)B, G,B, |(B,/4C3/4)D EC DB, G,B, |(=C/4^C3/4)D E_D =D=C A,F, |
-GA (c/4B3/4)G FG AF |EF (A/4G3/4)E DB, G,B, |CD EC (C/4D3/4)B, G,B, |A,G, F,A, (A,/4G,/4F,/4G,3-G,/4) |
-V:part-4 name="P4"
-(F/G/)A BG FG AF |EF GE (C/D/)B, G,B, |(B,/C/)D EC DB, G,B, |(=C/^C/)D E_D =D=C A,F, |
-GA (c/B/)G FG AF |EF (A/G/)E DB, G,B, |CD EC (C/D/)B, G,B, |A,G, F,A, (A,/G,/F,/G,2-G,/2) |
+|:FA (B/4c/4B/4A-A/4) (A/4B/2-B/4)AFA|(A/4B/2-B/4)AFA ecdA|FA (B/4c/4B/4A-A/4) (A/4B/2-B/4)AFA|(c/4d/2-d/4)fed BcdA|
+FA (B/4c/4B/4A-A/4) (A/4B/2-B/4)AFA|(A/4B/2-B/4)AFA d2 ef|(f/4g-g/2-g/4) fe f2 fe|dfed (A/4B-B/2-B/4) A[Gd]:|
+|:fa (3agf afff|(f/4g/2-g/4)efd edcd|fa (3agf a2 fa|gfed (3BdB AG|
+fa a(b/8a/8g/8f/8g/2) a2 fa|gfed Bdef|(f/4g-g/2-g/4) fe f2 fe|dfed (A/4B-B/2-B/4) A[Gd]:|
 `,
 	partNames: {
 		melody: 'As written (abcjs)',
 		'part-2': 'Celtic cut',
-		'part-3': 'Bluegrass hammer-on',
-		'part-4': 'Hammer-on in rhythm'
+		'part-3': 'Bluegrass hammer-on'
 	},
 	bass: '',
 	tempo: TEMPO_DEFAULT,
@@ -230,7 +234,7 @@ export const EXAMPLE_SONGS = [
 	{
 		id: 'graceNoteSketches',
 		name: 'Grace note sketches',
-		title: 'Blackberry Blossom, grace-note sketches (4/4)',
+		title: 'The Silver Spear, grace-note sketches (4/4)',
 		song: GRACE_NOTE_SKETCHES
 	}
 ];
