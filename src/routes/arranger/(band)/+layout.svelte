@@ -13,7 +13,8 @@
 	 * device has a listening setup, its EQs go on as the page starts, and the
 	 * open song's recorded takes load whenever it changes. A share link (the page opened with
 	 * one, or one pasted into the address bar) or a song file dropped on the
-	 * page offers its song.
+	 * page offers its song. A link with ?example=<id> opens that example as a new song
+	 * (share/exampleLink.js).
 	 */
 	import InstrumentWindow from '$lib/arranger/components/mixer/instruments/InstrumentWindow.svelte';
 	import { onMount, untrack } from 'svelte';
@@ -30,6 +31,8 @@
 	import { keepTuneWithChart } from '$lib/arranger/state/tuneFollowsChart.svelte.js';
 	import { openDroppedSongFiles } from '$lib/arranger/share/dropSongFile.js';
 	import { registerPlayer } from '$lib/audio/players.js';
+	import { exampleInLink, withoutExample } from '$lib/arranger/share/exampleLink.js';
+	import { replaceState } from '$app/navigation';
 
 	let { children } = $props();
 
@@ -53,11 +56,20 @@
 	$effect(() => {
 		arranger.recording.showSong(arranger.song.savedId);
 	});
+	function openLinkedExample() {
+		const url = new URL(location.href);
+		const example = exampleInLink(url);
+		if (!example) return;
+		arranger.song.startNew(example.song, example.name);
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- this page's own address, already resolved
+		replaceState(withoutExample(url), {});
+	}
+
 	// These need this browser's storage, so they wait until the page is running: the EQs
 	// this device's speakers or headphones were tuned for, then the song
 	onMount(() => {
 		startThisDevicesSetup();
-		arranger.song.start().catch(console.error);
+		arranger.song.start().then(openLinkedExample).catch(console.error);
 		const offerSharedSong = () => arranger.receive.fromLink(location.hash);
 		offerSharedSong();
 		addEventListener('hashchange', offerSharedSong);

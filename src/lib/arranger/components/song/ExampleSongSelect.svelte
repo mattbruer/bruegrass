@@ -6,7 +6,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { useArranger } from '../../state/context.js';
-	import { EXAMPLE_SONGS } from '../../exampleSongs.js';
+	import { EXAMPLE_SONGS, findExample } from '../../exampleSongs.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 
@@ -23,7 +23,7 @@
 			goto(resolve('/arranger/transcribe'));
 			return;
 		}
-		const example = EXAMPLE_SONGS.find(({ id }) => id === choice);
+		const example = findExample(choice);
 		if (example) song.startNew(example.song, example.name);
 	}
 </script>

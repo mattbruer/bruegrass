@@ -219,3 +219,8 @@ export const EXAMPLE_SONGS = [
 		song: THE_SILVER_SPEAR
 	}
 ];
+
+/** @param {string | null} id */
+export function findExample(id) {
+	return EXAMPLE_SONGS.find((example) => example.id === id);
+}
