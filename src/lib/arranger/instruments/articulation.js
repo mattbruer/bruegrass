@@ -15,6 +15,14 @@
  */
 
 /**
+ * How long a grace note sounds, in quarter notes: a 1/64 note, a Celtic cut
+ * (the user's pick by ear, 2026-11-30, over a longer bluegrass hammer-on and
+ * abcjs's half of the note after). The tune's grace notes and the guitar's
+ * slurs played as grace notes both take it.
+ */
+export const CUT_QUARTERS = 1 / 16;
+
+/**
  * A chop keeps the pick's attack (no skip, no fade-in) and a brighter tone:
  * its percussive "chk" is the point of it. Its sound is shaped in chopSound.js.
  * @type {Record<ArticulationId, Articulation>}

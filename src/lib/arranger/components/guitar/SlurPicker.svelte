@@ -3,7 +3,7 @@
 	 * A slur on one beat (instruments/slurs.js): a hammer-on (the lower fret
 	 * sounds, then the finger lands on the higher one) or a pull-off (the
 	 * higher fret sounds, then the finger pulls off to the lower one), halfway
-	 * through the beat, on one string. A boom slurs on its own string, its
+	 * through the beat or, as a grace note, straight after a cut, on one string. A boom slurs on its own string, its
 	 * fret the higher one; a chuck on one of the strings it strums, the
 	 * shape's fret the higher one. You choose the lower fret.
 	 */
@@ -95,6 +95,16 @@
 				{/each}
 			</div>
 		{/if}
+		<button
+			type="button"
+			class="self-start ui-button px-3 py-1 text-sm"
+			class:ui-button-on={edit.grace}
+			aria-pressed={!!edit.grace}
+			onclick={() => onChange({ ...edit, grace: !edit.grace })}
+			use:tooltip={TIPS.guitarEditor.slurGrace}
+		>
+			As a grace note
+		</button>
 		<span class="text-sm">
 			{boom ? `On the ${strings[boom.string]} string, fret ${boom.fret}. ` : ''}{edit.pull
 				? 'Pulls off to which fret?'

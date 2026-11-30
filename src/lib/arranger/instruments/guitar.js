@@ -5,7 +5,7 @@ import { pickPattern, patternStrokes } from './strumPatterns.js';
 import { hitAt, hitSpans } from '../chart/hits.js';
 import { createRng } from './seededRandom.js';
 import { secondsPerQuarter } from '../chart/tempo.js';
-import { ARTICULATIONS } from './articulation.js';
+import { ARTICULATIONS, CUT_QUARTERS } from './articulation.js';
 import { TICKS_PER_QUARTER } from '../melody/roll/ticks.js';
 import { SLUR_DB, SLUR_LANDS_AT } from './slurs.js';
 
@@ -454,7 +454,11 @@ export function buildEvents(sections, { chords, capo = 0, bpm = 120, loop = fals
 					slur
 						? [
 								{
-									time: time + span * SLUR_LANDS_AT,
+									time:
+										time +
+										(slur.grace
+											? Math.min(CUT_QUARTERS * quarter, span / 2)
+											: span * SLUR_LANDS_AT),
 									stop,
 									string: slur.string,
 									fret: slur.to + capo,

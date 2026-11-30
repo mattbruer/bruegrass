@@ -16,6 +16,7 @@ import { MELODY_CHANNEL, voiceChannels } from './harmony/partChannels.js';
 import { secondsPerQuarter } from '../chart/tempo.js';
 import { ARTICULATIONS } from '../instruments/articulation.js';
 import { slurredInto } from './slurs.js';
+import { withGracesAsCuts } from './graceNotes.js';
 
 /*
  * Register. Guitar music is written an octave above where it sounds, so a
@@ -79,23 +80,9 @@ export function melodyFromTune(tune) {
 	const audio = tune.setUpAudio({ chordsOff: true });
 	const channels = voiceChannels(tune);
 	const hammered = slurredInto(tune);
-	/** @type {(MelodyNote & { startChar: number })[][]} */
+	/** @type {(MelodyNote & { startChar?: number })[][]} */
 	const voices = audio.tracks.map((track, index) =>
-		track.flatMap((item) =>
-			item.cmd === 'note'
-				? [
-						{
-							time: item.start * 4,
-							length: item.duration * 4,
-							pitch: item.pitch,
-							volume: item.volume,
-							channel: channels[index] ?? MELODY_CHANNEL,
-							hammered: hammered.has(item.startChar),
-							startChar: item.startChar
-						}
-					]
-				: []
-		)
+		writtenNotes(track, channels[index] ?? MELODY_CHANNEL, hammered)
 	);
 	const raw = voices.flat();
 	// The first voice is the melody: harmony parts may start differently
@@ -115,15 +102,37 @@ export function melodyFromTune(tune) {
 }
 
 /**
+ * One voice's notes as abcjs plays them (setUpAudio's track), grace notes played as cuts.
+ * @param {any[]} track
+ * @param {string} channel
+ * @param {Set<number>} hammered where the notes a slur leads into start
+ * @returns {(MelodyNote & { startChar?: number })[]}
+ */
+function writtenNotes(track, channel, hammered) {
+	const notes = track
+		.filter((item) => item.cmd === 'note')
+		.map((item) => ({
+			time: item.start * 4,
+			length: item.duration * 4,
+			pitch: item.pitch,
+			volume: item.volume,
+			channel,
+			hammered: hammered.has(item.startChar),
+			startChar: item.startChar
+		}));
+	return withGracesAsCuts(notes);
+}
+
+/**
  * Quarters of music before the first bar line, when that's less than a full
  * bar. (abcjs's own getPickupLength misses a pickup written after a `|:`.)
  * @param {import('abcjs').TuneObject} tune
- * @param {{ time: number, startChar: number }[]} notes
+ * @param {{ time: number, startChar?: number }[]} notes
  */
 function pickupLength(tune, notes) {
 	const firstBar = firstBarLine(tune);
 	if (firstBar === null) return 0;
-	const after = notes.filter((note) => note.startChar >= firstBar).map((note) => note.time);
+	const after = notes.filter((note) => (note.startChar ?? -1) >= firstBar).map((note) => note.time);
 	const meter = tune.getMeterFraction();
 	const bar = meter.den ? (meter.num * 4) / meter.den : 4;
 	// With nothing to measure by (only rests, or bar 1 empty), ask abcjs

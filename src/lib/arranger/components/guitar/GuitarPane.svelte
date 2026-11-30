@@ -84,9 +84,11 @@
 	/** @param {number} fret */
 	const fretWord = (fret) => (fret === 0 ? 'open' : String(fret));
 
-	/** @param {import('../../instruments/slurs.js').Slur | null} slur how a card says it: "D open → 2" */
+	/** @param {import('../../instruments/slurs.js').Slur | null} slur how a card says it: "D open → 2", "D open → 2, grace" */
 	function slurWords(slur) {
-		return slur ? `${STRING_NAMES[slur.string]} ${fretWord(slur.from)} → ${fretWord(slur.to)}` : '';
+		if (!slur) return '';
+		const grace = slur.grace ? ', grace' : '';
+		return `${STRING_NAMES[slur.string]} ${fretWord(slur.from)} → ${fretWord(slur.to)}${grace}`;
 	}
 
 	/** @param {import('../../instruments/slurs.js').SlurEdit | null} slur the picked beat's slur (null: none) */

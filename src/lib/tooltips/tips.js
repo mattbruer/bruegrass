@@ -225,6 +225,8 @@ export const TIPS = Object.freeze({
 		pullOff:
 			'Pull-off: a higher fret sounds with this beat, then halfway through your finger pulls off, so the lower fret sounds with no new pick. Click again to remove it.',
 		slurString: 'Hammer or pull off on this string, using its fret in the shape as the higher one.',
+		slurGrace:
+			'Play it as a grace note: the second note comes straight after a quick cut, not on the "and" of the beat.',
 		slurLow: 'The lower of the two frets: open, or a fret below the higher one.',
 		copy: 'Copy how you changed this chord, to paste onto another.',
 		copyBars:

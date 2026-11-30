@@ -155,15 +155,11 @@ d4- d e f2 | g a b a g2 d2 | e3 g d2 B2 | c B A2 B4 |
 });
 
 /**
- * Grace notes, three ways, to choose by ear: The Silver Spear (a traditional
- * reel), the ABC as the user gave it, to hear how its grace notes play.
- * Melody: as written, played as abcjs plays them (each takes time from the
- * note after). P2 and P3 write them out (a scratch script did, the same way
- * for each) as quick notes on the beat under a slur, so the note after isn't
- * started afresh (melody/slurs.js): P2 a Celtic cut (1/64 notes), P3 a
- * bluegrass hammer-on (1/32 notes); either at most half the note they lead into.
+ * The Silver Spear (a traditional reel), the ABC as the user gave it: a tune
+ * full of grace notes, to hear them played as Celtic cuts (melody/graceNotes.js,
+ * the user's pick of three sketches by ear, 2026-11-30).
  */
-const GRACE_NOTE_SKETCHES = Object.freeze({
+const THE_SILVER_SPEAR = Object.freeze({
 	arrangement: `
 "A" [M:4/4] [K:D] |D|D|D|G|D|D|G|G|
 "A" as A
@@ -176,27 +172,11 @@ R:reel
 M:4/4
 L:1/8
 K:Dmaj
-V:1
 |:"D"FA {BcB}A2 {A}BAFA|{A}BAFA ecdA|FA {BcB}A2 {A}BAFA|"G"{c}dfed BcdA|
 "D"FA {BcB}A2 {A}BAFA|{A}BAFA d2 ef|"G"{f}g2 fe f2 fe|dfed {A}B2 A[Gd]:|
 |:"D"fa (3agf afff|"G"{f}gefd edcd|"D"fa (3agf a2 fa|"G"gfed (3BdB AG|
 "D"fa a{bagf}g a2 fa|"G"gfed Bdef|{f}g2 fe f2 fe|dfed {A}B2 A[Gd]:|
-V:part-2 name="P2"
-|:FA (B/8c/8B/8A-A/2-A/8) (A/8B/2-B/4-B/8)AFA|(A/8B/2-B/4-B/8)AFA ecdA|FA (B/8c/8B/8A-A/2-A/8) (A/8B/2-B/4-B/8)AFA|(c/8d/2-d/4-d/8)fed BcdA|
-FA (B/8c/8B/8A-A/2-A/8) (A/8B/2-B/4-B/8)AFA|(A/8B/2-B/4-B/8)AFA d2 ef|(f/8g-g/2-g/4-g/8) fe f2 fe|dfed (A/8B-B/2-B/4-B/8) A[Gd]:|
-|:fa (3agf afff|(f/8g/2-g/4-g/8)efd edcd|fa (3agf a2 fa|gfed (3BdB AG|
-fa a(b/8a/8g/8f/8g/2) a2 fa|gfed Bdef|(f/8g-g/2-g/4-g/8) fe f2 fe|dfed (A/8B-B/2-B/4-B/8) A[Gd]:|
-V:part-3 name="P3"
-|:FA (B/4c/4B/4A-A/4) (A/4B/2-B/4)AFA|(A/4B/2-B/4)AFA ecdA|FA (B/4c/4B/4A-A/4) (A/4B/2-B/4)AFA|(c/4d/2-d/4)fed BcdA|
-FA (B/4c/4B/4A-A/4) (A/4B/2-B/4)AFA|(A/4B/2-B/4)AFA d2 ef|(f/4g-g/2-g/4) fe f2 fe|dfed (A/4B-B/2-B/4) A[Gd]:|
-|:fa (3agf afff|(f/4g/2-g/4)efd edcd|fa (3agf a2 fa|gfed (3BdB AG|
-fa a(b/8a/8g/8f/8g/2) a2 fa|gfed Bdef|(f/4g-g/2-g/4) fe f2 fe|dfed (A/4B-B/2-B/4) A[Gd]:|
 `,
-	partNames: {
-		melody: 'As written (abcjs)',
-		'part-2': 'Celtic cut',
-		'part-3': 'Bluegrass hammer-on'
-	},
 	bass: '',
 	tempo: TEMPO_DEFAULT,
 	capo: 0,
@@ -232,9 +212,9 @@ export const EXAMPLE_SONGS = [
 		song: BLACKBERRY_BLOSSOM_SKETCHES
 	},
 	{
-		id: 'graceNoteSketches',
-		name: 'Grace note sketches',
-		title: 'The Silver Spear, grace-note sketches (4/4)',
-		song: GRACE_NOTE_SKETCHES
+		id: 'silverSpear',
+		name: 'The Silver Spear',
+		title: 'The Silver Spear, grace notes (4/4)',
+		song: THE_SILVER_SPEAR
 	}
 ];

@@ -9,6 +9,12 @@
 	],
 	"suggestions": [
 		{
+			"id": "grace-notes-by-ear",
+			"text": "Grace notes now play as Celtic cuts (your pick): load The Silver Spear from New from… and listen, and say if the cut (a 1/64 note, CUT_QUARTERS) should be shorter or longer. Slurred notes now play without a fresh attack on every instrument: say if they still sound re-struck (20 ms of attack left out). On the band guitar, a slur's new 'As a grace note' lands it after the cut instead of on the 'and'",
+			"done": false,
+			"addedAt": "2026-11-30"
+		},
+		{
 			"id": "tin-whistle-by-eye",
 			"text": "Tin whistle fingering chart: set a song's band style to Celtic (Band lane's ⋯ menu), open a part on Tracks and pick Whistle. Check the holes against your own whistle, and say if the octave it picks feels right (it moves the whole tune by octaves to fit the whistle) and whether the suggested whistle ('suits the key') is the one you'd reach for",
 			"done": false,

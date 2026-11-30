@@ -11,16 +11,17 @@
  * The capo comes for free: guitar.js adds it to every fret.
  */
 
-/** How far into the beat the second note comes: 0.5 is the "and"; nearer 0 is more of a grace note. */
+/** How far into the beat the second note comes: 0.5 is the "and" (a slur played as a grace note comes after a cut instead). */
 export const SLUR_LANDS_AT = 0.5;
 /** The second note against the strum's own level. */
 export const SLUR_DB = -2;
 
 /**
- * @typedef {{ string: number, low: number, pull: boolean }} SlurEdit
- *   what you chose: the string, the lower fret (open is 0), and whether it's a pull-off (else a hammer-on)
- * @typedef {{ string: number, from: number, to: number }} Slur
- *   the fret sounded with the beat, and the fret it changes to
+ * @typedef {{ string: number, low: number, pull: boolean, grace?: boolean }} SlurEdit
+ *   what you chose: the string, the lower fret (open is 0), whether it's a pull-off (else a hammer-on),
+ *   and whether it's played as a grace note (the second note straight after a cut: CUT_QUARTERS)
+ * @typedef {{ string: number, from: number, to: number, grace: boolean }} Slur
+ *   the fret sounded with the beat, the fret it changes to, and whether that's after a cut
  */
 
 /**
@@ -35,7 +36,10 @@ export function slurOf(edit, shape, boom = null) {
 	const string = boom ? boom.string : edit.string;
 	const high = boom ? boom.fret : shape[string];
 	if (high === null || high === undefined || high <= edit.low) return null;
-	return edit.pull ? { string, from: high, to: edit.low } : { string, from: edit.low, to: high };
+	const grace = !!edit.grace;
+	return edit.pull
+		? { string, from: high, to: edit.low, grace }
+		: { string, from: edit.low, to: high, grace };
 }
 
 /**
@@ -44,7 +48,12 @@ export function slurOf(edit, shape, boom = null) {
  * @returns {SlurEdit}
  */
 export function editOf(slur) {
-	return { string: slur.string, low: Math.min(slur.from, slur.to), pull: slur.from > slur.to };
+	return {
+		string: slur.string,
+		low: Math.min(slur.from, slur.to),
+		pull: slur.from > slur.to,
+		grace: slur.grace
+	};
 }
 
 /**
