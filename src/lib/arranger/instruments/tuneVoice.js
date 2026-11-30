@@ -62,8 +62,9 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 		 * @param {number} duration seconds
 		 * @param {number} time audio-clock time
 		 * @param {number} levelDb the note's level as the guitar would play it
+		 * @param {number} [skip] seconds of a struck sample after its strike left out: not picked (a hammer-on)
 		 */
-		play(midi, duration, time, levelDb) {
+		play(midi, duration, time, levelDb, skip = 0) {
 			const samples = loaded.get(instrument.id);
 			if (!samples) return;
 			const nearest = samples.reduce((best, each) =>
@@ -86,7 +87,7 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 				};
 			players.add(player);
 			lastOn.set(midi, player);
-			if (instrument.struck) startOnTheBeat(player, nearest.buffer, time, 0, rate);
+			if (instrument.struck) startOnTheBeat(player, nearest.buffer, time, skip, rate);
 			else player.start(time);
 			player.stop(time + duration);
 		},
