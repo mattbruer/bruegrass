@@ -115,6 +115,39 @@ w: come from Al-a-bam-a with my ban-jo on my knee.
 	mix: null
 });
 
+/**
+ * Blackberry Blossom: a traditional fiddle tune, public domain; the A part
+ * as the user wrote it, in G. P1 and P2 are hand-written counter-line
+ * sketches to compare by ear (a descant in long notes; one with a motif of
+ * its own), for the rules a busy melody needs (docs/theory/applying-the-theory.md §7).
+ */
+const BLACKBERRY_BLOSSOM_SKETCHES = Object.freeze({
+	arrangement: `
+"Verse" [M:4/4] [K:G] |G,D|C,G|C,G|A,D7|G,D|C,G|C,G|D,G|
+`,
+	abc: `X:1
+T:Blackberry Blossom
+C:Traditional
+M:4/4
+L:1/8
+K:G
+V:1
+"G"GA BG "D"FG AF |"C"EF GE "G"DB, G,B, |"C"CD EC "G"DB, G,B, |"A"^CD E_D "D7"=D=C A,F, |
+"G"GA BG "D"FG AF |"C"EF GE "G"DB, G,B, |"C"CD EC "G"DB, G,B, |"D"A,G, F,A, "G"G,4 |
+V:part-1 name="P1"
+d8 | e4 g4 | g4 g2 f2 | e4 f4 |
+g4 a4 | g4 g2 f2 | e4 d4 | c4 B4 |
+V:part-2 name="P2"
+d6 e2 | g6 z2 | e6 d2 | ^c4 =c4 |
+B6 d2 | g6 f2 | e4 d4 | c2 A2 B4 |
+`,
+	bass: '',
+	tempo: TEMPO_DEFAULT,
+	capo: 0,
+	transpose: 0,
+	mix: null
+});
+
 export const EXAMPLE_SONGS = [
 	{ id: 'amazingGrace', name: 'Amazing Grace', title: 'Amazing Grace (3/4)', song: STARTER_SONG },
 	{ id: 'ohSusanna', name: 'Oh! Susanna', title: 'Oh! Susanna (4/4)', song: OH_SUSANNA },
@@ -135,5 +168,11 @@ export const EXAMPLE_SONGS = [
 		name: 'The Lonesome River',
 		title: 'The Lonesome River (3/4)',
 		song: THE_LONESOME_RIVER
+	},
+	{
+		id: 'blackberryBlossomSketches',
+		name: 'Blackberry Blossom sketches',
+		title: 'Blackberry Blossom, counter-line sketches (4/4)',
+		song: BLACKBERRY_BLOSSOM_SKETCHES
 	}
 ];
