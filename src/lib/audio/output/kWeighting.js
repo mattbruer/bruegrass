@@ -47,3 +47,35 @@ export function kWeightingLowCut(sampleRate) {
 		feedback: [1, (2 * (k * k - 1)) / a0, (1 - k / LOW_CUT.q + k * k) / a0]
 	};
 }
+
+/**
+ * Samples as a loudness meter hears them (both K-weighting stages), for
+ * measuring a recording that isn't playing.
+ * @param {Float32Array} samples
+ * @param {number} sampleRate
+ */
+export function kWeighted(samples, sampleRate) {
+	const shelved = filterSamples(samples, kWeightingShelf(sampleRate));
+	return filterSamples(shelved, kWeightingLowCut(sampleRate));
+}
+
+/**
+ * @param {Float32Array} input
+ * @param {IirCoefficients} coefficients a biquad's
+ */
+function filterSamples(input, { feedforward: [b0, b1, b2], feedback: [, a1, a2] }) {
+	const output = new Float32Array(input.length);
+	let x1 = 0;
+	let x2 = 0;
+	let y1 = 0;
+	let y2 = 0;
+	for (let i = 0; i < input.length; i++) {
+		const y = b0 * input[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+		x2 = x1;
+		x1 = input[i];
+		y2 = y1;
+		y1 = y;
+		output[i] = y;
+	}
+	return output;
+}

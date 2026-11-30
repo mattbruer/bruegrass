@@ -23,7 +23,9 @@ import { CELLO_RANGE, UPRIGHT_RANGE } from './instrumentRanges.js';
  * (K-weighted, as the loudness meter hears; two example songs), so unity
  * sounds right and the fader has room either way. Measured 2026-11-28:
  * guitar -13.3, synth upright -21.2, pizz bass -17.1, pizz cello -13.4 LUFS
- * at 0 dB; each `levelDb` is the difference.
+ * at 0 dB; each `levelDb` is the difference. Pizz bass and cello moved
+ * +0.9 and -3.4 dB on 2026-11-29, when their notes were evened out by what's
+ * heard of each (sampleLoudness.js), so they're counted as -16.2 and -16.8.
  */
 const BASS_UNDER_GUITAR_DB = 3;
 
@@ -42,7 +44,7 @@ export const BASS_VOICES = [
 		short: 'Pizz bass',
 		instrument: 'bass-pizz',
 		range: UPRIGHT_RANGE,
-		levelDb: 17.1 - 13.3 - BASS_UNDER_GUITAR_DB
+		levelDb: 16.2 - 13.3 - BASS_UNDER_GUITAR_DB
 	},
 	{
 		id: 'cello-pizz',
@@ -50,7 +52,7 @@ export const BASS_VOICES = [
 		short: 'Pizz cello',
 		instrument: 'cello-pizz',
 		range: CELLO_RANGE,
-		levelDb: 13.4 - 13.3 - BASS_UNDER_GUITAR_DB
+		levelDb: 16.8 - 13.3 - BASS_UNDER_GUITAR_DB
 	}
 ];
 
