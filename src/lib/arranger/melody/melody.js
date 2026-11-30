@@ -15,6 +15,7 @@ import { rhythm } from '../chart/timeline.js';
 import { MELODY_CHANNEL, voiceChannels } from './harmony/partChannels.js';
 import { secondsPerQuarter } from '../chart/tempo.js';
 import { ARTICULATIONS } from '../instruments/articulation.js';
+import { slurredInto } from './slurs.js';
 
 /*
  * Register. Guitar music is written an octave above where it sounds, so a
@@ -46,10 +47,11 @@ const GATE = 0.95; // fraction of its written length a note rings (unless its st
 const SEPARATION = 0.04; // seconds a note running into the next of its voice stops before it, so two notes are heard
 
 /**
- * @typedef {{ time: number, length: number, pitch: number, volume: number, channel: string }} MelodyNote
+ * @typedef {{ time: number, length: number, pitch: number, volume: number, channel: string, hammered?: boolean }} MelodyNote
  *   time/length in quarter notes from bar 1's downbeat (pickup notes are
  *   negative); pitch is MIDI as written (60 = middle C); volume 0–127;
- *   channel: the mixer channel its voice plays through (see harmony/partChannels.js)
+ *   channel: the mixer channel its voice plays through (see harmony/partChannels.js);
+ *   hammered: a slur leads into it, so it isn't picked again (slurs.js)
  * @typedef {{ notes: MelodyNote[], pickup: number, length: number }} Melody
  *   pickup: quarters before bar 1; length: quarters from bar 1 to the last note's end
  * @typedef {{
@@ -59,7 +61,7 @@ const SEPARATION = 0.04; // seconds a note running into the next of its voice st
  *   seconds; rate: playback rate for notes above the highest sample;
  *   written: the pitch as the piano roll shows it, moved by the Key setting
  *   (string, fret and rate are the guitar's, folded into its range);
- *   articulation: plucked, or grazed when strummed in a stack
+ *   articulation: plucked, hammered when a slur leads into it, or grazed when strummed in a stack
  * @typedef {{ events: MelodyEvent[], intro: MelodyEvent[], leadIn: number, period: number }} MelodyPart
  *   events: one pass, 0 ≤ time < period, sorted; intro: the pickup before
  *   the first pass (negative times); leadIn: seconds the band waits for it
@@ -76,6 +78,7 @@ const SEPARATION = 0.04; // seconds a note running into the next of its voice st
 export function melodyFromTune(tune) {
 	const audio = tune.setUpAudio({ chordsOff: true });
 	const channels = voiceChannels(tune);
+	const hammered = slurredInto(tune);
 	/** @type {(MelodyNote & { startChar: number })[][]} */
 	const voices = audio.tracks.map((track, index) =>
 		track.flatMap((item) =>
@@ -87,6 +90,7 @@ export function melodyFromTune(tune) {
 							pitch: item.pitch,
 							volume: item.volume,
 							channel: channels[index] ?? MELODY_CHANNEL,
+							hammered: hammered.has(item.startChar),
 							startChar: item.startChar
 						}
 					]
@@ -97,12 +101,13 @@ export function melodyFromTune(tune) {
 	// The first voice is the melody: harmony parts may start differently
 	const pickup = pickupLength(tune, voices[0] ?? []);
 	const notes = raw
-		.map(({ time, length, pitch, volume, channel }) => ({
+		.map(({ time, length, pitch, volume, channel, hammered }) => ({
 			time: time - pickup,
 			length,
 			pitch,
 			volume,
-			channel
+			channel,
+			hammered
 		}))
 		.sort((a, b) => a.time - b.time || a.pitch - b.pitch);
 	const length = Math.max(0, ...notes.map((note) => note.time + note.length));
@@ -177,19 +182,26 @@ export function melodyEvents(melody, { sections, offset = 0, bpm = 120, shift = 
 		...comingRound.map((note) => ({ ...note, time: note.time + quarters }))
 	];
 	/** @type {MelodyEvent[]} */
-	const all = notes.map((note, i) => ({
-		time: note.time * quarter,
-		stop: Math.min(
-			(note.time + note.length * GATE) * quarter,
-			nextInVoice(note, followers) * quarter - Math.min(SEPARATION, (note.length * quarter) / 4)
-		),
-		...fingered[i],
-		written: note.pitch + shift,
-		channel: note.channel,
-		articulation: /** @type {const} */ ('pluck'),
-		levelDb:
-			MELODY_LEVEL_DB + VELOCITY_DEPTH * 20 * Math.log10(Math.max(1, note.volume) / ACCENT_VELOCITY)
-	}));
+	const all = notes.map((note, i) => {
+		const articulation = note.hammered ? 'hammer' : 'pluck';
+		return {
+			time: note.time * quarter,
+			stop: Math.min(
+				(note.time + note.length * GATE) * quarter,
+				nextInVoice(note, followers) * quarter - Math.min(SEPARATION, (note.length * quarter) / 4)
+			),
+			...fingered[i],
+			written: note.pitch + shift,
+			channel: note.channel,
+			articulation: /** @type {import('../instruments/articulation.js').ArticulationId} */ (
+				articulation
+			),
+			levelDb:
+				MELODY_LEVEL_DB +
+				ARTICULATIONS[articulation].levelDb +
+				VELOCITY_DEPTH * 20 * Math.log10(Math.max(1, note.volume) / ACCENT_VELOCITY)
+		};
+	});
 	strumStacks(all, bpm);
 	all.sort((a, b) => a.time - b.time);
 	cutOnStringReuse(all);

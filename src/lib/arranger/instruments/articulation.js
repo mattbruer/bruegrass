@@ -11,7 +11,7 @@
  * @typedef {{ levelDb: number, brightness: number, skip: number, attack: number }} Articulation
  *   levelDb: against a pluck; brightness: low-pass cutoff in Hz; skip:
  *   seconds of the sample's start left out; attack: seconds of fade-in
- * @typedef {'pluck' | 'graze' | 'chop'} ArticulationId
+ * @typedef {'pluck' | 'hammer' | 'graze' | 'chop'} ArticulationId
  */
 
 /**
@@ -21,6 +21,8 @@
  */
 export const ARTICULATIONS = {
 	pluck: { levelDb: 0, brightness: 16000, skip: 0, attack: 0 },
+	/** A hammer-on, pull-off or slide: the left hand sounds it, so no pick click and a little softer. */
+	hammer: { levelDb: -2, brightness: 16000, skip: 0.012, attack: 0 },
 	graze: { levelDb: -4, brightness: 5000, skip: 0.006, attack: 0.004 },
 	chop: { levelDb: -4, brightness: 9000, skip: 0, attack: 0 }
 };

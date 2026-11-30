@@ -154,6 +154,52 @@ d4- d e f2 | g a b a g2 d2 | e3 g d2 B2 | c B A2 B4 |
 	mix: null
 });
 
+/**
+ * Grace notes, three ways, to choose by ear: Blackberry Blossom's A part
+ * (public domain; the user's setting, above) with grace notes written in
+ * here. Melody: as written, played as abcjs plays them (each takes time
+ * from the note after). P2 and P3 write them out as quick notes on the
+ * beat under a slur, so the note after is hammered, not picked again
+ * (melody/slurs.js): P2 a Celtic cut (1/64 notes), P3 a bluegrass hammer-on
+ * (1/32 notes). P4 isn't a grace note at all: a hammer-on written in rhythm,
+ * two slurred sixteenths (the user: bluegrass often writes them that way).
+ */
+const GRACE_NOTE_SKETCHES = Object.freeze({
+	arrangement: `
+"Verse" [M:4/4] [K:G] |G,D|C,G|C,G|A,D7|G,D|C,G|C,G|D,G|
+`,
+	abc: `X:1
+T:Blackberry Blossom, grace notes
+C:Traditional
+M:4/4
+L:1/8
+K:G
+V:1
+"G"{F}GA BG "D"FG AF |"C"EF GE "G"{C}DB, G,B, |"C"{B,}CD EC "G"DB, G,B, |"A"{=C}^CD E_D "D7"=D=C A,F, |
+"G"GA {c}BG "D"FG AF |"C"EF {A}GE "G"DB, G,B, |"C"CD EC "G"{C}DB, G,B, |"D"A,G, F,A, "G"{A,G,F,}G,4 |
+V:part-2 name="P2"
+(F/8G7/8)A BG FG AF |EF GE (C/8D7/8)B, G,B, |(B,/8C7/8)D EC DB, G,B, |(=C/8^C7/8)D E_D =D=C A,F, |
+GA (c/8B7/8)G FG AF |EF (A/8G7/8)E DB, G,B, |CD EC (C/8D7/8)B, G,B, |A,G, F,A, (A,/8G,/8F,/8G,3-G,/2-G,/8) |
+V:part-3 name="P3"
+(F/4G3/4)A BG FG AF |EF GE (C/4D3/4)B, G,B, |(B,/4C3/4)D EC DB, G,B, |(=C/4^C3/4)D E_D =D=C A,F, |
+GA (c/4B3/4)G FG AF |EF (A/4G3/4)E DB, G,B, |CD EC (C/4D3/4)B, G,B, |A,G, F,A, (A,/4G,/4F,/4G,3-G,/4) |
+V:part-4 name="P4"
+(F/G/)A BG FG AF |EF GE (C/D/)B, G,B, |(B,/C/)D EC DB, G,B, |(=C/^C/)D E_D =D=C A,F, |
+GA (c/B/)G FG AF |EF (A/G/)E DB, G,B, |CD EC (C/D/)B, G,B, |A,G, F,A, (A,/G,/F,/G,2-G,/2) |
+`,
+	partNames: {
+		melody: 'As written (abcjs)',
+		'part-2': 'Celtic cut',
+		'part-3': 'Bluegrass hammer-on',
+		'part-4': 'Hammer-on in rhythm'
+	},
+	bass: '',
+	tempo: TEMPO_DEFAULT,
+	capo: 0,
+	transpose: 0,
+	mix: null
+});
+
 export const EXAMPLE_SONGS = [
 	{ id: 'amazingGrace', name: 'Amazing Grace', title: 'Amazing Grace (3/4)', song: STARTER_SONG },
 	{ id: 'ohSusanna', name: 'Oh! Susanna', title: 'Oh! Susanna (4/4)', song: OH_SUSANNA },
@@ -180,5 +226,11 @@ export const EXAMPLE_SONGS = [
 		name: 'Blackberry Blossom sketches',
 		title: 'Blackberry Blossom, counter-line sketches (4/4)',
 		song: BLACKBERRY_BLOSSOM_SKETCHES
+	},
+	{
+		id: 'graceNoteSketches',
+		name: 'Grace note sketches',
+		title: 'Blackberry Blossom, grace-note sketches (4/4)',
+		song: GRACE_NOTE_SKETCHES
 	}
 ];

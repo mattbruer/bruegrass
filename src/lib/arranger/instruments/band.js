@@ -7,6 +7,7 @@
  */
 import { createBassPlayer } from './bassPlayer.js';
 import { createTuneVoice } from './tuneVoice.js';
+import { ARTICULATIONS } from './articulation.js';
 import { BAND_GUITAR, isStrung, tuneInstrument } from './tuneInstruments.js';
 import { pitchToPlay } from '../melody/melody.js';
 import { startOnTheBeat } from './soundStart.js';
@@ -151,7 +152,8 @@ export async function createBand(
 		const instrument = instrumentFor(note.channel);
 		const pitch = pitchToPlay(note, instrument.id === BAND_GUITAR);
 		const end = isStrung(instrument) ? note.stringStop : note.stop;
-		tuneVoice(note.channel).play(pitch, end - note.time, at, note.levelDb);
+		const { skip } = ARTICULATIONS[note.articulation];
+		tuneVoice(note.channel).play(pitch, end - note.time, at, note.levelDb, skip);
 	};
 
 	/** @type {Stream[]} */
