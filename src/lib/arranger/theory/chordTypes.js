@@ -1,7 +1,8 @@
 /**
- * Every kind of chord the app knows, as plain data: its suffix in a chord
+ * The basic kinds of chord, as plain data: its suffix in a chord
  * name, its notes as degrees above the root, and whether it's everyday
- * bluegrass or a jazzier colour. A new kind of chord is one entry; the
+ * bluegrass or a jazzier colour. Any of them can take written tensions on
+ * top (chordTypeOf builds "7(b9 13)" from "7"). A new kind of chord is one entry; the
  * guitar's shapes (instruments/guitarVoicing.js), the chord suggestions
  * (chordsThatFit.js) and the chord scales (chordScaleFor.js) all read it.
  *
@@ -21,6 +22,7 @@ import { readDegrees } from './degreeLabels.js';
 export const CHORD_TYPES = Object.freeze([
 	{ suffix: '', aliases: [], name: 'major', tones: '1 3 5', bluegrass: true },
 	{ suffix: 'm', aliases: ['min', '-'], name: 'minor', tones: '1 b3 5', bluegrass: true },
+	{ suffix: '5', aliases: [], name: 'no third', tones: '1 5', bluegrass: true },
 	{ suffix: '7', aliases: [], name: 'seventh', tones: '1 3 5 b7', bluegrass: true },
 	{ suffix: 'dim', aliases: ['°'], name: 'diminished', tones: '1 b3 b5', bluegrass: false },
 	{ suffix: 'aug', aliases: ['+'], name: 'augmented', tones: '1 3 #5', bluegrass: false },
@@ -185,7 +187,7 @@ export const CHORD_TYPES = Object.freeze([
 	},
 	{
 		suffix: '9sus4',
-		aliases: ['9sus'],
+		aliases: ['9sus', '11'],
 		name: 'ninth, suspended fourth',
 		tones: '1 4 5 b7 9',
 		bluegrass: false,
@@ -202,13 +204,144 @@ export function toneSemitones(type) {
 }
 
 /**
- * The type a chord name's suffix names, or null.
+ * The type a chord name's suffix names, or null. A suffix can be any listed
+ * type followed by any tensions, bracketed or not: "7(b9 13)", "7(b9,13)",
+ * "7b9b13", "maj7(#11)", "m7(11)".
  * @param {string} suffix what follows the root, e.g. "m7", "°7", "" (a variant after ":" left off)
  */
 export function chordTypeOf(suffix) {
+	return listedType(suffix) ?? withTensions(suffix);
+}
+
+/** @param {string} suffix */
+function listedType(suffix) {
 	return (
 		CHORD_TYPES.find((type) => type.suffix === suffix || type.aliases.includes(suffix)) ?? null
 	);
+}
+
+/** A tension or altered 5th as written in a chord symbol: "b9", "#11", "13", "add9", "b5" */
+const TENSION = /^(add)?([#b]?(?:9|11|13)|[#b]5)/;
+/** A written tension replaces the base chord's note of the same kind (♭9 replaces 9) */
+const SAME_KIND = { 2: 9, 4: 11, 6: 13, 9: 9, 11: 11, 13: 13, 5: 5 };
+
+/** @type {Map<string, ChordType | null>} built once per suffix, so a type is always the same object */
+const built = new Map();
+
+/** @param {string} suffix */
+function withTensions(suffix) {
+	if (!built.has(suffix)) built.set(suffix, buildType(suffix));
+	return built.get(suffix) ?? null;
+}
+
+/**
+ * The longest listed type the suffix starts with, plus the tensions after it.
+ * @param {string} suffix
+ * @returns {ChordType | null}
+ */
+function buildType(suffix) {
+	for (const written of baseNamesLongestFirst()) {
+		if (!suffix.startsWith(written)) continue;
+		const tensions = readTensions(suffix.slice(written.length));
+		if (!tensions || tensions.length === 0) continue;
+		const base = /** @type {ChordType} */ (listedType(written));
+		const { degrees, added, sus } = readOnChord(base.tones, tensions);
+		const tones = addTensions(degrees, added);
+		const avoid = sus ? '3' : base.avoid;
+		return (
+			sameNotes(tones) ?? {
+				suffix: `${base.suffix}(${tensions.join(' ')})`,
+				aliases: [],
+				name: `${base.name}, with ${added.map((note) => (note === '4' ? 'sus4' : note)).join(', ')}`,
+				tones,
+				bluegrass: false,
+				...(avoid && { avoid })
+			}
+		);
+	}
+	return null;
+}
+
+/** @type {string[] | null} */
+let baseNames = null;
+function baseNamesLongestFirst() {
+	baseNames ??= CHORD_TYPES.flatMap((type) => [type.suffix, ...type.aliases]).sort(
+		(a, b) => b.length - a.length
+	);
+	return baseNames;
+}
+
+/**
+ * The tensions in what follows a chord's base, or null if anything else is there.
+ * Outside brackets a plain 9, 11 or 13 needs "add": straight after a chord
+ * it names a stacked chord (C13 has a 7th), a listed type of its own.
+ * @param {string} text e.g. "(b9 13)", "b9b13", "(#11)", "add9"
+ */
+function readTensions(text) {
+	const tensions = [];
+	let inBrackets = false;
+	let rest = text;
+	while (rest) {
+		if ('()'.includes(rest[0])) inBrackets = rest[0] === '(';
+		if (' ,()'.includes(rest[0])) {
+			rest = rest.slice(1);
+			continue;
+		}
+		const match = rest.match(TENSION);
+		const plain = match && !match[1] && /^\d/.test(match[2]);
+		if (!match || (plain && !inBrackets)) return null;
+		tensions.push(match[2]);
+		rest = rest.slice(match[0].length);
+	}
+	return tensions;
+}
+
+/**
+ * What written tensions mean on this chord. An 11 on a chord with a major
+ * 3rd is a sus4: it takes the 3rd's place (C7(11) is C7sus4). A 13 on a
+ * chord with no 7th is a 6 (G with an E is G6, not G13).
+ * @param {string} tones the base chord's degrees, e.g. "1 3 5 b7"
+ * @param {string[]} tensions as written, e.g. ["11"]
+ */
+function readOnChord(tones, tensions) {
+	const degrees = tones.split(' ');
+	const hasSeventh = degrees.some((degree) => ['b7', '7', 'bb7'].includes(degree));
+	const sus = degrees.includes('3') && tensions.includes('11');
+	const added = tensions.map((note) => {
+		if (sus && note === '11') return '4';
+		if (!hasSeventh && note === '13') return '6';
+		return note;
+	});
+	return {
+		degrees: (sus ? degrees.filter((degree) => degree !== '3') : degrees).join(' '),
+		added,
+		sus
+	};
+}
+
+/**
+ * @param {string} tones the base chord's degrees, e.g. "1 3 5 b7 9"
+ * @param {string[]} tensions e.g. ["b9", "13"]
+ */
+function addTensions(tones, tensions) {
+	const kindOf = (/** @type {string} */ degree) =>
+		SAME_KIND[/** @type {keyof SAME_KIND} */ (Number(degree.replace(/[#b]/g, '')))];
+	const replaced = new Set(tensions.map(kindOf));
+	const kept = tones.split(' ').filter((degree) => !replaced.has(kindOf(degree)));
+	return [...kept, ...tensions].join(' ');
+}
+
+/**
+ * The listed type with exactly these notes, so "7(b9)" and "7b9" are one chord.
+ * @param {string} tones
+ */
+function sameNotes(tones) {
+	const notes = (/** @type {string} */ degrees) =>
+		readDegrees(degrees)
+			.map((degree) => degree.semitones)
+			.sort((a, b) => a - b)
+			.join();
+	return CHORD_TYPES.find((type) => notes(type.tones) === notes(tones)) ?? null;
 }
 
 const NOTE_PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };

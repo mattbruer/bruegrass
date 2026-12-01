@@ -15,6 +15,7 @@
  * Lyric lines go under the section holding the bar they started on.
  */
 import { NO_CHORD } from '../chart/noChord.js';
+import { splitChords } from '../chart/splitChords.js';
 import { chartCell, isEmptyBar, isHeld, slotsOf } from './barChords.js';
 import { UNMARKED_SECTION } from '../chart/unmarkedSection.js';
 import { SECTION_END } from './readChartOnBars.js';
@@ -38,7 +39,7 @@ export function chartFromBars(bars, time, chords, markers = {}, lyrics = {}) {
 			return `${meter}${NO_CHORD}`;
 		}
 		const cell = chartCell(slots, carried);
-		carried = cell.split(',').at(-1) ?? NO_CHORD;
+		carried = splitChords(cell).at(-1) ?? NO_CHORD;
 		return `${meter}${cell}`;
 	});
 	const songMeter = time.id === '4/4' ? '' : `[M:${time.id}]`;

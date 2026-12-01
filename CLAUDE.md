@@ -9,6 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run lint`: runs `prettier --check` and then `eslint`.
 - `npx eslint <files>`: lint only the files you touched.
 - `npm run format`: prettier write.
+- `node scripts/scoreAnalysis.js`: scores the chord analysis against the Jazz Harmony Treebank (`reference/`, not in git); add a title to list one tune chord by chord, `--old` for the old analysis. `node scripts/learnMoveWeights.js` and `node scripts/learnKeyWeights.js` relearn the analysis's weights (`theory/understanding/moveWeights.js`, `keyWeights.js`) from the sources in `reference/` (`scripts/answerKeySources.js` reads them).
 
 There is no test runner yet (Vitest is the planned one: it reads the Vite config, so `$lib` and JSON imports just work). To check pure logic (bass lines, event timing, MIDI bytes), run a throwaway Node script in a scratch directory; only `guitar-chords.json` needs stubbing, because song logic never imports Svelte state (see "Layers" below).
 

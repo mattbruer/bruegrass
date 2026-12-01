@@ -16,11 +16,13 @@ import { toneSemitones } from '../theory/chordTypes.js';
  * @typedef {{
  *   strings: number[], lowestFret: number, highestFret: number, span: number,
  *   fewestStrings: number, rootInBass: boolean, everyString: boolean,
- *   fifthOptional?: boolean, score: (shape: Shape) => number
+ *   fifthOptional?: boolean, muteNextToBass?: boolean, score: (shape: Shape) => number
  * }} Instrument
  *   strings: open MIDI pitches, low to high; lowestFret 0 allows open strings;
  *   span: how far apart fretted notes may be; everyString: no muting (a chop);
- *   fifthOptional: the plain 5th is never needed, even in a triad (a chop)
+ *   fifthOptional: the plain 5th is never needed, even in a triad (a chop);
+ *   muteNextToBass: the string above the bass may be muted by the finger
+ *   fretting the bass (G with no 3rd, 3x0033)
  * @typedef {{ root: number, type: import('../theory/chordTypes.js').ChordType }} Chord
  */
 
@@ -122,12 +124,19 @@ function* allShapes(instrument, tones, strings = []) {
 function holds(instrument, shape, root, needed) {
 	const lowest = shape.findIndex((fret) => fret !== null);
 	if (lowest === -1) return false;
-	const sounding = shape.slice(lowest);
-	if (sounding.includes(null) || sounding.length < instrument.fewestStrings) return false;
-	const pitches = sounding.map((fret, i) => (instrument.strings[lowest + i] + Number(fret)) % 12);
+	const fromBass = shape.slice(lowest);
+	const mutedNextToBass = instrument.muteNextToBass && fromBass.length > 2 && fromBass[1] === null;
+	const strings = fromBass.map((fret, i) => ({ fret, open: instrument.strings[lowest + i] }));
+	const sounding = strings.filter((string, i) => !(mutedNextToBass && i === 1));
+	if (sounding.some(({ fret }) => fret === null) || sounding.length < instrument.fewestStrings)
+		return false;
+	const pitches = sounding.map(({ fret, open }) => (open + Number(fret)) % 12);
 	if (instrument.rootInBass && pitches[0] !== root) return false;
 	if (!needed.every((pc) => pitches.includes(pc))) return false;
-	return fitsOneHand(/** @type {number[]} */ (sounding), instrument.span);
+	return fitsOneHand(
+		sounding.map(({ fret }) => Number(fret)),
+		instrument.span
+	);
 }
 
 /**

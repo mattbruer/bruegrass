@@ -46,6 +46,26 @@ const UP_THE_NECK_GUITAR = {
 	}
 };
 
+/**
+ * Last resorts, when nothing else holds a chord: the same hands with the
+ * string above the bass muted (a G with no 3rd, 3x0033).
+ */
+const GUITARS = [
+	OPEN_POSITION_GUITAR,
+	UP_THE_NECK_GUITAR,
+	{ ...OPEN_POSITION_GUITAR, muteNextToBass: true },
+	{ ...UP_THE_NECK_GUITAR, muteNextToBass: true }
+];
+
+/** @param {import('./voicing.js').Chord} chord */
+function firstShape(chord) {
+	for (const guitar of GUITARS) {
+		const shape = voiceChord(guitar, chord);
+		if (shape) return shape;
+	}
+	return null;
+}
+
 /** @type {Map<string, import('./voicing.js').Shape | null>} */
 const made = new Map();
 
@@ -58,10 +78,7 @@ const made = new Map();
 export function generatedShape(name) {
 	if (!made.has(name)) {
 		const chord = readChordName(name);
-		made.set(
-			name,
-			chord && (voiceChord(OPEN_POSITION_GUITAR, chord) ?? voiceChord(UP_THE_NECK_GUITAR, chord))
-		);
+		made.set(name, chord && firstShape(chord));
 	}
 	return made.get(name) ?? null;
 }

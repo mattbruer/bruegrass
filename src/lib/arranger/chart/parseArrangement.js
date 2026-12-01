@@ -5,6 +5,7 @@ import { isKeyField, parseKeyField } from './keyField.js';
 import { splitMark } from './analysisMarks.js';
 import { splitHit } from './hits.js';
 import { chartTokens, isBar } from './chartTokens.js';
+import { splitChords } from './splitChords.js';
 
 /**
  * Parse the arrangement text.
@@ -75,10 +76,7 @@ export function parseArrangement(source) {
 		let keyChanges = [];
 
 		const endBar = () => {
-			let chords = text
-				.split(',')
-				.map((chord) => chord.trim())
-				.filter(Boolean)
+			let chords = splitChords(text)
 				.map(splitMark)
 				.map(({ chord, mark }) => ({ ...splitHit(chord), mark }));
 			text = '';
@@ -105,7 +103,7 @@ export function parseArrangement(source) {
 				endBar();
 				afterBarline = true;
 			} else if (isKeyField(token)) {
-				const from = text.split(',').filter((chord) => chord.trim()).length;
+				const from = splitChords(text).length;
 				const named = parseKeyField(token, name);
 				if (barsSoFar === 0 && from === 0) songKey = named;
 				keyChanges.push({ from, key: named });

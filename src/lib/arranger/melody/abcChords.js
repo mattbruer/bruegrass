@@ -21,6 +21,7 @@ import { barQuarters, slotPositions } from '../chart/timeline.js';
 import { MAX_CAPO } from '../chart/capo.js';
 import { chordPlaces } from '../chart/chordPlaces.js';
 import { chartCell } from '../transcription/barChords.js';
+import { splitChords } from '../chart/splitChords.js';
 
 const EPSILON = 1e-6;
 
@@ -238,7 +239,7 @@ export function chordsOnPlaces(beats, changes) {
 		slots[place] = name;
 	}
 	return {
-		chords: chartCell(slots, changes[0].name).split(','),
+		chords: splitChords(chartCell(slots, changes[0].name)),
 		moved: moved.map((change) => ({ ...change, dropped: slots[change.beat] !== change.name }))
 	};
 }

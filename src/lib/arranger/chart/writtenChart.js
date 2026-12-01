@@ -17,6 +17,7 @@
  */
 import { sectionBlocks } from './sectionBlocks.js';
 import { chartTokens, isBar } from './chartTokens.js';
+import { splitChords } from './splitChords.js';
 
 /**
  * @param {string} text
@@ -60,10 +61,7 @@ function readContent(content) {
 	let afterBarline = false;
 
 	const endBar = () => {
-		const chords = text
-			.split(',')
-			.map((chord) => chord.trim())
-			.filter(Boolean);
+		const chords = splitChords(text);
 		text = '';
 		if (!isBar(chords.length > 0, afterBarline)) return;
 		bars.push({ chords, fields });
