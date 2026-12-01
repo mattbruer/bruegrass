@@ -89,8 +89,10 @@ export function tuneWithChartChords(abc, voices, sections) {
 
 	let result = abc;
 	for (const [startChar, name] of [...edits].sort((a, b) => b[0] - a[0])) {
-		const rest = withoutChordSymbols(result.slice(startChar));
-		result = result.slice(0, startChar) + (name ? `"${name}"` : '') + rest;
+		// abcjs counts the space before a note as the note's: the symbol goes after it, so the spacing stays
+		const at = startChar + (/^\s*/.exec(result.slice(startChar))?.[0].length ?? 0);
+		const rest = withoutChordSymbols(result.slice(at));
+		result = result.slice(0, at) + (name ? `"${name}"` : '') + rest;
 	}
 	return result;
 }
