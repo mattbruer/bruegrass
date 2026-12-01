@@ -334,10 +334,10 @@ export class Arranger {
 	#splitPlayedOut(instances, sections) {
 		const { melody, arrangement } = this;
 		if (!melody.line) return { tune: null, problem: 'It has no notes to play.' };
+		if (!melody.sequence) return { tune: null, problem: 'It can’t be played.' };
 		return splitPlayedOut(
 			melody.notation,
-			melody.tune,
-			melody.line,
+			{ tune: melody.tune, sequence: melody.sequence },
 			instances,
 			barsInPlayOrder(sections),
 			{ songKey: arrangement.key }

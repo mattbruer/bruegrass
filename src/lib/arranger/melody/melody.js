@@ -16,7 +16,7 @@ import { MELODY_CHANNEL, voiceChannels } from './harmony/partChannels.js';
 import { secondsPerQuarter } from '../chart/tempo.js';
 import { ARTICULATIONS } from '../instruments/articulation.js';
 import { slurredInto } from './slurs.js';
-import { withGracesAsCuts } from './graceNotes.js';
+import { withGracesAsCuts, withoutGraces } from './graceNotes.js';
 
 /*
  * Register. Guitar music is written an octave above where it sounds, so a
@@ -48,11 +48,15 @@ const GATE = 0.95; // fraction of its written length a note rings (unless its st
 const SEPARATION = 0.04; // seconds a note running into the next of its voice stops before it, so two notes are heard
 
 /**
- * @typedef {{ time: number, length: number, pitch: number, volume: number, channel: string, hammered?: boolean }} MelodyNote
+ * @typedef {{
+ *   time: number, length: number, pitch: number, volume: number, channel: string,
+ *   hammered?: boolean, startChar?: number
+ * }} MelodyNote
  *   time/length in quarter notes from bar 1's downbeat (pickup notes are
  *   negative); pitch is MIDI as written (60 = middle C); volume 0–127;
  *   channel: the mixer channel its voice plays through (see harmony/partChannels.js);
- *   hammered: a slur leads into it, so it isn't picked again (slurs.js)
+ *   hammered: a slur leads into it, so it isn't picked again (slurs.js);
+ *   startChar: where it's written in the ABC (none: a grace note)
  * @typedef {{ notes: MelodyNote[], pickup: number, length: number }} Melody
  *   pickup: quarters before bar 1; length: quarters from bar 1 to the last note's end
  * @typedef {{
@@ -77,39 +81,51 @@ const SEPARATION = 0.04; // seconds a note running into the next of its voice st
  * @returns {Melody}
  */
 export function melodyFromTune(tune) {
+	return melodyOf(tune, withGracesAsCuts);
+}
+
+/**
+ * The melody as written, for writing it out again (sections/playedOut.js):
+ * repeats played out as melodyFromTune does, but grace notes left out and
+ * each note at its written time and length.
+ * @param {import('abcjs').TuneObject} tune
+ * @returns {Melody}
+ */
+export function writtenMelody(tune) {
+	return melodyOf(tune, withoutGraces);
+}
+
+/**
+ * @param {import('abcjs').TuneObject} tune
+ * @param {(voice: MelodyNote[]) => MelodyNote[]} graces what becomes of grace notes
+ * @returns {Melody}
+ */
+function melodyOf(tune, graces) {
 	const audio = tune.setUpAudio({ chordsOff: true });
 	const channels = voiceChannels(tune);
 	const hammered = slurredInto(tune);
-	/** @type {(MelodyNote & { startChar?: number })[][]} */
 	const voices = audio.tracks.map((track, index) =>
-		writtenNotes(track, channels[index] ?? MELODY_CHANNEL, hammered)
+		graces(trackNotes(track, channels[index] ?? MELODY_CHANNEL, hammered))
 	);
-	const raw = voices.flat();
 	// The first voice is the melody: harmony parts may start differently
 	const pickup = pickupLength(tune, voices[0] ?? []);
-	const notes = raw
-		.map(({ time, length, pitch, volume, channel, hammered }) => ({
-			time: time - pickup,
-			length,
-			pitch,
-			volume,
-			channel,
-			hammered
-		}))
+	const notes = voices
+		.flat()
+		.map((note) => ({ ...note, time: note.time - pickup }))
 		.sort((a, b) => a.time - b.time || a.pitch - b.pitch);
 	const length = Math.max(0, ...notes.map((note) => note.time + note.length));
 	return { notes, pickup, length };
 }
 
 /**
- * One voice's notes as abcjs plays them (setUpAudio's track), grace notes played as cuts.
+ * One voice's notes as abcjs plays them (setUpAudio's track).
  * @param {any[]} track
  * @param {string} channel
  * @param {Set<number>} hammered where the notes a slur leads into start
- * @returns {(MelodyNote & { startChar?: number })[]}
+ * @returns {MelodyNote[]}
  */
-function writtenNotes(track, channel, hammered) {
-	const notes = track
+function trackNotes(track, channel, hammered) {
+	return track
 		.filter((item) => item.cmd === 'note')
 		.map((item) => ({
 			time: item.start * 4,
@@ -120,7 +136,6 @@ function writtenNotes(track, channel, hammered) {
 			hammered: hammered.has(item.startChar),
 			startChar: item.startChar
 		}));
-	return withGracesAsCuts(notes);
 }
 
 /**

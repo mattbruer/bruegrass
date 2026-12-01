@@ -203,6 +203,17 @@ function partStarts(items, pickup) {
 }
 
 /**
+ * Where each part of the tune starts, in quarters from bar 1: a part with
+ * a pickup (`|:gf|` before a B part) starts before its first bar line.
+ * @param {any[][]} voices abcjs.synth.sequence(tune)
+ */
+export function partStartTimes(voices) {
+	if (!voices[0]) return [];
+	const { items, pickup } = walk(voices[0]);
+	return partStarts(items, pickup);
+}
+
+/**
  * A bar's chords as the chart writes them (chartCell: one chord, or one on
  * each chord place), each change moved to the nearest place a chord may
  * change on (chordPlaces.js); a later change on the same place wins.

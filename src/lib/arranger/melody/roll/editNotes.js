@@ -5,9 +5,10 @@
  * others replaces what it covers, and shortens a note that rings into it.
  * Every helper returns a new list, sorted by start, then low to high.
  *
- * @typedef {{ midi: number, start: number, length: number }} DrawnNote
+ * @typedef {{ midi: number, start: number, length: number, staffPosition?: number }} DrawnNote
  *   midi: written (concert) pitch; start and length in ticks from the
- *   start of the first written bar (ticks.js)
+ *   start of the first written bar (ticks.js); staffPosition: the letter it
+ *   was written with, when it's copied from written music (writtenStaffPositions.js)
  */
 
 /**

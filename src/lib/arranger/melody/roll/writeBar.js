@@ -4,7 +4,7 @@
  * the notes fall on thirds of a beat, and a space between beat groups so
  * the sheet music beams by the beat.
  */
-import { abcPitch } from '../harmony/abcPitch.js';
+import { abcPitch, noteInKey } from '../harmony/abcPitch.js';
 import { melodyNote } from '../../theory/musicInKey.js';
 import { TICKS_PER_QUARTER } from './ticks.js';
 
@@ -20,10 +20,14 @@ const STRAIGHT = 6;
  * @typedef {import('./readScore.js').ScoreBar} ScoreBar
  * @typedef {import('./readScore.js').ScoreChord} ScoreChord
  * @typedef {import('../../theory/musicInKey.js').Key} Key
- * @typedef {{ start: number, length: number, midis: number[], tie: boolean, chord: string | null }} BarEvent
+ * @typedef {{
+ *   start: number, length: number, midis: number[], tie: boolean, chord: string | null,
+ *   staffPositions?: (number | undefined)[]
+ * }} BarEvent
  *   a note, a stack of notes (low to high) or a rest (no midis) in the bar,
  *   start relative to the bar; tie: held into whatever follows;
- *   chord: a chord symbol written above it
+ *   chord: a chord symbol written above it; staffPositions: where each
+ *   was written before, to keep its letter (DrawnNote)
  */
 
 /**
@@ -61,7 +65,7 @@ export function writeBar(bar, events, { key, unit, pickup = false }) {
 			: isRest(piece)
 				? restValues(piece.start + beatShift, piece.length)
 				: noteValues(piece.length);
-		const pitch = isRest(piece) ? 'z' : stackText(key, piece.midis, previousMidi, accidentals);
+		const pitch = isRest(piece) ? 'z' : stackText(key, piece, previousMidi, accidentals);
 		if (!isRest(piece)) previousMidi = piece.midis.at(-1) ?? null;
 
 		lengths.forEach((length, i) => {
@@ -74,14 +78,20 @@ export function writeBar(bar, events, { key, unit, pickup = false }) {
 }
 
 /**
- * One note as ABC, or a stack as a chord: `[DF]`.
+ * One note as ABC, or a stack as a chord: `[DF]`. A note written before
+ * keeps its letter; a new one is spelled by melodyNote.
  * @param {Key} key
- * @param {number[]} midis low to high
+ * @param {BarEvent} event
  * @param {number | null} previous the last note before it (the top of a stack)
  * @param {Map<number, number>} accidentals
  */
-function stackText(key, midis, previous, accidentals) {
-	const pitches = midis.map((midi) => abcPitch(key, noteOf(key, midi, previous), accidentals));
+function stackText(key, { midis, staffPositions }, previous, accidentals) {
+	const pitches = midis.map((midi, i) => {
+		const written = staffPositions?.[i];
+		const note =
+			written === undefined ? noteOf(key, midi, previous) : noteInKey(key, written, midi);
+		return abcPitch(key, note, accidentals);
+	});
 	return pitches.length === 1 ? pitches[0] : `[${pitches.join('')}]`;
 }
 
@@ -125,7 +135,8 @@ export function barEvents(bar, notes, chords) {
 			length: to - from,
 			midis: stack.map((each) => each.midi),
 			tie: note.start + note.length > end,
-			chord: null
+			chord: null,
+			staffPositions: stack.map((each) => each.staffPosition)
 		});
 		at = to;
 	}
@@ -177,7 +188,8 @@ function splitAt(events, places) {
 			length: edges[i + 1] - start,
 			midis: event.midis,
 			tie: i < cuts.length ? !isRest(event) : event.tie,
-			chord: i === 0 ? event.chord : null
+			chord: i === 0 ? event.chord : null,
+			staffPositions: event.staffPositions
 		}));
 	});
 }

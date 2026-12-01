@@ -28,6 +28,30 @@ export function withGracesAsCuts(voice) {
 }
 
 /**
+ * The notes as written, grace notes left out: the note they lead into
+ * starts where they did (abcjs takes their time from it).
+ * @template {{ time: number, length: number, startChar?: number }} Note
+ * @param {Note[]} voice one voice's notes as abcjs plays them, in order
+ * @returns {Note[]}
+ */
+export function withoutGraces(voice) {
+	/** @type {Note[]} */
+	const written = [];
+	/** @type {number | null} */
+	let graceStart = null;
+	for (const note of voice) {
+		if (note.startChar === undefined) {
+			graceStart ??= note.time;
+			continue;
+		}
+		const start = graceStart ?? note.time;
+		written.push({ ...note, time: start, length: note.time + note.length - start });
+		graceStart = null;
+	}
+	return written;
+}
+
+/**
  * @template {{ time: number, length: number, volume: number, hammered?: boolean }} Note
  * @param {Note[]} graces
  * @param {Note} main
