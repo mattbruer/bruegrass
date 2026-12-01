@@ -63,10 +63,10 @@ export function abcPitch(key, note, bar) {
 }
 
 /**
- * @param {string} letter
+ * @param {string} letter upper case
  * @param {number} octave 0 = the octave from middle C
  */
-function letterInOctave(letter, octave) {
+export function letterInOctave(letter, octave) {
 	if (octave <= 0) return letter + ','.repeat(-octave);
 	return letter.toLowerCase() + "'".repeat(octave - 1);
 }

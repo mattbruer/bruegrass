@@ -17,8 +17,9 @@ import { isNoChord } from '../../chart/noChord.js';
 import { MELODY_CHANNEL } from '../harmony/partChannels.js';
 import { isGenerated } from '../harmony/generatedParts.js';
 import { keptBars } from '../harmony/keptBars.js';
-import { transposedDrawnMelody, writeDrawnMelody } from './drawnMelody.js';
+import { writeDrawnMelody } from './drawnMelody.js';
 import { OCTAVE, staysOnPiano, transposed } from './octaves.js';
+import { voicesMovedOctaves } from './abcOctaves.js';
 import { blankScoreForSong } from './scoreFromChart.js';
 import { chordsUnderBars } from './chordsUnderBars.js';
 import { chordToneOptions } from './chordToneOptions.js';
@@ -236,13 +237,18 @@ export class MelodyDrawing {
 		return this.voices.filter((each) => each === current || lines.includes(each.id));
 	});
 
-	/** @param {1 | -1} direction up or down */
+	/**
+	 * A tune the roll can't edit note by note (grace notes, slurs…) still
+	 * moves: the octave is changed in its text.
+	 * @param {1 | -1} direction up or down
+	 */
 	canMoveOctave(direction) {
 		if (this.isHarmonyPart) return false;
 		const voices = this.#octaveVoices;
+		if (this.isBass && this.problem) return false;
 		return (
 			voices.some((each) => each.score.notes.length > 0) &&
-			voices.every((each) => !each.problem && staysOnPiano(each.score.notes, OCTAVE * direction))
+			voices.every((each) => staysOnPiano(each.score.notes, OCTAVE * direction))
 		);
 	}
 
@@ -252,7 +258,6 @@ export class MelodyDrawing {
 	 */
 	moveOctave(direction) {
 		if (!this.canMoveOctave(direction)) return;
-		const semitones = OCTAVE * direction;
 		const voices = this.#octaveVoices;
 		const { melody, history } = this.arranger;
 		const about = {
@@ -264,12 +269,11 @@ export class MelodyDrawing {
 			)
 		};
 		history.edit(() => {
-			if (voices.length === 1) {
-				const own = transposed(voices[0].score.notes, semitones);
-				this.notes = withPickupEcho(own, this.echo);
-				return this.#write(voices[0].id, own);
+			if (this.isBass) {
+				return this.#write(BASS_VOICE, transposed(this.score?.notes ?? [], OCTAVE * direction));
 			}
-			melody.notation = transposedDrawnMelody(melody.notation, voices, semitones);
+			const staves = voices.map((each) => melody.voices?.indexOf(each) ?? -1);
+			melody.notation = voicesMovedOctaves(melody.notation, melody.tune, staves, direction);
 		}, about);
 	}
 
