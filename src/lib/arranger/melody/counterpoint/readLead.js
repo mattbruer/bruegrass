@@ -7,15 +7,18 @@
 import { readScore } from '../roll/readScore.js';
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 import { firstSoundings } from '../harmony/writeHarmonies.js';
+import { tuneKeyName } from '../tuneKey.js';
+import { notePc, parseKeyName } from '../../chart/key.js';
 
 /**
  * @typedef {import('../roll/readScore.js').Score} Score
  * @typedef {{ start: number, length: number, midi: number }} LeadNote ticks; a stack's top note
  * @typedef {{
- *   score: Score, notes: LeadNote[], barTimes: number[],
+ *   score: Score, key: { tonic: number, minor: boolean }, notes: LeadNote[], barTimes: number[],
  *   chordAt: (tick: number) => string | null, end: number, sectionStarts: Set<number>
  * }} Lead
- *   barTimes: when each written bar is first played (quarters from bar 1);
+ *   key: the tune's key from its K: (tonic as a pitch class; E minor, not the G
+ *   major its signature shares); barTimes: when each written bar is first played (quarters from bar 1);
  *   chordAt: the band's concert chord at a tick of the written tune; end: its last tick;
  *   sectionStarts: the written bars a part of the song starts on (a `P:` line before them)
  */
@@ -35,6 +38,7 @@ export function readLead(abc, tune, voice, music, chordAt) {
 	const last = score.bars.at(-1);
 	return {
 		score,
+		key: tuneKeyOf(tune, score),
 		notes,
 		barTimes,
 		end: last ? last.start + last.length : 0,
@@ -115,4 +119,17 @@ function whenBarsPlay(score, notes, times) {
 		);
 	});
 	return barTimes;
+}
+
+/**
+ * The tune's key as its K: names it, so a tune in E minor is read in E minor.
+ * @param {import('abcjs').TuneObject} tune
+ * @param {Score} score
+ */
+function tuneKeyOf(tune, score) {
+	const name = tuneKeyName(tune.getKeySignature());
+	const key = name ? parseKeyName(name) : null;
+	return key
+		? { tonic: notePc(key.tonic), minor: key.minor }
+		: { tonic: score.key.pc, minor: false };
 }

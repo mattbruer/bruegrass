@@ -95,8 +95,8 @@ function counterNotes(lead, part, { style: styleId, busy }, written, decorates) 
 	const rhythm = { decorates, eighths, busy };
 	const figures = units.map((unit, i) => figureFor(unit, units[i + 1], rhythm));
 	const chords = units.map((unit) => (unit.chord ? readChordName(unit.chord.split('/')[0]) : null));
-	const scales = chords.map((chord) => stepNotes(chord, key));
-	const toneSets = chords.map((chord) => skeletonNotes(chord, key));
+	const scales = chords.map((chord, i) => stepNotes(chord, nextChord(units, chords, i), lead.key));
+	const toneSets = chords.map((chord) => skeletonNotes(chord, lead.key));
 	const range = rangeOf(lead, part.range, key);
 	const neighbour = (part.outside && written.get(part.outside)) || lead.notes;
 	const others = [...written.values(), lead.notes].filter((line) => line !== neighbour);
@@ -296,3 +296,14 @@ function soundingAt(notes, tick) {
 
 /** @param {number} n @param {number} m */
 const mod = (n, m) => ((n % m) + m) % m;
+
+/**
+ * The next chord different from this unit's, where the chord goes (null at the end).
+ * @param {{ chord: string | null }[]} units
+ * @param {(import('./counterStyles.js').Chord | null)[]} chords
+ * @param {number} i
+ */
+function nextChord(units, chords, i) {
+	const at = units.findIndex((unit, j) => j > i && unit.chord && unit.chord !== units[i].chord);
+	return at === -1 ? null : chords[at];
+}

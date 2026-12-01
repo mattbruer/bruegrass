@@ -7,7 +7,8 @@
  *   perfect:   the cost of a 5th or octave with the melody (skeleton.js)
  *   guideTone: the cost of not landing on the 3rd or 7th where the chord changes
  * A skeleton note is one of the chord's notes as the chart writes it (7ths
- * too); the notes between walk on the chord's scale.
+ * too); the notes between walk on the chord's scale, which depends on where
+ * the chord goes (E7 → Am in G is V7/II: Mixolydian b13, book p. 20).
  */
 import { chordScaleFor } from '../../theory/chordScaleFor.js';
 import { chordPitchClasses } from '../../theory/chordTypes.js';
@@ -18,11 +19,14 @@ export const COUNTER_STYLES = Object.freeze([
 ]);
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
-const TRIAD = [0, 4, 7];
+const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
+const MAJOR_TRIAD = [0, 4, 7];
+const MINOR_TRIAD = [0, 3, 7];
 
 /**
  * @typedef {typeof COUNTER_STYLES[number]} CounterStyle
  * @typedef {{ root: number, type: import('../../theory/chordTypes.js').ChordType }} Chord
+ * @typedef {{ tonic: number, minor: boolean }} PlainKey tonic: pitch class
  */
 
 /**
@@ -36,20 +40,23 @@ export function counterStyle(id) {
 /**
  * The notes a skeleton note may be on a chord (pitch classes).
  * @param {Chord | null} chord null: no chord (N.C.), the key's triad
- * @param {number} key the tonic's pitch class
+ * @param {PlainKey} key
  */
 export function skeletonNotes(chord, key) {
-	if (!chord) return TRIAD.map((above) => (key + above) % 12);
+	if (!chord)
+		return (key.minor ? MINOR_TRIAD : MAJOR_TRIAD).map((above) => (key.tonic + above) % 12);
 	return chordPitchClasses(chord);
 }
 
 /**
- * The notes a line's steps walk on over a chord (pitch classes).
+ * The notes a line's steps walk on over a chord (pitch classes): its chord
+ * scale where it is, going where it goes.
  * @param {Chord | null} chord
- * @param {number} key
+ * @param {Chord | null} next the next different chord (null: none)
+ * @param {PlainKey} key
  */
-export function stepNotes(chord, key) {
-	if (!chord) return MAJOR_SCALE.map((step) => (key + step) % 12);
-	const roles = chordScaleFor({ tonic: key, minor: false }, chord, null).roles;
+export function stepNotes(chord, next, key) {
+	if (!chord) return (key.minor ? MINOR_SCALE : MAJOR_SCALE).map((step) => (key.tonic + step) % 12);
+	const roles = chordScaleFor(key, chord, next).roles;
 	return [...roles.keys()].map((above) => (chord.root + above) % 12);
 }

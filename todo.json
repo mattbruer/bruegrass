@@ -10,7 +10,13 @@
 	"suggestions": [
 		{
 			"id": "counter-pad-moving",
-			"text": "Counter-lines (dev): two rhythms, Pad (long held notes) and Moving (what you had). Melody lane's ⋯ menu, Counter-lines. Next: the right chord scale over out-of-key chords (V7/II, subV), in the chord-scale work",
+			"text": "Counter-lines: Pad and Moving. Over out-of-key chords the line now walks the right chord scale, read from where the chord goes (A7 → D in G is V7/V: Mixolydian, no D♯; E7 → Am is V7/II: Mixolydian ♭13), and a tune in a minor key is read in that minor key. Try a song with a secondary dominant and listen to the counter-lines there",
+			"done": false,
+			"addedAt": "2026-12-01"
+		},
+		{
+			"id": "written-tensions",
+			"text": "Charts take any chord with written tensions: E7(b9 13), E7(b9,13), Dm7(11), Cmaj7(#11 13); an 11 on a major chord is a sus4, a 13 with no 7th is a 6. G5 (no 3rd) plays the bluegrass G, 3x0033. Type a few into a chart and listen to the guitar and mandolin",
 			"done": false,
 			"addedAt": "2026-12-01"
 		},
