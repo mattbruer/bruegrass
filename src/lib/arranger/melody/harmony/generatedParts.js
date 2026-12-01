@@ -9,9 +9,9 @@
  *
  *   V:part-3 name="P3" % harmony from=melody sings=tenor style=stack
  *
- * A counter-line also says how busy it is and its variation:
+ * A counter-line also says how busy it is:
  *
- *   V:part-1 name="P1" % harmony from=melody sings=counter-below style=chords busy=3 variation=2
+ *   V:part-1 name="P1" % harmony from=melody sings=counter-below style=chords busy=1
  *
  * A generated part follows its lead and the chords (written again in the
  * bars they change: freshHarmonyBars.js, harmonyFollowsChords.js), so it
@@ -25,8 +25,7 @@ import { voiceBlocks } from './voiceText.js';
 import { counterPart } from '../counterpoint/counterParts.js';
 import { counterMusic } from '../counterpoint/writeCounterLine.js';
 
-const MARK =
-	/%\s*harmony\s+from=(\S+)\s+sings=(\S+)\s+style=(\S+)(?:\s+busy=(\d+))?(?:\s+variation=(\d+))?/;
+const MARK = /%\s*harmony\s+from=(\S+)\s+sings=(\S+)\s+style=(\S+)(?:\s+busy=(\d+))?/;
 /** A new line's style, until you pick another. */
 export const FIRST_STYLE = 'stack';
 /** A new counter-line's. */
@@ -54,8 +53,7 @@ export function generatedParts(abc) {
 			lead: mark[1],
 			sings: mark[2],
 			style: mark[3],
-			...(mark[4] && { busy: Number(mark[4]) }),
-			...(mark[5] && { variation: Number(mark[5]) })
+			...(mark[4] && { busy: Number(mark[4]) })
 		});
 	}
 	return found;
@@ -187,8 +185,8 @@ function withParts(abc, parts, music) {
 }
 
 /** @param {Generated} part */
-function generatedLine({ id, lead, sings, style, busy, variation }) {
+function generatedLine({ id, lead, sings, style, busy }) {
 	const label = EXTRA_PARTS.find((part) => part.id === id)?.label ?? id;
-	const rhythm = (busy ? ` busy=${busy}` : '') + (variation ? ` variation=${variation}` : '');
+	const rhythm = busy ? ` busy=${busy}` : '';
 	return `V:${id} name="${label}" % harmony from=${lead} sings=${sings} style=${style}${rhythm}`;
 }

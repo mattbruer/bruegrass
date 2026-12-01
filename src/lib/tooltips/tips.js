@@ -692,9 +692,7 @@ export const TIPS = Object.freeze({
 			busy: {
 				1: 'Long held notes under the melody, changing with the chords.',
 				2: 'A line that moves: long notes stepping into the next chord, with runs where the melody holds.'
-			},
-			variationBack: 'The variation before this one.',
-			variationNext: 'Another way to write the line. The same number always writes the same line.'
+			}
 		},
 		harmony: {
 			tenor: 'Add or remove the line just above the melody: the next note of the chord up.',

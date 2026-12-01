@@ -14,7 +14,6 @@
 	import { TIPS } from '$lib/tooltips/tips.js';
 	import { COUNTER_LAYOUTS, counterLinesOf } from '../../melody/counterpoint/counterParts.js';
 	import CounterBusy from './CounterBusy.svelte';
-	import CounterVariation from './CounterVariation.svelte';
 	import { page } from '$app/state';
 	import { isLocalDev } from '$lib/devOnly.js';
 
@@ -95,7 +94,6 @@
 			</div>
 			{#if counterLines.length > 0}
 				<CounterBusy {lead} />
-				<CounterVariation {lead} />
 			{/if}
 		{/if}
 		{#if problem}

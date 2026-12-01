@@ -101,8 +101,8 @@ export class PartsState {
 	/**
 	 * Generated lines written again whole in a new way, the bars you've locked kept.
 	 * @param {string[]} ids generated lines
-	 * @param {{ style?: string, busy?: number, variation?: number }} way for them all: a style
-	 *   (harmonyStyles.js or counterStyles.js), or a counter-line's rhythm (busyLevels.js, variations.js)
+	 * @param {{ style?: string, busy?: number }} way for them all: a style
+	 *   (harmonyStyles.js or counterStyles.js), or how busy a counter-line is (busyLevels.js)
 	 */
 	async restyle(ids, way) {
 		const { arrangement, melody } = this.#arranger;

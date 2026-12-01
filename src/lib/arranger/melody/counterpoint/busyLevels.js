@@ -1,8 +1,7 @@
 /**
  * How busy a counter-line is, as data: a new level is one entry. Each level
  * says which figures (figures.js) a unit may have in each place of the
- * phrase (its role, figures.js `roleOf`), the likeliest first; a variation
- * picks among them (variations.js).
+ * phrase (its role, figures.js `roleOf`), the likeliest first.
  *
  * Moving is the rhythm of the Amazing Grace sketch the user chose; Pad holds
  * long notes under the melody, for arranging. Three busier levels (quarters,

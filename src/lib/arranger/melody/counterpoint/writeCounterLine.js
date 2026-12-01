@@ -28,8 +28,8 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  * @typedef {import('./counterParts.js').CounterPart} CounterPart
  * @typedef {import('../roll/editNotes.js').DrawnNote} DrawnNote
  * @typedef {import('../harmony/writeHarmonies.js').HarmonyOf} HarmonyOf
- * @typedef {{ style: string, busy?: number, variation?: number }} LineWay
- *   how a line is written: its style (counterStyles.js) and rhythm (busyLevels.js, variations.js)
+ * @typedef {{ style: string, busy?: number }} LineWay
+ *   how a line is written: its style (counterStyles.js) and how busy it is (busyLevels.js)
  */
 
 /**
@@ -37,7 +37,7 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  * @param {import('abcjs').TuneObject} tune parsed from this ABC
  * @param {import('../harmony/writeHarmonies.js').ChordAt} chordAt
  * @param {HarmonyOf} line sings: a counter part (counterParts.js); style: a counter style;
- *   busy, variation: its rhythm (busyLevels.js, variations.js)
+ *   busy: how busy it is (busyLevels.js)
  * @param {HarmonyOf[]} [alongside] the lines written from the same lead: each is written,
  *   in its own style, against those before it (counterParts.js)
  * @returns {string | null} its music (no V: line); null when the lead can't be found
@@ -87,12 +87,12 @@ function writtenUpTo(lead, part, way, alongside) {
  * @param {boolean} decorates it plays the runs and turns where the lead holds
  * @returns {DrawnNote[]}
  */
-function counterNotes(lead, part, { style: styleId, busy, variation }, written, decorates) {
+function counterNotes(lead, part, { style: styleId, busy }, written, decorates) {
 	const style = counterStyle(styleId);
 	const key = lead.score.key.pc;
 	const units = phrasePlan(lead);
 	const eighths = lead.notes.some((note) => note.length <= EIGHTH);
-	const rhythm = { decorates, eighths, busy, variation };
+	const rhythm = { decorates, eighths, busy };
 	const figures = units.map((unit, i) => figureFor(unit, units[i + 1], rhythm));
 	const chords = units.map((unit) => (unit.chord ? readChordName(unit.chord.split('/')[0]) : null));
 	const scales = chords.map((chord) => stepNotes(chord, key));

@@ -11,7 +11,6 @@
  */
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 import { busyLevel } from './busyLevels.js';
-import { variationOrder } from './variations.js';
 
 /** @typedef {[number, 'sk' | 'rest' | 'toward' | number][]} Figure */
 
@@ -44,24 +43,24 @@ export const FIGURES = {
 const DECORATIONS = ['run', 'turn', 'cadence'];
 
 /**
- * @typedef {{ decorates: boolean, eighths: boolean, busy?: number, variation?: number }} LineRhythm
+ * @typedef {{ decorates: boolean, eighths: boolean, busy?: number }} LineRhythm
  *   decorates: with two lines, only one plays the runs and turns; eighths: the melody has
- *   eighths; busy: its level (busyLevels.js); variation: 1 and up (variations.js)
+ *   eighths; busy: its level (busyLevels.js)
  */
 
 /**
  * Which figure a unit gets, by where it is, what the melody does and how busy the line is:
- * the first its level allows there (in its variation's order), else the note held.
+ * the first its level allows there, else the note held.
  * @param {import('./phrasePlan.js').Unit} unit
  * @param {import('./phrasePlan.js').Unit | undefined} next
  * @param {LineRhythm} line
  * @returns {Figure}
  */
-export function figureFor(unit, next, { decorates, eighths, busy, variation = 1 }) {
+export function figureFor(unit, next, { decorates, eighths, busy }) {
 	const beats = unit.length / TICKS_PER_QUARTER;
 	if (unit.rests) return FIGURES.rest[beats] ?? [[beats, 'rest']];
 	const role = roleOf(unit, next);
-	const names = variationOrder(busyLevel(busy).figures, role, variation, unit.bar);
+	const names = busyLevel(busy).figures[role];
 	const usable = names
 		.filter((name) => decorates || !DECORATIONS.includes(name))
 		.map((name) => FIGURES[name][beats])
