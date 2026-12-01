@@ -128,7 +128,7 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
 }
 
 /**
- * A generated line's music: a harmony line, or a counter-line (dev only so far).
+ * A generated line's music: a harmony line, or a counter-line.
  * @param {string} abc
  * @param {import('abcjs').TuneObject} tune
  * @param {ChordAt} chordAt

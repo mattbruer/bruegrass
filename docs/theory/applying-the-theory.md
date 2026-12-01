@@ -62,7 +62,7 @@ With **chord notes** (the default) only Em fits: B is its 5th. With **sweet colo
 
 ## 7. Counter-lines
 
-A counter-line is a second melody against the given one, with its own rhythm, instead of a harmony that copies the melody's rhythm. Dev only for now; built as written here except where it says **not built**, and not tried by ear yet. Sources: **(Fux)** species counterpoint as the textbooks teach it; **(book p. n)** the chord-scale rules above; **(arr.)** arranging and bluegrass backup practice; **(ours)** to check by ear. The research behind it is in `reference/reports/Counterpoint over chord changes.md`.
+A counter-line is a second melody against the given one, with its own rhythm, instead of a harmony that copies the melody's rhythm. Public since 2026-12-01; built as written here except where it says **not built**, and not tried by ear yet. Sources: **(Fux)** species counterpoint as the textbooks teach it; **(book p. n)** the chord-scale rules above; **(arr.)** arranging and bluegrass backup practice; **(ours)** to check by ear. The research behind it is in `reference/reports/Counterpoint over chord changes.md`.
 
 **Reading the melody: nothing new.** The ladder (A), the roles (3) and what's allowed by beat (4, B) apply to the counter-line's own notes, exactly as to the melody's.
 

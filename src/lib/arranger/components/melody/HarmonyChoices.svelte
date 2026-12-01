@@ -5,7 +5,7 @@
 	 * HARMONY_LAYOUTS), or each line on its own, each a lane of its own that
 	 * follows the lead and the chords (piano roll, ABC box, chart); the others
 	 * stay as they are. The host places it
-	 * (a lane's ⋯ menu, the Melody tab). In dev only, counter-lines too
+	 * (a lane's ⋯ menu, the Melody tab). Counter-lines too
 	 * (counterpoint/counterParts.js), laid out the same way.
 	 */
 	import { useArranger } from '../../state/context.js';
@@ -14,8 +14,6 @@
 	import { TIPS } from '$lib/tooltips/tips.js';
 	import { COUNTER_LAYOUTS, counterLinesOf } from '../../melody/counterpoint/counterParts.js';
 	import CounterBusy from './CounterBusy.svelte';
-	import { page } from '$app/state';
-	import { isLocalDev } from '$lib/devOnly.js';
 
 	/**
 	 * @type {{ lead: string, heading?: string }}
@@ -79,22 +77,21 @@
 				>
 			{/each}
 		</div>
-		{#if isLocalDev(page.url)}
-			<span class="heading">Counter-lines (dev)</span>
-			<div class="flex flex-wrap gap-1.5" role="group" aria-label="Counter-lines">
-				{#each COUNTER_LAYOUTS as layout (layout.id)}
-					<button
-						type="button"
-						class="ui-button px-2.5 py-1"
-						class:ui-button-on={isLayout(layout.parts)}
-						aria-pressed={isLayout(layout.parts)}
-						onclick={() => useLayout(layout)}>{layout.name}</button
-					>
-				{/each}
-			</div>
-			{#if counterLines.length > 0}
-				<CounterBusy {lead} />
-			{/if}
+		<span class="heading">Counter-lines</span>
+		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Counter-lines">
+			{#each COUNTER_LAYOUTS as layout (layout.id)}
+				<button
+					type="button"
+					class="ui-button px-2.5 py-1"
+					class:ui-button-on={isLayout(layout.parts)}
+					aria-pressed={isLayout(layout.parts)}
+					onclick={() => useLayout(layout)}
+					use:tooltip={TIPS.melody.counter.layouts[layout.id]}>{layout.name}</button
+				>
+			{/each}
+		</div>
+		{#if counterLines.length > 0}
+			<CounterBusy {lead} />
 		{/if}
 		{#if problem}
 			<p class="text-accent">{problem}</p>

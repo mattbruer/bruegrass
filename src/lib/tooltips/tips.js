@@ -689,6 +689,13 @@ export const TIPS = Object.freeze({
 		wordsIntoMelody:
 			'Write the chart’s words under the melody’s notes, bar by bar. Replaces any words the melody had.',
 		counter: {
+			layouts: {
+				'counter-two': 'Two parts: the melody and a counter-line below it, with its own rhythm.',
+				'counter-three-top': 'Three parts: the melody on top, two counter-lines below.',
+				'counter-three':
+					'Three parts: the melody in the middle, a counter-line above and one below.',
+				'counter-three-bottom': 'Three parts: the melody at the bottom, two counter-lines above.'
+			},
 			busy: {
 				1: 'Long held notes under the melody, changing with the chords.',
 				2: 'A line that moves: long notes stepping into the next chord, with runs where the melody holds.'

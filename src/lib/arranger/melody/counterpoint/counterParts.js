@@ -1,7 +1,7 @@
 /**
  * Counter-lines: a second melody against the lead, with its own rhythm,
  * instead of a harmony that copies the lead's rhythm
- * (docs/theory/applying-the-theory.md §7). Dev only for now. A counter-line
+ * (docs/theory/applying-the-theory.md §7). A counter-line
  * is a generated part like a harmony line (generatedParts.js keeps it in
  * the tune's V: line), so it follows the lead and the chords the same way.
  *
