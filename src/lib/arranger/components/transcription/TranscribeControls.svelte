@@ -8,7 +8,8 @@
 	 * down; the piano roll has its own in its toolbar). + Marker is beside the grid's ruler, and the
 	 * recording's own settings in its lane's menu (ReferenceMenu). It stays
 	 * in view under the top bar, so Play is at hand while you write in the
-	 * piano roll below. Only in the workspace: placing beat 1 has its own few
+	 * piano roll below; on a short screen (a phone on its side) in one row
+	 * that scrolls sideways, so the grid keeps the room. Only in the workspace: placing beat 1 has its own few
 	 * controls.
 	 */
 	import PlayPauseGlyph from '../icons/PlayPauseGlyph.svelte';
@@ -20,6 +21,7 @@
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 	import { isTyping } from '$lib/utils/isTyping.js';
+	import { shortScreen } from '$lib/utils/shortScreen.svelte.js';
 	import PlayClock from './PlayClock.svelte';
 	import { shownBarNumber } from '../../transcription/barNumbers.js';
 	import TunerButton from '$lib/tuner/TunerButton.svelte';
@@ -67,8 +69,8 @@
 
 <svelte:window onkeydown={onKeydown} onkeyup={onKeyup} />
 
-<div class="controls ui-card">
-	<div class="row">
+<div class="controls ui-card" class:one-row={shortScreen.current}>
+	<div class="row" class:ui-scroll-row={shortScreen.current}>
 		<div class="cluster" role="group" aria-label="Where in the song">
 			<button
 				type="button"
@@ -194,9 +196,17 @@
 		border-radius: var(--corner-control);
 	}
 
+	/* A short screen: one row (ui-scroll-row) */
+	.one-row {
+		padding-block: 0.5rem;
+	}
+	.one-row .row {
+		column-gap: 1.25rem;
+	}
+
 	/* Phones: each zone may wrap, its lines centred too */
 	@container (max-width: 520px) {
-		.cluster {
+		.controls:not(.one-row) .cluster {
 			flex-wrap: wrap;
 			justify-content: center;
 		}

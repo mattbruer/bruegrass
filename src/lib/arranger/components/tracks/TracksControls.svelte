@@ -99,7 +99,7 @@
 	bind:offsetHeight={height}
 	use:animateKeys
 >
-	<div class="row">
+	<div class="row" class:ui-scroll-row={shortScreen.current}>
 		<div class="cluster" role="group" aria-label="Where in the song">
 			<button
 				type="button"
@@ -265,17 +265,12 @@
 		color: var(--color-ink-soft);
 	}
 
-	/* A short screen: one row, scrolled sideways, centred while it fits */
+	/* A short screen: one row (ui-scroll-row) */
 	.one-row {
 		padding-block: 0.5rem;
 	}
 	.one-row .row {
-		flex-wrap: nowrap;
-		justify-content: safe center;
 		column-gap: 1.25rem;
-		overflow-x: auto;
-		padding-block: 0.25rem;
-		margin-block: -0.25rem;
 	}
 
 	/* Phones: each cluster may wrap, its lines centred too */

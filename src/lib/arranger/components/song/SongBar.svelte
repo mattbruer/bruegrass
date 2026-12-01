@@ -26,7 +26,7 @@
 	);
 </script>
 
-<section class="mb-6 flex flex-wrap items-center gap-3" aria-label="Song">
+<section class="mb-6 flex max-w-full flex-wrap items-center gap-3" aria-label="Song">
 	<div class="mr-auto min-w-0">
 		<h2 class="truncate text-lg font-bold">{displayName}</h2>
 		<p class="text-sm text-ink-soft" aria-live="polite">{status}</p>
