@@ -13,7 +13,6 @@
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 	import { COUNTER_LAYOUTS, counterLinesOf } from '../../melody/counterpoint/counterParts.js';
-	import { COUNTER_STYLES } from '../../melody/counterpoint/counterStyles.js';
 	import CounterBusy from './CounterBusy.svelte';
 	import CounterVariation from './CounterVariation.svelte';
 	import { page } from '$app/state';
@@ -30,10 +29,6 @@
 	const lines = $derived(parts.harmonyOf(lead));
 	const problem = $derived(parts.harmonyProblem.lead === lead ? parts.harmonyProblem.problem : '');
 	const counterLines = $derived(counterLinesOf(melody.generated, lead));
-	/** The style the counter-lines share ('' when they differ). */
-	const counterStyle = $derived(
-		new Set(counterLines.map((part) => part.style)).size === 1 ? counterLines[0].style : ''
-	);
 
 	/** @param {readonly string[]} layout */
 	function isLayout(layout) {
@@ -99,21 +94,6 @@
 				{/each}
 			</div>
 			{#if counterLines.length > 0}
-				<div class="flex flex-wrap gap-1.5" role="group" aria-label="Counter-line style">
-					{#each COUNTER_STYLES as style (style.id)}
-						<button
-							type="button"
-							class="ui-button px-2.5 py-1"
-							class:ui-button-on={counterStyle === style.id}
-							aria-pressed={counterStyle === style.id}
-							onclick={() =>
-								parts.restyle(
-									counterLines.map((part) => part.id),
-									{ style: style.id }
-								)}>{style.name}</button
-						>
-					{/each}
-				</div>
 				<CounterBusy {lead} />
 				<CounterVariation {lead} />
 			{/if}

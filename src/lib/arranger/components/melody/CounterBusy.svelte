@@ -1,7 +1,7 @@
 <script>
 	/**
-	 * How busy the counter-lines from one lead are (busyLevels.js), from long
-	 * notes to steady eighths: one tap rewrites them all, the bars you've locked kept.
+	 * How busy the counter-lines from one lead are (busyLevels.js): long notes
+	 * (Pad) or moving (Moving). One tap rewrites them all, the bars you've locked kept.
 	 */
 	import { useArranger } from '../../state/context.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
@@ -44,7 +44,7 @@
 <style>
 	.busy {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(2, 1fr);
 		gap: 0.25rem;
 	}
 	.busy button {

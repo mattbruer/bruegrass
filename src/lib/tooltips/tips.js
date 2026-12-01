@@ -690,14 +690,11 @@ export const TIPS = Object.freeze({
 			'Write the chart’s words under the melody’s notes, bar by bar. Replaces any words the melody had.',
 		counter: {
 			busy: {
-				1: 'Long notes: whole and half notes, a pad under the melody.',
-				2: 'Laid back: mostly half notes, with a step into the next bar.',
-				3: 'Walking: mostly quarter notes, stepping toward the next chord.',
-				4: 'Busy: quarters and eighths, running where the melody holds.',
-				5: 'Hot: eighth notes almost all the way, like a second break.'
+				1: 'Long held notes under the melody, changing with the chords.',
+				2: 'A line that moves: long notes stepping into the next chord, with runs where the melody holds.'
 			},
 			variationBack: 'The variation before this one.',
-			variationNext: 'Another way at this busyness. The same number always writes the same line.'
+			variationNext: 'Another way to write the line. The same number always writes the same line.'
 		},
 		harmony: {
 			tenor: 'Add or remove the line just above the melody: the next note of the chord up.',

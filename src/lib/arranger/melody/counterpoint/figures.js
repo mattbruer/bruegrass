@@ -7,8 +7,7 @@
  *   'rest'
  *   'toward'  a step towards the next skeleton note (several in a row walk there)
  *   a number  that many steps of the scale from the skeleton note (-1 a step below)
- * From the Amazing Grace sketch the user chose; the busier figures (steps
- * and on) for the busy levels (busyLevels.js).
+ * From the Amazing Grace sketch the user chose.
  */
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 import { busyLevel } from './busyLevels.js';
@@ -38,55 +37,7 @@ export const FIGURES = {
 	// leaning in from a step above, just after the high point
 	lean: { 2: [[1, 1], [1, 'sk']], 3: [[1, 1], [2, 'sk']], 4: [[1, 1], [3, 'sk']] },
 	// stepping down into the last note
-	cadence: { 3: [[2, 'sk'], [0.5, -1], [0.5, -2]], 4: [[3, 'sk'], [0.5, -1], [0.5, -2]] },
-	// quarters walking to the next note
-	steps: { 2: [[1, 'sk'], [1, 'toward']], 3: [[1, 'sk'], [1, 'toward'], [1, 'toward']], 4: [[1, 'sk'], [1, 'toward'], [1, 'toward'], [1, 'toward']] },
-	// up a 3rd, then walking on
-	arch: { 2: [[1, 'sk'], [1, 2]], 3: [[1, 'sk'], [1, 2], [1, 'toward']], 4: [[1, 'sk'], [1, 2], [1, 1], [1, 'toward']] },
-	// a step up and back
-	neighbour: { 2: [[1, 'sk'], [1, 1]], 3: [[1, 'sk'], [1, 1], [1, 'sk']], 4: [[1, 'sk'], [1, 1], [1, 'sk'], [1, 'toward']] },
-	enterSteps: { 2: [[1, 'rest'], [1, 'sk']], 3: [[1, 'rest'], [1, 'sk'], [1, 'toward']], 4: [[1, 'rest'], [1, 'sk'], [1, 'toward'], [1, 'toward']] },
-	breatheSteps: { 2: [[1, 'sk'], [1, 'rest']], 3: [[1, 'sk'], [1, 'toward'], [1, 'rest']], 4: [[1, 'sk'], [1, 'toward'], [1, 'toward'], [1, 'rest']] },
-	// quarters, then eighths running in
-	quarterRun: {
-		2: [[1, 'sk'], [0.5, 'toward'], [0.5, 'toward']],
-		3: [[1, 'sk'], [1, 'toward'], [0.5, 'toward'], [0.5, 'toward']],
-		4: [[1, 'sk'], [1, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward']]
-	},
-	// a skip up a 3rd in eighths, then walking
-	skipRun: {
-		2: [[0.5, 'sk'], [0.5, 2], [1, 'toward']],
-		3: [[0.5, 'sk'], [0.5, 2], [1, 1], [1, 'toward']],
-		4: [[0.5, 'sk'], [0.5, 2], [1, 1], [1, 'toward'], [0.5, 'toward'], [0.5, 'toward']]
-	},
-	// eighths up the chord and back, then into the next note
-	roll: {
-		2: [[0.5, 'sk'], [0.5, 2], [0.5, 'toward'], [0.5, 'toward']],
-		3: [[0.5, 'sk'], [0.5, 2], [0.5, 4], [0.5, 2], [0.5, 'toward'], [0.5, 'toward']],
-		4: [[0.5, 'sk'], [0.5, 2], [0.5, 4], [0.5, 2], [0.5, 'sk'], [0.5, -1], [0.5, 'toward'], [0.5, 'toward']]
-	},
-	// eighths round the note, then running in
-	turnRun: {
-		2: [[0.5, 'sk'], [0.5, 1], [0.5, 'toward'], [0.5, 'toward']],
-		3: [[0.5, 'sk'], [0.5, 1], [0.5, 'sk'], [0.5, -1], [0.5, 'toward'], [0.5, 'toward']],
-		4: [[0.5, 'sk'], [0.5, 1], [0.5, 'sk'], [0.5, -1], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward']]
-	},
-	// a quarter, then a scale run in eighths
-	scaleRun: {
-		2: [[1, 'sk'], [0.5, 'toward'], [0.5, 'toward']],
-		3: [[1, 'sk'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward']],
-		4: [[1, 'sk'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward'], [0.5, 'toward']]
-	},
-	enterRun: {
-		2: [[1, 'rest'], [0.5, 'sk'], [0.5, 'toward']],
-		3: [[1, 'rest'], [0.5, 'sk'], [0.5, 2], [0.5, 'toward'], [0.5, 'toward']],
-		4: [[1, 'rest'], [0.5, 'sk'], [0.5, 2], [0.5, 1], [0.5, 'sk'], [0.5, 'toward'], [0.5, 'toward']]
-	},
-	breatheRun: {
-		2: [[0.5, 'sk'], [0.5, 1], [1, 'rest']],
-		3: [[0.5, 'sk'], [0.5, 2], [0.5, 1], [0.5, 'sk'], [1, 'rest']],
-		4: [[0.5, 'sk'], [0.5, 2], [0.5, 1], [0.5, 'sk'], [0.5, -1], [0.5, 'sk'], [1, 'rest']]
-	}
+	cadence: { 3: [[2, 'sk'], [0.5, -1], [0.5, -2]], 4: [[3, 'sk'], [0.5, -1], [0.5, -2]] }
 };
 
 /** Figures that decorate: with two lines, only the one below plays them. */
@@ -99,36 +50,23 @@ const DECORATIONS = ['run', 'turn', 'cadence'];
  */
 
 /**
- * Which figure a unit gets, by where it is, what the melody does and how busy the line is.
+ * Which figure a unit gets, by where it is, what the melody does and how busy the line is:
+ * the first its level allows there (in its variation's order), else the note held.
  * @param {import('./phrasePlan.js').Unit} unit
  * @param {import('./phrasePlan.js').Unit | undefined} next
  * @param {LineRhythm} line
  * @returns {Figure}
  */
-export function figureFor(unit, next, line) {
-	return figureChoices(unit, next, line)[0];
-}
-
-/**
- * Every figure the unit may have, the one to use first; the others are
- * tried when its decorations would clash (writeCounterLine.js).
- * @param {import('./phrasePlan.js').Unit} unit
- * @param {import('./phrasePlan.js').Unit | undefined} next
- * @param {LineRhythm} line
- * @returns {Figure[]}
- */
-export function figureChoices(unit, next, { decorates, eighths, busy, variation = 1 }) {
+export function figureFor(unit, next, { decorates, eighths, busy, variation = 1 }) {
 	const beats = unit.length / TICKS_PER_QUARTER;
-	if (unit.rests) return [FIGURES.rest[beats] ?? [[beats, 'rest']]];
-	const level = busyLevel(busy);
-	const fast = eighths || level.eighths === 'always';
+	if (unit.rests) return FIGURES.rest[beats] ?? [[beats, 'rest']];
 	const role = roleOf(unit, next);
-	const names = variationOrder(level.figures, role, variation, unit.bar);
+	const names = variationOrder(busyLevel(busy).figures, role, variation, unit.bar);
 	const usable = names
 		.filter((name) => decorates || !DECORATIONS.includes(name))
 		.map((name) => FIGURES[name][beats])
-		.filter((figure) => figure && (fast || figure.every(([length]) => length >= 1)));
-	return [...usable, FIGURES.hold[beats] ?? [[beats, 'sk']]];
+		.find((figure) => figure && (eighths || figure.every(([length]) => length >= 1)));
+	return usable ?? FIGURES.hold[beats] ?? [[beats, 'sk']];
 }
 
 /**
