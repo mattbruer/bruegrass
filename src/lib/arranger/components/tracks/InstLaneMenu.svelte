@@ -3,8 +3,8 @@
 	 * An instrument lane's menu (⋯ beside its name): a name of your own (a
 	 * generated line's is its lead's, shown but not typed),
 	 * moving it up or down; for the melody or a part you wrote, harmony
-	 * lines generated from it; for a generated line, copying it to a lane of
-	 * its own; for an added part, making it the bass line (rare: most people
+	 * lines generated from it; for any line of the tune, copying it to a lane
+	 * of its own; for an added part, making it the bass line (rare: most people
 	 * never write a bass) or taking it away.
 	 */
 	import Popover from '$lib/components/Popover.svelte';
@@ -92,7 +92,7 @@
 		{#if leads}
 			<HarmonyChoices lead={lane.id} />
 		{/if}
-		{#if generated}
+		{#if lane.id === MELODY_CHANNEL || added}
 			<CopyToLaneButton part={lane.id} class="ui-menu-item" />
 		{/if}
 		{#if added}

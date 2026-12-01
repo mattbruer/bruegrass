@@ -71,16 +71,17 @@ export function withoutExtraPart(abc, id) {
 }
 
 /**
- * The ABC with a new extra part at the end: the melody's bars with nothing
- * in them. The melody is marked V:1 (abcjs plays voices together only then).
+ * The ABC with a new extra part at the end: the melody's bars, its notes
+ * taken from `source`. The melody is marked V:1 (abcjs plays voices together only then).
  * @param {string} abc
- * @param {string} resting the same ABC with the melody's notes all rests
- *   (rewriteAbc with no notes), so the new part keeps its bars and repeats
+ * @param {string} source the ABC whose melody the new part is: for an empty
+ *   part, the same ABC with the melody's notes all rests (rewriteAbc with no
+ *   notes), so it keeps its bars and repeats
  * @param {(typeof EXTRA_PARTS)[number]} part
  */
-export function withExtraPart(abc, resting, part) {
+export function withExtraPart(abc, source, part) {
 	const lead = withLeadVoice(abc);
-	const body = melodyBody(resting).replace(/"[^"]*"/g, '');
+	const body = melodyBody(source).replace(/"[^"]*"/g, '');
 	const music = body
 		.split('\n')
 		.filter((line) => !/^[wW]:/.test(line) && line.trim() !== '')
@@ -106,6 +107,16 @@ export function withVoiceCopied(abc, from, part) {
 	const end = voices[at + 1]?.index ?? abc.length;
 	const music = lineEnd === -1 || lineEnd >= end ? '' : abc.slice(lineEnd + 1, end).trimEnd();
 	return `${abc.trimEnd()}\nV:${part.id} name="${part.label}"\n${music}\n`;
+}
+
+/**
+ * The ABC with a new extra part at the end that's a copy of the melody's
+ * notes, without its chord symbols or words (they stay the melody's).
+ * @param {string} abc
+ * @param {(typeof EXTRA_PARTS)[number]} part
+ */
+export function withMelodyCopied(abc, part) {
+	return withExtraPart(abc, abc, part);
 }
 
 /**

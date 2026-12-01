@@ -1,7 +1,7 @@
 /**
  * The song's parts as lanes, wherever they're shown (Tracks, Transcribe):
  * adding a part to write (+ Inst, + Lane), harmony lines generated from a
- * lane, copying a generated line to a part of your own to change, naming
+ * lane, copying a line to a part of your own to change, naming
  * any lane, taking an added part away or making it the bass line, and the
  * order the lanes are in. Names and order are saved with the song
  * (`song.partNames`, `song.laneOrder`).
@@ -24,6 +24,7 @@ import {
 	nextExtraPart,
 	withExtraPart,
 	withoutExtraPart,
+	withMelodyCopied,
 	withVoiceCopied
 } from '../melody/extraParts.js';
 import {
@@ -160,9 +161,10 @@ export class PartsState {
 	}
 
 	/**
-	 * A harmony part copied to a lane of its own, to change by hand: an added
-	 * part with the same notes, sound and name (with "copy"), which no longer
-	 * follows the melody or the chords.
+	 * A line of the tune copied to a lane of its own, to change by hand (an
+	 * octave down for a tenor banjo, a variation) with the first kept: an
+	 * added part with the same notes, sound and name (with "copy"). A copy of
+	 * a generated line no longer follows its lead or the chords.
 	 * @param {string} id the part copied
 	 * @returns {string | null} the copy's id (null: no room)
 	 */
@@ -170,7 +172,10 @@ export class PartsState {
 		const { melody } = this.#arranger;
 		const part = nextExtraPart(melody.notation);
 		if (!part) return null;
-		melody.notation = withVoiceCopied(melody.notation, id, part);
+		melody.notation =
+			id === MELODY_CHANNEL
+				? withMelodyCopied(melody.notation, part)
+				: withVoiceCopied(melody.notation, id, part);
 		this.rename(part.id, `${this.name(id)} copy`.slice(0, PART_NAME_LENGTH));
 		const source = channelOf(id);
 		const copy = channelOf(part.id);
