@@ -14,8 +14,7 @@
  *   - Touch: none. A phone or tablet has no hover, so tips (and the switch
  *     for them) only exist where there's a mouse or trackpad.
  *   - Clicking, Escape, or scrolling hides it.
- *   - The ? button in the top bar (or Settings → General → Tips) turns them
- *     all off; screen readers still get the text, as the control's description.
+ *   - Settings → General → Tips turns them all off; screen readers still get the text, as the control's description.
  *
  * There's one bubble for the whole app. It's a native popover, so it sits in
  * the browser's top layer, above dialogs and the floating EQ and reverb windows.

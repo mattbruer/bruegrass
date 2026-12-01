@@ -1,8 +1,8 @@
 <script>
 	/**
 	 * The bar across the top of every page: the app's name, a link to each
-	 * section (the one you're on is pressed in and lit), the tuner, the tips on/off
-	 * button, what's stored on this device, and the Settings button. While developing on this machine,
+	 * section (the one you're on is pressed in and lit), the tuner, what's
+	 * stored on this device, and the Settings button. While developing on this machine,
 	 * dashed buttons for the dev tools too (Todo, and the Sampler on a
 	 * computer); they never appear in the real app. It stays at the top while you scroll.
 	 *
@@ -14,7 +14,6 @@
 	import GearIcon from './GearIcon.svelte';
 	import StorageIcon from './StorageIcon.svelte';
 	import MetronomeIcon from '$lib/arranger/components/icons/MetronomeIcon.svelte';
-	import TipsToggle from '$lib/tooltips/TipsToggle.svelte';
 	import TunerButton from '$lib/tuner/TunerButton.svelte';
 	import { isLocalDev } from '$lib/devOnly.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
@@ -120,8 +119,6 @@
 				</a>
 			{/each}
 		{/if}
-
-		<TipsToggle />
 
 		<a
 			href={resolve('/storage')}
