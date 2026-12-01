@@ -4,7 +4,8 @@
 	 * section (the one you're on is pressed in and lit), the tuner, what's
 	 * stored on this device, and the Settings button. While developing on this machine,
 	 * dashed buttons for the dev tools too (Todo, and the Sampler on a
-	 * computer); they never appear in the real app. It stays at the top while you scroll.
+	 * computer); they never appear in the real app. It stays at the top while you scroll,
+	 * except on a short screen (a phone on its side), where the page needs the room.
 	 *
 	 * To add a section: add it to PAGES below. A dev tool goes in DEV_PAGES
 	 * (its page must 404 outside local dev too: see $lib/devOnly.js).
@@ -16,16 +17,18 @@
 	import MetronomeIcon from '$lib/arranger/components/icons/MetronomeIcon.svelte';
 	import TunerButton from '$lib/tuner/TunerButton.svelte';
 	import { isLocalDev } from '$lib/devOnly.js';
+	import { shortScreen } from '$lib/utils/shortScreen.svelte.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 
 	/** @type {{ onOpenSettings: () => void, settingsOpen: boolean }} */
 	let { onOpenSettings, settingsOpen } = $props();
 
-	// Its height, for things that stick just under it (--top-bar-height)
+	// Its height, for things that stick just under it (--top-bar-height); none while it scrolls away
 	let height = $state(0);
 	$effect(() => {
-		document.documentElement.style.setProperty('--top-bar-height', `${height}px`);
+		const stuck = shortScreen.current ? 0 : height;
+		document.documentElement.style.setProperty('--top-bar-height', `${stuck}px`);
 		return () => document.documentElement.style.removeProperty('--top-bar-height');
 	});
 
@@ -64,7 +67,7 @@
 	}
 </script>
 
-<header class="topbar print:hidden" bind:clientHeight={height}>
+<header class="topbar print:hidden" class:scrolls={shortScreen.current} bind:clientHeight={height}>
 	<!-- On a phone the wordmark makes way so the buttons fit: the lit button says where you are.
 	     If they still don't (the dev tools, a phone on its side), the bar scrolls sideways rather than widening the page;
 	     its padding leaves room for the dashed outlines. -->
@@ -169,5 +172,9 @@
 			inset 0 -1px 0 rgb(0 0 0 / calc(0.3 * var(--drop))),
 			0 6px 14px var(--shadow-dark-edge),
 			var(--shadow-drop-down);
+	}
+
+	.topbar.scrolls {
+		position: relative;
 	}
 </style>

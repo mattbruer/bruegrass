@@ -5,7 +5,8 @@
 	 * the count-in), how it sounds (the click, the tempo), the editor and the mixer, Undo and Zoom, and the
 	 * picked clip's or bars' tools under them. Pictures move on hover, or once on a tap (animateKeys.js). It stays
 	 * in view under the top bar (`height`: how tall it is, for what scrolls
-	 * under it). Space plays and stops.
+	 * under it); on a short screen (a phone on its side) in one row that
+	 * scrolls sideways, so the lanes keep the room. Space plays and stops.
 	 */
 	/** @type {{ height?: number }} */
 	let { height = $bindable(0) } = $props();
@@ -18,6 +19,7 @@
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 	import { isTyping } from '$lib/utils/isTyping.js';
+	import { shortScreen } from '$lib/utils/shortScreen.svelte.js';
 	import PlayPauseGlyph from '../icons/PlayPauseGlyph.svelte';
 	import TransportGlyph from '../icons/TransportGlyph.svelte';
 	import RecordIcon from '../icons/RecordIcon.svelte';
@@ -91,7 +93,12 @@
 
 <svelte:window onkeydown={onKeydown} onkeyup={onKeyup} />
 
-<div class="controls ui-card" bind:offsetHeight={height} use:animateKeys>
+<div
+	class="controls ui-card"
+	class:one-row={shortScreen.current}
+	bind:offsetHeight={height}
+	use:animateKeys
+>
 	<div class="row">
 		<div class="cluster" role="group" aria-label="Where in the song">
 			<button
@@ -258,12 +265,25 @@
 		color: var(--color-ink-soft);
 	}
 
+	/* A short screen: one row, scrolled sideways, centred while it fits */
+	.one-row {
+		padding-block: 0.5rem;
+	}
+	.one-row .row {
+		flex-wrap: nowrap;
+		justify-content: safe center;
+		column-gap: 1.25rem;
+		overflow-x: auto;
+		padding-block: 0.25rem;
+		margin-block: -0.25rem;
+	}
+
 	/* Phones: each cluster may wrap, its lines centred too */
 	@container (max-width: 520px) {
 		.row {
 			column-gap: 1rem;
 		}
-		.cluster {
+		.controls:not(.one-row) .cluster {
 			flex-wrap: wrap;
 			justify-content: center;
 		}
