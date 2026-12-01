@@ -48,7 +48,7 @@
 	function placeUnder(element, box) {
 		element.style.top = `${box.bottom + GAP}px`;
 		element.style.left = align === 'left' ? `${box.left}px` : 'auto';
-		element.style.right = align === 'right' ? `${window.innerWidth - box.right}px` : 'auto';
+		element.style.right = align === 'right' ? `${screenWidth() - box.right}px` : 'auto';
 	}
 
 	/**
@@ -58,13 +58,18 @@
 	 */
 	function keepOnScreen(element) {
 		const box = element.getBoundingClientRect();
-		const overRight = box.right - (window.innerWidth - EDGE);
+		const overRight = box.right - (screenWidth() - EDGE);
 		if (overRight > 0) {
 			element.style.left = `${Math.max(EDGE, box.left - overRight)}px`;
 			element.style.right = 'auto';
 		}
 		const room = window.innerHeight - EDGE - box.top;
 		element.style.maxHeight = box.height > room ? `${Math.max(room, MIN_HEIGHT)}px` : '';
+	}
+
+	/** The screen's width: a page wider than a phone's screen makes `innerWidth` wider too. */
+	function screenWidth() {
+		return document.documentElement.clientWidth;
 	}
 
 	/** @param {Event} event */
