@@ -8,8 +8,8 @@
  */
 import { readLead } from './readLead.js';
 import { phrasePlan } from './phrasePlan.js';
-import { figureFor, skeletonLength, skeletonOffset, stepsToward } from './figures.js';
-import { apartFigures, untied } from './apartFigures.js';
+import { figureChoices, skeletonLength, skeletonOffset, stepsToward } from './figures.js';
+import { busyLevel } from './busyLevels.js';
 import { bestSkeleton } from './skeleton.js';
 import { counterPart, linesBefore } from './counterParts.js';
 import { counterStyle, skeletonNotes, stepNotes } from './counterStyles.js';
@@ -21,6 +21,8 @@ import { rewriteAbc } from '../roll/scoreToAbc.js';
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 
 const EIGHTH = TICKS_PER_QUARTER / 2;
+/** A walk with this many steps more than the way to the next note turns round it; a longer one dips past it. */
+const TURN_STEPS = 2;
 
 /**
  * @typedef {import('./readLead.js').Lead} Lead
@@ -29,18 +31,21 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  * @typedef {import('./counterParts.js').CounterPart} CounterPart
  * @typedef {import('../roll/editNotes.js').DrawnNote} DrawnNote
  * @typedef {import('../harmony/writeHarmonies.js').HarmonyOf} HarmonyOf
+ * @typedef {{ style: string, busy?: number, variation?: number }} LineWay
+ *   how a line is written: its style (counterStyles.js) and rhythm (busyLevels.js, variations.js)
  */
 
 /**
  * @param {string} abc
  * @param {import('abcjs').TuneObject} tune parsed from this ABC
  * @param {import('../harmony/writeHarmonies.js').ChordAt} chordAt
- * @param {HarmonyOf} line sings: a counter part (counterParts.js); style: a counter style
+ * @param {HarmonyOf} line sings: a counter part (counterParts.js); style: a counter style;
+ *   busy, variation: its rhythm (busyLevels.js, variations.js)
  * @param {HarmonyOf[]} [alongside] the lines written from the same lead: each is written,
  *   in its own style, against those before it (counterParts.js)
  * @returns {string | null} its music (no V: line); null when the lead can't be found
  */
-export function counterMusic(abc, tune, chordAt, { lead, sings, style }, alongside = []) {
+export function counterMusic(abc, tune, chordAt, { lead, sings, ...way }, alongside = []) {
 	const part = counterPart(sings);
 	const voice = voiceChannels(tune).indexOf(lead);
 	const music = voiceMusic(abc, lead);
@@ -48,7 +53,7 @@ export function counterMusic(abc, tune, chordAt, { lead, sings, style }, alongsi
 	const read = readLead(abc, tune, voice, music, chordAt);
 	if (read.notes.length === 0) return null;
 
-	const notes = writtenUpTo(read, part, style, alongside);
+	const notes = writtenUpTo(read, part, way, alongside);
 
 	const written = rewriteAbc(abc, { ...read.score, chords: [] }, notes, { every: true });
 	const grown = written.length - abc.length;
@@ -60,20 +65,17 @@ export function counterMusic(abc, tune, chordAt, { lead, sings, style }, alongsi
  * style against those before it.
  * @param {Lead} lead
  * @param {CounterPart} part
- * @param {string} styleId this line's
+ * @param {LineWay} way this line's
  * @param {HarmonyOf[]} alongside
  * @returns {DrawnNote[]}
  */
-function writtenUpTo(lead, part, styleId, alongside) {
+function writtenUpTo(lead, part, way, alongside) {
 	/** @type {Map<string, DrawnNote[]>} */
 	const written = new Map();
 	for (const each of [...linesBefore(part, alongside), part]) {
 		const decorates = linesBefore(each, alongside).length === 0;
-		const style =
-			each === part
-				? styleId
-				: (alongside.find((line) => line.sings === each.id)?.style ?? styleId);
-		written.set(each.id, counterNotes(lead, each, style, written, decorates));
+		const own = each === part ? way : (alongside.find((line) => line.sings === each.id) ?? way);
+		written.set(each.id, counterNotes(lead, each, own, written, decorates));
 	}
 	return written.get(part.id) ?? [];
 }
@@ -83,23 +85,21 @@ function writtenUpTo(lead, part, styleId, alongside) {
  * the line it sits outside of; every other voice it moves well against.
  * @param {Lead} lead
  * @param {CounterPart} part
- * @param {string} styleId
+ * @param {LineWay} way
  * @param {Map<string, DrawnNote[]>} written the lines already written
  * @param {boolean} decorates it plays the runs and turns where the lead holds
  * @returns {DrawnNote[]}
  */
-function counterNotes(lead, part, styleId, written, decorates) {
+function counterNotes(lead, part, { style: styleId, busy, variation }, written, decorates) {
 	const style = counterStyle(styleId);
 	const key = lead.score.key.pc;
 	const units = phrasePlan(lead);
 	const eighths = lead.notes.some((note) => note.length <= EIGHTH);
-	const figures =
-		style.rhythm === 'apart'
-			? apartFigures(units, written.size > 0 ? [...written.values()] : [lead.notes], lead.notes, {
-					eighths,
-					syncopated: style.syncopated
-				})
-			: units.map((unit, i) => figureFor(unit, units[i + 1], { decorates, eighths }));
+	const rhythm = { decorates, eighths, busy, variation };
+	const choices = units.map((unit, i) => figureChoices(unit, units[i + 1], rhythm));
+	const figures = choices.map((each) => each[0]);
+	const level = busyLevel(busy);
+	const tryOthers = level.onClash === 'next';
 	const chords = units.map((unit) => (unit.chord ? readChordName(unit.chord.split('/')[0]) : null));
 	const scales = chords.map((chord) => stepNotes(style, chord, key));
 	const toneSets = chords.map((chord) => skeletonNotes(style, chord, key));
@@ -112,7 +112,8 @@ function counterNotes(lead, part, styleId, written, decorates) {
 		const chord = chords[i];
 		const tones = toneSets[i];
 		const melody = soundingAt(neighbour, tick);
-		const until = tick + skeletonLength(figures[i]);
+		const until =
+			level.hears === 'bar' ? unit.start + unit.length : tick + skeletonLength(figures[i]);
 		return {
 			tick,
 			melodyWhile: neighbour
@@ -131,7 +132,7 @@ function counterNotes(lead, part, styleId, written, decorates) {
 			stepsBetween: (/** @type {number} */ a, /** @type {number} */ b) =>
 				stepsBetween(a, b, scales[i]),
 			walkStart: (/** @type {number} */ a, /** @type {number} */ b) =>
-				stepFrom(b, (b < a ? 1 : -1) * stepsToward(figures[i]), scales[i])
+				approach(a, b, stepsToward(figures[i]), scales[i])[0] ?? b
 		};
 	});
 	const skeleton = bestSkeleton(slots, style);
@@ -139,53 +140,37 @@ function counterNotes(lead, part, styleId, written, decorates) {
 	const line = [];
 	units.forEach((unit, i) => {
 		const next = skeleton[i + 1] ?? skeleton[i];
-		const before = line.at(-1);
-		let figure = figures[i];
-		if (figure[0][1] === 'tie') {
-			const tied = tiesWell(before, unit.start, skeleton[i], toneSets[i], neighbour, part.side);
-			if (tied && before) before.length += figure[0][0] * TICKS_PER_QUARTER;
-			else figure = untied(figure);
-		}
-		line.push(...notesThatFit(unit, figure, skeleton[i], next, scales[i], neighbour, part.side));
+		const tryFirst = tryOthers
+			? choices[i].flatMap((each) => [each, upsideDown(each)])
+			: [figures[i]];
+		line.push(...notesThatFit(unit, tryFirst, skeleton[i], next, scales[i], neighbour, part.side));
 	});
 	return line;
 }
 
 /**
- * A figure's notes, or, when a decoration would clash with the neighbour, the figure played plainly.
+ * The notes of the first figure whose decorations don't clash with the
+ * neighbour, or, when every one would, the first played plainly.
  * @param {Unit} unit
- * @param {Figure} figure
+ * @param {Figure[]} figures the figure to use, then any others to try
  * @param {number} skeleton
  * @param {number} next the next unit's skeleton note
  * @param {number[]} scale pitch classes the steps walk on
  * @param {{ start: number, length: number, midi: number }[]} neighbour
  * @param {number} side
  */
-function notesThatFit(unit, figure, skeleton, next, scale, neighbour, side) {
-	const notes = figureNotes(unit, figure, skeleton, next, scale);
-	const played = figure.filter(([, what]) => what !== 'rest' && what !== 'tie');
-	const fits = notes.every(
-		(note, j) =>
-			played[j][1] === 'sk' || (sitsWell(note, neighbour, side) && note.midi !== notes[j - 1]?.midi)
-	);
-	return fits ? notes : figureNotes(unit, plainly(figure), skeleton, next, scale);
-}
-
-/**
- * The note before may be held on into a unit (a suspension): it ends where
- * the unit starts, sits well against the neighbour there, and is in the new
- * chord or a step from the note it moves on to.
- * @param {DrawnNote | undefined} before
- * @param {number} start the unit's
- * @param {number} skeleton the unit's skeleton note
- * @param {number[]} tones the notes that sound well on the unit's chord (pitch classes)
- * @param {{ start: number, length: number, midi: number }[]} neighbour
- * @param {number} side
- */
-function tiesWell(before, start, skeleton, tones, neighbour, side) {
-	if (!before || before.start + before.length !== start || before.midi === skeleton) return false;
-	const resolves = tones.includes(mod(before.midi, 12)) || Math.abs(before.midi - skeleton) <= 2;
-	return resolves && sitsWell({ ...before, start }, neighbour, side);
+function notesThatFit(unit, figures, skeleton, next, scale, neighbour, side) {
+	for (const figure of figures) {
+		const notes = figureNotes(unit, figure, skeleton, next, scale);
+		const played = figure.filter(([, what]) => what !== 'rest');
+		const fits = notes.every(
+			(note, j) =>
+				played[j][1] === 'sk' ||
+				(sitsWell(note, neighbour, side) && note.midi !== notes[j - 1]?.midi)
+		);
+		if (fits) return notes;
+	}
+	return figureNotes(unit, plainly(figures[0]), skeleton, next, scale);
 }
 
 /**
@@ -199,25 +184,61 @@ function tiesWell(before, start, skeleton, tones, neighbour, side) {
  * @returns {DrawnNote[]}
  */
 function figureNotes(unit, figure, skeleton, next, scale) {
-	const side = next < skeleton ? 1 : -1;
+	const firstToward = figure.findIndex(([, what]) => what === 'toward');
+	const walk = firstToward < 0 ? [] : approach(skeleton, next, figure.length - firstToward, scale);
 	/** @type {DrawnNote[]} */
 	const notes = [];
 	let at = unit.start;
 	figure.forEach(([beats, what], i) => {
 		const length = beats * TICKS_PER_QUARTER;
-		if (what !== 'rest' && what !== 'tie') {
-			const fromEnd = figure.length - i;
+		if (what !== 'rest') {
 			const midi =
 				what === 'sk'
 					? skeleton
 					: what === 'toward'
-						? stepFrom(next, side * fromEnd, scale)
+						? walk[i - firstToward]
 						: stepFrom(skeleton, what, scale);
 			notes.push({ midi, start: at, length });
 		}
 		at += length;
 	});
 	return notes;
+}
+
+/**
+ * The notes walking from one skeleton note to the next, by steps of the
+ * scale. A walk with a step or two to spare comes at the next note from
+ * this one's side (a turn); a longer one goes on past it and comes back (a dip).
+ * @param {number} from this skeleton note
+ * @param {number} to the next
+ * @param {number} count how many notes walk
+ * @param {number[]} scale pitch classes
+ * @returns {number[]}
+ */
+function approach(from, to, count, scale) {
+	const apart = stepsBetween(from, to, scale);
+	if (count <= apart + TURN_STEPS) {
+		const side = to < from ? 1 : -1;
+		return Array.from({ length: count }, (_, i) => stepFrom(to, side * (count - i), scale));
+	}
+	const way = to > from ? 1 : -1;
+	const past = Math.ceil((count + 1 - apart) / 2);
+	const path = [];
+	let note = from;
+	for (let i = 0; i < apart + past; i++) path.push((note = stepFrom(note, way, scale)));
+	for (let i = 0; i < past; i++) path.push((note = stepFrom(note, -way, scale)));
+	path.pop();
+	return path.slice(-count);
+}
+
+/**
+ * The figure with its steps round the note turned the other way (up a 3rd becomes down a 3rd),
+ * for a line that would cross its neighbour going up.
+ * @param {Figure} figure
+ * @returns {Figure}
+ */
+function upsideDown(figure) {
+	return figure.map(([beats, what]) => [beats, typeof what === 'number' ? -what : what]);
 }
 
 /**
@@ -230,8 +251,8 @@ function plainly(figure) {
 	const plain = [];
 	for (const [beats, what] of figure) {
 		const last = plain.at(-1);
-		if (what === 'sk' || what === 'rest' || what === 'tie' || !last)
-			plain.push([beats, what === 'rest' || what === 'tie' ? what : 'sk']);
+		if (what === 'sk' || what === 'rest' || !last)
+			plain.push([beats, what === 'rest' ? what : 'sk']);
 		else last[0] += beats;
 	}
 	return plain;

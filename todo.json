@@ -9,10 +9,10 @@
 	],
 	"suggestions": [
 		{
-			"id": "counter-own-rhythm",
-			"text": "Counter-lines (dev): you kept Over the chords and Folk (Species and Jazz are gone). Own rhythm is still there: Over the chords' notes in Folk's independent rhythm, with ties over the bar line. Say if it should go too. Melody lane's ⋯ menu, Counter-lines, the row under the layouts",
+			"id": "counter-busy-by-ear",
+			"text": "Counter-lines (dev): how busy a line is is now its own choice, Long · Laid back · Walking · Busy · Hot, with ‹ Variation › for other lines at the same busyness (the same number always writes the same line). Own rhythm is gone. Try Busy and Hot on Oh! Susanna or Blackberry Blossom (New from…, Melody lane's ⋯ menu, Counter-lines) and say which figures sound wrong. Not yet: the right chord scale over out-of-key chords (V7/II, subV): that's the chord-scale work",
 			"done": false,
-			"addedAt": "2026-11-30T00:00:00.000Z"
+			"addedAt": "2026-12-01"
 		},
 		{
 			"id": "grace-notes-by-ear",
@@ -25,12 +25,6 @@
 			"text": "Tin whistle fingering chart: set a song's band style to Celtic (Band lane's ⋯ menu), open a part on Tracks and pick Whistle. Check the holes against your own whistle, and say if the octave it picks feels right (it moves the whole tune by octaves to fit the whistle) and whether the suggested whistle ('suits the key') is the one you'd reach for",
 			"done": false,
 			"addedAt": "2026-11-30"
-		},
-		{
-			"id": "counter-lines-busy-melodies",
-			"text": "Counter-lines (dev only): try 3 parts with the lead on top or at the bottom (Melody lane's ⋯ menu) on Amazing Grace, and say if a high line is too shrill. Parked: for busy, even melodies (all eighths, like Blackberry Blossom) the engine still writes square quarter notes; your pick of the hand sketches was P4 (New from… Blackberry Blossom sketches), and building its figures into the engine (late entry, pushes tied over the chord change, neighbour notes, a turn at the high point) is about half a day, only for melodies whose rhythm hardly varies. Twin harmony (the harmony lines) may suit those tunes better",
-			"done": false,
-			"addedAt": "2026-11-29"
 		},
 		{
 			"id": "jazz-chords-by-ear",

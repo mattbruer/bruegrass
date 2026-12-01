@@ -12,8 +12,10 @@
 	import { HARMONY_LAYOUTS, HARMONY_PARTS } from '../../melody/harmony/harmonyParts.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
-	import { COUNTER_LAYOUTS, counterPart } from '../../melody/counterpoint/counterParts.js';
+	import { COUNTER_LAYOUTS, counterLinesOf } from '../../melody/counterpoint/counterParts.js';
 	import { COUNTER_STYLES } from '../../melody/counterpoint/counterStyles.js';
+	import CounterBusy from './CounterBusy.svelte';
+	import CounterVariation from './CounterVariation.svelte';
 	import { page } from '$app/state';
 	import { isLocalDev } from '$lib/devOnly.js';
 
@@ -27,9 +29,7 @@
 
 	const lines = $derived(parts.harmonyOf(lead));
 	const problem = $derived(parts.harmonyProblem.lead === lead ? parts.harmonyProblem.problem : '');
-	const counterLines = $derived(
-		melody.generated.filter((part) => part.lead === lead && counterPart(part.sings))
-	);
+	const counterLines = $derived(counterLinesOf(melody.generated, lead));
 	/** The style the counter-lines share ('' when they differ). */
 	const counterStyle = $derived(
 		new Set(counterLines.map((part) => part.style)).size === 1 ? counterLines[0].style : ''
@@ -109,11 +109,13 @@
 							onclick={() =>
 								parts.restyle(
 									counterLines.map((part) => part.id),
-									style.id
+									{ style: style.id }
 								)}>{style.name}</button
 						>
 					{/each}
 				</div>
+				<CounterBusy {lead} />
+				<CounterVariation {lead} />
 			{/if}
 		{/if}
 		{#if problem}

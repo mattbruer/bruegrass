@@ -67,6 +67,17 @@ export function counterPart(sings) {
 }
 
 /**
+ * The counter-lines written from one lead.
+ * @template {{ lead: string, sings: string }} T
+ * @param {T[]} generated the tune's generated lines
+ * @param {string} lead
+ * @returns {T[]}
+ */
+export function counterLinesOf(generated, lead) {
+	return generated.filter((part) => part.lead === lead && counterPart(part.sings));
+}
+
+/**
  * The lines written before this one, of those written from the same lead.
  * @param {CounterPart} part
  * @param {{ sings: string }[]} alongside

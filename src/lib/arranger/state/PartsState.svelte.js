@@ -99,18 +99,19 @@ export class PartsState {
 	}
 
 	/**
-	 * Generated lines written again whole in one style, the bars you've locked kept.
+	 * Generated lines written again whole in a new way, the bars you've locked kept.
 	 * @param {string[]} ids generated lines
-	 * @param {string} style a style for them all (harmonyStyles.js or counterStyles.js)
+	 * @param {{ style?: string, busy?: number, variation?: number }} way for them all: a style
+	 *   (harmonyStyles.js or counterStyles.js), or a counter-line's rhythm (busyLevels.js, variations.js)
 	 */
-	async restyle(ids, style) {
+	async restyle(ids, way) {
 		const { arrangement, melody } = this.#arranger;
 		if (!arrangement.isPlayable) return;
 		const parse = tuneReader(await abcjsReady());
 		const lines = melody.generated.filter((part) => ids.includes(part.id));
 		if (!melody.tune || lines.length === 0) return;
 		const chordAt = concertChordAt(arrangement.sections);
-		const restyled = lines.map((part) => ({ ...part, style }));
+		const restyled = lines.map((part) => ({ ...part, ...way }));
 		const fresh = withPartsWritten(melody.notation, melody.tune, chordAt, restyled);
 		melody.notation = withKeptBarsFrom(fresh, melody.notation, parse, ids);
 	}

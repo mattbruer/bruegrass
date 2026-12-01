@@ -688,6 +688,17 @@ export const TIPS = Object.freeze({
 			'Write the arrangement’s chords into the melody, as chord symbols above the notes.',
 		wordsIntoMelody:
 			'Write the chart’s words under the melody’s notes, bar by bar. Replaces any words the melody had.',
+		counter: {
+			busy: {
+				1: 'Long notes: whole and half notes, a pad under the melody.',
+				2: 'Laid back: mostly half notes, with a step into the next bar.',
+				3: 'Walking: mostly quarter notes, stepping toward the next chord.',
+				4: 'Busy: quarters and eighths, running where the melody holds.',
+				5: 'Hot: eighth notes almost all the way, like a second break.'
+			},
+			variationBack: 'The variation before this one.',
+			variationNext: 'Another way at this busyness. The same number always writes the same line.'
+		},
 		harmony: {
 			tenor: 'Add or remove the line just above the melody: the next note of the chord up.',
 			'high-baritone': 'Add or remove a second line above, two chord notes over the melody.',
