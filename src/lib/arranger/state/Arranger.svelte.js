@@ -340,10 +340,7 @@ export class Arranger {
 			melody.line,
 			instances,
 			barsInPlayOrder(sections),
-			{
-				songKey: arrangement.key,
-				spelling: this.melodyKey.spelling
-			}
+			{ songKey: arrangement.key }
 		);
 	}
 

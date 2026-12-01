@@ -9,6 +9,7 @@
 import { scoreFromChart } from '../roll/scoreFromChart.js';
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 import { voiceChannels } from '../harmony/partChannels.js';
+import { tuneKey } from '../harmony/abcPitch.js';
 import { readTuneText, MELODY_VOICE } from './tuneBySection.js';
 import { splitScore, unitOfHeader } from './splitTune.js';
 
@@ -18,8 +19,7 @@ import { splitScore, unitOfHeader } from './splitTune.js';
  * @param {import('../melody.js').Melody} line its notes as played
  * @param {import('./tuneBySection.js').SectionInstance[]} instances
  * @param {import('../../chart/chartBars.js').ChartBar[]} chartBars the chart's bars in play order
- * @param {{ songKey: import('../../chart/key.js').Key | null,
- *   spelling: import('../../theory/musicInKey.js').Key }} song
+ * @param {{ songKey: import('../../chart/key.js').Key | null }} song
  * @returns {{ tune: import('./tuneBySection.js').TuneBySection | null, problem: string }}
  */
 export function splitPlayedOut(abc, tune, line, instances, chartBars, song) {
@@ -29,11 +29,13 @@ export function splitPlayedOut(abc, tune, line, instances, chartBars, song) {
 	if (new Set(channels).size !== channels.length)
 		return { tune: null, problem: 'It has voices that aren’t harmony parts.' };
 
+	// The notes are written under the tune's own K:, so they're spelled in it (K:Edor has C♯, not D♭)
+	const spelling = tuneKey(tune.getKeySignature());
 	const pickupTicks = Math.round(line.pickup * TICKS_PER_QUARTER);
 	const { score: blank } = scoreFromChart(
 		chartBars,
 		song.songKey,
-		song.spelling,
+		spelling,
 		pickupTicks / TICKS_PER_QUARTER
 	);
 	const end = blank.bars.at(-1) ? blank.bars.at(-1).start + blank.bars.at(-1).length : 0;
@@ -57,7 +59,7 @@ export function splitPlayedOut(abc, tune, line, instances, chartBars, song) {
 			bars: blank.bars,
 			notes,
 			chords: id === MELODY_VOICE ? blank.chords : [],
-			key: song.spelling,
+			key: spelling,
 			unit: unitOfHeader(text.header)
 		};
 		splitScore(score, pickupTicks > 0 ? 1 : 0, id, instances, barCounts, split);
