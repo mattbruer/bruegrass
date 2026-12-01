@@ -67,6 +67,8 @@ export function deleteNote(notes, index) {
 export function changeNote(notes, index, change, end) {
 	const before = notes[index];
 	const after = { ...before, ...change };
+	// Moved to another pitch, it's a new note: spelled afresh, not with the letter it was typed with
+	if (after.midi !== before.midi) delete after.staffPosition;
 	const resizesStack =
 		after.start === before.start && after.midi === before.midi && after.length !== before.length;
 	return addNote(deleteNote(notes, index), after, end, { resizesStack });

@@ -6,13 +6,22 @@ import { PIANO_ROWS } from './pitchRows.js';
 export const OCTAVE = 12;
 
 /**
- * @template {{ midi: number }} N
+ * @template {{ midi: number, staffPosition?: number }} N
  * @param {N[]} notes
  * @param {number} semitones
  * @returns {N[]}
  */
 export function transposed(notes, semitones) {
-	return notes.map((note) => ({ ...note, midi: note.midi + semitones }));
+	return notes.map((note) => {
+		const moved = { ...note, midi: note.midi + semitones };
+		// An octave keeps a typed note's letter; any other move spells it afresh
+		if (note.staffPosition === undefined) return moved;
+		if (semitones % OCTAVE !== 0) {
+			delete moved.staffPosition;
+			return moved;
+		}
+		return { ...moved, staffPosition: note.staffPosition + (7 * semitones) / OCTAVE };
+	});
 }
 
 /**

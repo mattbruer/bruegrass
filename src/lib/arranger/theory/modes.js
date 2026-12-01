@@ -19,6 +19,21 @@ export const MODES = {
 	melodicMinor: { name: 'melodic minor', scale: [0, 2, 3, 5, 7, 9, 11] }
 };
 
+/**
+ * The church modes in the order they start on the major scale's degrees:
+ * Dorian on the 2nd (E Dorian has D major's notes), Mixolydian on the 5th.
+ * A key can be in any of them ([K:Edor] in the chart, K:Edor in the tune).
+ */
+export const MAJOR_SCALE_MODES = /** @type {const} */ ([
+	'ionian',
+	'dorian',
+	'phrygian',
+	'lydian',
+	'mixolydian',
+	'aeolian',
+	'locrian'
+]);
+
 /** The modes a key's own chords come from: a minor key has harmonic minor's V7 and VII°7 too */
 export const OWN_MODES = /** @type {Record<'major' | 'minor', ModeId[]>} */ ({
 	major: ['ionian'],

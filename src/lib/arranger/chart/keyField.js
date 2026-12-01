@@ -22,7 +22,8 @@ export function isKeyField(token) {
  */
 export function parseKeyField(token, section) {
 	const key = parseKeyName(token.slice(3, -1));
-	if (!key) throw new Error(`Can't read ${token} in ${section}: use a key like [K:G] or [K:Em]`);
+	if (!key)
+		throw new Error(`Can't read ${token} in ${section}: use a key like [K:G], [K:Em] or [K:Edor]`);
 	return key;
 }
 

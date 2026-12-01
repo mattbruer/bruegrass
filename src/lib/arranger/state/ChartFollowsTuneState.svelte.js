@@ -3,10 +3,12 @@
  * chart: after a pause in typing, bars whose chords the typing changed are
  * written into the chart (melody/chartFollowsTune.js), and the tune's
  * symbols then follow the chart (state/tuneFollowsChart.svelte.js). The
- * pause keeps a half-typed `"Am` from reaching the chart. The generated
+ * pause keeps a half-typed `"Am` from reaching the chart. The tune's K:
+ * names the song's key (melody/tuneKey.js). The generated
  * lines follow their leads then too, as after a piano-roll edit.
  */
 import { chartWithTuneChords } from '../melody/chartFollowsTune.js';
+import { chartInTuneKey } from '../melody/tuneKey.js';
 
 /** How long the typing must stop before the chart follows. */
 const PAUSE_MS = 700;
@@ -59,6 +61,7 @@ export class ChartFollowsTuneState {
 			after
 		);
 		this.problems = problems;
-		if (text !== arrangement.text) arrangement.text = text;
+		const keyed = chartInTuneKey(text, arrangement.key, melody.tune);
+		if (keyed !== arrangement.text) arrangement.text = keyed;
 	}
 }

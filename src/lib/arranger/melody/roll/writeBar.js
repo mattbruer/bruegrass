@@ -5,6 +5,7 @@
  * the sheet music beams by the beat.
  */
 import { abcPitch, noteInKey } from '../harmony/abcPitch.js';
+import { fitsLetter } from '../writtenStaffPositions.js';
 import { melodyNote } from '../../theory/musicInKey.js';
 import { TICKS_PER_QUARTER } from './ticks.js';
 
@@ -50,7 +51,7 @@ export function writeBar(bar, events, { key, unit, pickup = false }) {
 	let previousMidi = /** @type {number | null} */ (null);
 	let text = '';
 
-	for (const piece of pieces) {
+	pieces.forEach((piece, index) => {
 		const span = spans.find(
 			(each) => piece.start >= each.start && piece.start < each.start + each.length
 		);
@@ -65,7 +66,8 @@ export function writeBar(bar, events, { key, unit, pickup = false }) {
 			: isRest(piece)
 				? restValues(piece.start + beatShift, piece.length)
 				: noteValues(piece.length);
-		const pitch = isRest(piece) ? 'z' : stackText(key, piece, previousMidi, accidentals);
+		const around = { previous: previousMidi, next: nextMidi(pieces, index) };
+		const pitch = isRest(piece) ? 'z' : stackText(key, piece, around, accidentals);
 		if (!isRest(piece)) previousMidi = piece.midis.at(-1) ?? null;
 
 		lengths.forEach((length, i) => {
@@ -73,26 +75,43 @@ export function writeBar(bar, events, { key, unit, pickup = false }) {
 			const tied = !isRest(piece) && (!last || piece.tie);
 			text += pitch + lengthText(length, unit) + (tied ? '-' : '');
 		});
-	}
+	});
 	return text.trim();
 }
 
 /**
- * One note as ABC, or a stack as a chord: `[DF]`. A note written before
- * keeps its letter; a new one is spelled by melodyNote.
+ * One note as ABC, or a stack as a chord: `[DF]`. A note typed in the ABC
+ * keeps its letter, always; only a new one (drawn, moved, generated) is
+ * spelled by melodyNote.
  * @param {Key} key
  * @param {BarEvent} event
- * @param {number | null} previous the last note before it (the top of a stack)
+ * @param {{ previous: number | null, next: number | null }} around the notes either side (the top of a stack)
  * @param {Map<number, number>} accidentals
  */
-function stackText(key, { midis, staffPositions }, previous, accidentals) {
+function stackText(key, { midis, staffPositions }, around, accidentals) {
 	const pitches = midis.map((midi, i) => {
-		const written = staffPositions?.[i];
+		const typed = staffPositions?.[i];
 		const note =
-			written === undefined ? noteOf(key, midi, previous) : noteInKey(key, written, midi);
+			typed !== undefined && fitsLetter(typed, midi)
+				? noteInKey(key, typed, midi)
+				: noteOf(key, midi, around);
 		return abcPitch(key, note, accidentals);
 	});
 	return pitches.length === 1 ? pitches[0] : `[${pitches.join('')}]`;
+}
+
+/**
+ * The next note in the bar after this piece (the top of a stack), if any.
+ * @param {BarEvent[]} pieces
+ * @param {number} index
+ */
+function nextMidi(pieces, index) {
+	return (
+		pieces
+			.slice(index + 1)
+			.find((piece) => !isRest(piece))
+			?.midis.at(-1) ?? null
+	);
 }
 
 /** @param {BarEvent} event */
@@ -286,14 +305,18 @@ export function lengthText(ticks, unit) {
 }
 
 /**
- * How to write a pitch in the key (see melodyNote).
+ * How to write a new pitch in the key (see melodyNote): a note outside the
+ * key leans towards where it goes, sharp going up and flat coming down
+ * (C C♯ D, E D♭ C; a lower neighbour D C♯ D is sharp). With no note after
+ * it in the bar, or the same note again, the way it came in decides.
  * @param {Key} key
  * @param {number} midi
- * @param {number | null} previous
+ * @param {{ previous: number | null, next: number | null }} around
  */
-function noteOf(key, midi, previous) {
-	const direction = previous !== null && midi < previous ? -1 : 1;
-	return melodyNote(key, midi - MIDDLE_C - key.pc, direction);
+function noteOf(key, midi, { previous, next }) {
+	const goesTo = next !== null && next !== midi ? Math.sign(next - midi) : 0;
+	const cameFrom = previous !== null && midi < previous ? -1 : 1;
+	return melodyNote(key, midi - MIDDLE_C - key.pc, goesTo || cameFrom);
 }
 
 /** @param {{ num: number, den: number }} meter */

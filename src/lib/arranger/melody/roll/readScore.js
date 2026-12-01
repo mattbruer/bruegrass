@@ -13,6 +13,8 @@
 import { tuneKey } from '../harmony/abcPitch.js';
 import { MELODY_CHANNEL, voiceChannels } from '../harmony/partChannels.js';
 import { TICKS_PER_QUARTER, ticksOfWhole } from './ticks.js';
+import { writtenLetter, writtenPositions } from '../writtenStaffPositions.js';
+import { tuneKeyName } from '../tuneKey.js';
 
 /**
  * @typedef {import('./editNotes.js').DrawnNote} DrawnNote
@@ -77,7 +79,7 @@ export function readScore(abc, tune, voice = 0) {
 			} else if (element.el_type === 'key') {
 				if (bar) problems.add('a key change inside a bar');
 				keyChange = tuneKey(element);
-				keyChangeText = `${element.root}${element.acc ?? ''}${element.mode ?? ''}`;
+				keyChangeText = tuneKeyName(element) ?? element.root;
 			} else if (element.el_type === 'note') {
 				for (const problem of unsupported(element)) problems.add(problem);
 				if (element.startTriplet) triplet = element.tripletMultiplier ?? 1;
@@ -102,7 +104,13 @@ export function readScore(abc, tune, voice = 0) {
 					const sounding = pitches.get(element.startChar);
 					if (!sounding && tiedOn.length) for (const note of tiedOn) note.length += length;
 					else if (sounding) {
-						tiedOn = sounding.map((midi) => ({ midi, start: tick, length }));
+						const positions = writtenPositions(element);
+						tiedOn = sounding.map((midi) => ({
+							midi,
+							start: tick,
+							length,
+							staffPosition: writtenLetter(positions, midi)
+						}));
 						notes.push(...tiedOn);
 					}
 					const ties = (element.pitches ?? []).map((/** @type {any} */ p) => Boolean(p.startTie));

@@ -10,7 +10,13 @@
  * (bluegrass songs almost always start on the I chord); a minor first chord
  * makes it minor. A `[K:]` later in the chart changes the key from that bar
  * on (`keyOfChord`).
+ *
+ * A key can be in a mode, written as ABC and abcjs write it ([K:Edor],
+ * [K:Amix]). A mode with a minor 3rd counts as minor everywhere a key is
+ * only major or minor (the chord display, the analysis); its `mode` keeps
+ * which one, for its name and its key signature.
  */
+import { MAJOR_SCALE_MODES, MODES } from '../theory/modes.js';
 
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const NATURAL = [0, 2, 4, 5, 7, 9, 11];
@@ -19,9 +25,29 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const MAJOR_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const MINOR_KEYS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
 const SUPERSCRIPT = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+/**
+ * A mode as ABC names it, by its first three letters in any case, as abcjs
+ * reads it ("Edor", "E Dorian", "Amix"); "m" alone is minor.
+ */
+const ABC_MODES = /** @type {Record<string, ChurchMode>} */ ({
+	maj: 'ionian',
+	ion: 'ionian',
+	min: 'aeolian',
+	aeo: 'aeolian',
+	m: 'aeolian',
+	dor: 'dorian',
+	phr: 'phrygian',
+	lyd: 'lydian',
+	mix: 'mixolydian',
+	loc: 'locrian'
+});
 
 /** @typedef {{ letter: number, accidental: number }} Note letter index into LETTERS, accidental in semitones */
-/** @typedef {{ tonic: Note, minor: boolean }} Key */
+/** @typedef {typeof MAJOR_SCALE_MODES[number]} ChurchMode */
+/**
+ * @typedef {{ tonic: Note, minor: boolean, mode?: ChurchMode }} Key
+ *   minor: its 3rd is minor; mode: only for a mode that's neither major nor minor (Dorian, Mixolydian…)
+ */
 /** @typedef {'shapes' | 'concert' | 'roman' | 'nashville'} ChordDisplay */
 
 /** The ways chords can be shown, in the order the Chord display buttons offer them. */
@@ -128,24 +154,57 @@ export function guessedKey(sections) {
 }
 
 /**
- * A key as written: "G", "Bb", "F#m", "Em", "Amin", "Dmaj".
+ * A key as written: "G", "Bb", "F#m", "Em", "Amin", "Dmaj", "Edor", "A Mixolydian".
  * @param {string} text
  * @returns {Key | null}
  */
 export function parseKeyName(text) {
-	const match = text.trim().match(/^([A-G][#b]?)\s*(maj|min|m)?$/);
+	const match = text.trim().match(/^([A-G][#b]?)\s*([A-Za-z]*)$/);
 	if (!match) return null;
-	return { tonic: parseNote(match[1]), minor: match[2] === 'm' || match[2] === 'min' };
+	const word = match[2].toLowerCase();
+	const mode = word === '' ? 'ionian' : ABC_MODES[word === 'm' ? 'm' : word.slice(0, 3)];
+	if (!mode) return null;
+	const tonic = parseNote(match[1]);
+	const minor = MODES[mode].scale[2] === 3;
+	const plain = mode === 'ionian' || mode === 'aeolian';
+	return plain ? { tonic, minor } : { tonic, minor, mode };
 }
 
 /**
- * Display name of the key a number of semitones from this one.
+ * The key's name a number of semitones from it, as the chart and ABC write
+ * it: "G", "F#m", "Edor".
  * @param {Key} key
  * @param {number} shift semitones
  */
 export function keyName(key, shift = 0) {
+	const tonic = tonicName(key, shift);
+	if (key.mode) return tonic + key.mode.slice(0, 3);
+	return key.minor ? `${tonic}m` : tonic;
+}
+
+/**
+ * The key's tonic a number of semitones from it, spelled as its key
+ * signature has it (E in E Dorian, from D major's notes).
+ * @param {Key} key
+ * @param {number} shift semitones
+ */
+function tonicName(key, shift) {
 	const pc = mod12(notePc(key.tonic) + shift);
-	return key.minor ? `${MINOR_KEYS[pc]}m` : MAJOR_KEYS[pc];
+	if (!key.mode) return key.minor ? MINOR_KEYS[pc] : MAJOR_KEYS[pc];
+	const degree = MAJOR_SCALE_MODES.indexOf(key.mode);
+	const major = parseNote(MAJOR_KEYS[mod12(pc - MAJOR_SCALE[degree])]);
+	const letter = (major.letter + degree) % 7;
+	return noteName({ letter, accidental: mod12(pc - NATURAL[letter] + 6) - 6 });
+}
+
+/**
+ * The major key with the same key signature: G for E minor, D for E Dorian.
+ * @param {Key} key
+ */
+export function signatureMajorName(key) {
+	const mode = key.mode ?? (key.minor ? 'aeolian' : 'ionian');
+	const degree = MAJOR_SCALE_MODES.indexOf(mode);
+	return MAJOR_KEYS[mod12(notePc(key.tonic) - MAJOR_SCALE[degree])];
 }
 
 /**
@@ -215,7 +274,7 @@ export function chordLabel(name, { key, shift, mode }) {
 
 	if (mode === 'shapes' || mode === 'concert') {
 		if (mod12(shift) === 0) return name;
-		const to = parseNote(keyName(key, shift));
+		const to = parseNote(tonicName(key, shift));
 		const root = noteName(transposeNote(chord.root, key.tonic, to, shift));
 		const bass = chord.bass ? `/${noteName(transposeNote(chord.bass, key.tonic, to, shift))}` : '';
 		return root + chord.rest + bass;

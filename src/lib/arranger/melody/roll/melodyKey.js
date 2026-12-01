@@ -3,7 +3,7 @@
  * else its first chord). The chart and the melody are in the same key; the
  * Key setting moves both at playback, and the capo never does.
  */
-import { keyName } from '../../chart/key.js';
+import { keyName, notePc, signatureMajorName } from '../../chart/key.js';
 import { majorKey } from '../../theory/musicInKey.js';
 
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -11,15 +11,16 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 /**
  * @param {import('../../chart/key.js').Key | null} songKey
  * @returns {{ keyText: string, spelling: import('../../theory/musicInKey.js').Key, tonic: number }}
- *   keyText: the ABC K: field ("A", "F#m"); spelling: the major key with the
- *   same signature (what writing notes needs); tonic: its pitch class
+ *   keyText: the ABC K: field ("A", "F#m", "Edor"); spelling: the major key
+ *   with the same signature (what writing notes needs); tonic: its pitch class
  */
 export function melodyKey(songKey) {
 	if (!songKey) return { keyText: 'C', spelling: majorKey('C'), tonic: 0 };
-	const keyText = keyName(songKey);
-	const relativeMajor = keyName({ ...songKey, minor: false }, songKey.minor ? 3 : 0);
-	const tonic = majorKey(keyName({ ...songKey, minor: false })).pc;
-	return { keyText, spelling: majorKey(relativeMajor), tonic };
+	return {
+		keyText: keyName(songKey),
+		spelling: majorKey(signatureMajorName(songKey)),
+		tonic: notePc(songKey.tonic)
+	};
 }
 
 /**

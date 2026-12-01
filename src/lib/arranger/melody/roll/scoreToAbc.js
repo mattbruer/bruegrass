@@ -51,11 +51,22 @@ export function rewriteAbc(abc, score, notes, { every = false } = {}) {
 export function changedBars(score, notes) {
 	const changed = new Set();
 	score.bars.forEach((bar, index) => {
-		const before = barEvents(bar, score.notes, score.chords);
-		const after = barEvents(bar, notes, score.chords);
-		if (JSON.stringify(before) !== JSON.stringify(after)) changed.add(index);
+		const before = heard(barEvents(bar, score.notes, score.chords));
+		const after = heard(barEvents(bar, notes, score.chords));
+		if (before !== after) changed.add(index);
 	});
 	return changed;
+}
+
+/**
+ * A bar's events as they sound, for comparing: how a note was typed (its
+ * letter) isn't a change, so a bar is only written again when its music is.
+ * @param {import('./writeBar.js').BarEvent[]} events
+ */
+function heard(events) {
+	return JSON.stringify(
+		events.map(({ start, length, midis, tie, chord }) => ({ start, length, midis, tie, chord }))
+	);
 }
 
 /**

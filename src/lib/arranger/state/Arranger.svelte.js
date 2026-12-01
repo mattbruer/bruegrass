@@ -43,6 +43,7 @@ import { ChartFollowsTuneState } from './ChartFollowsTuneState.svelte.js';
 import { abcjsIfLoaded, abcjsReady } from './abcjsLoaded.svelte.js';
 import { abcWithChords, arrangementFromAbc, hasChords } from '../melody/abcChords.js';
 import { tuneFollowingChart } from '../melody/chordsFollowChart.js';
+import { chartInTuneKey } from '../melody/tuneKey.js';
 import { respellBass } from '../bass/respellBass.js';
 import { abcWithWords } from '../melody/words/abcWithWords.js';
 import { readLyrics } from '../chart/sectionLyrics.js';
@@ -197,7 +198,7 @@ export class Arranger {
 
 		this.player.stop();
 		const asPlayed = this.melody.notation;
-		this.arrangement.text = `\n${written.text}\n`;
+		this.arrangement.text = chartInTuneKey(`\n${written.text}\n`, null, this.melody.tune);
 		this.arrangement.capo = written.capo;
 		this.arrangement.transpose = 0;
 		this.loop.loopEverything();

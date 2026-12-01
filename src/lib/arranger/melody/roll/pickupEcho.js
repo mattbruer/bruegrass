@@ -102,6 +102,8 @@ function sameNotes(a, b) {
 }
 
 /** @param {RollNote} note */
-function plain({ midi, start, length }) {
-	return { midi, start, length };
+function plain({ midi, start, length, staffPosition }) {
+	return staffPosition === undefined
+		? { midi, start, length }
+		: { midi, start, length, staffPosition };
 }
