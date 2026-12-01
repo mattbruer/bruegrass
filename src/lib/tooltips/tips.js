@@ -91,6 +91,8 @@ export const TIPS = Object.freeze({
 		new: 'Start a new song: name it and choose its key and time. The song open now is already saved.',
 		newTitle: 'What the song is called. You can rename it later.',
 		newKey: 'The key the song is in, as it sounds with no capo. Its chord goes in bar 1.',
+		newMode:
+			'Major, minor, or a mode: Dorian and Mixolydian for many fiddle tunes, Lydian and Phrygian for their colours.',
 		newTime: 'How many beats in a bar. You can change it for any bar later.',
 		newStart: 'Start the song: its first chord, then empty bars to write chords over.',
 		examples:

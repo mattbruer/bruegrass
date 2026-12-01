@@ -10,7 +10,7 @@
  */
 import { tuneReader } from '../abcjs.js';
 import { readScore } from './readScore.js';
-import { changedBars, newAbc, rewriteAbc, withKeySignature } from './scoreToAbc.js';
+import { changedBars, newAbc, rewriteAbc } from './scoreToAbc.js';
 import { withFreshHarmonyBars } from './freshHarmonyBars.js';
 import { generatedParts, isGenerated } from '../harmony/generatedParts.js';
 import { withBarsKept } from '../harmony/keptBars.js';
@@ -84,21 +84,6 @@ export function withVoiceBarsKept(abc, parse, voice, bars) {
 	const index = tune ? voiceChannels(tune).indexOf(voice) : -1;
 	if (index < 0) return abc;
 	return withBarsKept(abc, readScore(abc, tune, index).score.bars, bars, true);
-}
-
-/**
- * The same tune spelled in another key: every voice, pitches unchanged.
- * @param {string} abc
- * @param {DrawnVoice[]} voices read from this ABC
- * @param {{ keyText: string, spelling: import('../../theory/musicInKey.js').Key }} key
- */
-export function respellDrawnMelody(abc, voices, key) {
-	let text = abc;
-	// The last voice first, so the earlier ones' places in the text still hold
-	for (const { score } of [...voices].reverse()) {
-		text = rewriteAbc(text, { ...score, key: key.spelling }, score.notes, { every: true });
-	}
-	return withKeySignature(text, key.keyText);
 }
 
 /**

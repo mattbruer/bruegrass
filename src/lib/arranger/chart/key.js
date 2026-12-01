@@ -161,13 +161,23 @@ export function guessedKey(sections) {
 export function parseKeyName(text) {
 	const match = text.trim().match(/^([A-G][#b]?)\s*([A-Za-z]*)$/);
 	if (!match) return null;
-	const word = match[2].toLowerCase();
-	const mode = word === '' ? 'ionian' : ABC_MODES[word === 'm' ? 'm' : word.slice(0, 3)];
+	const mode = match[2] === '' ? 'ionian' : modeOfWord(match[2]);
 	if (!mode) return null;
 	const tonic = parseNote(match[1]);
 	const minor = MODES[mode].scale[2] === 3;
 	const plain = mode === 'ionian' || mode === 'aeolian';
 	return plain ? { tonic, minor } : { tonic, minor, mode };
+}
+
+/**
+ * The mode a word names, as ABC reads it: its first three letters in any
+ * case ("dor", "Dorian"), or "m" alone for minor (none: not a mode).
+ * @param {string} word
+ * @returns {ChurchMode | undefined}
+ */
+export function modeOfWord(word) {
+	const lower = word.toLowerCase();
+	return ABC_MODES[lower === 'm' ? 'm' : lower.slice(0, 3)];
 }
 
 /**
@@ -188,13 +198,21 @@ export function keyName(key, shift = 0) {
  * @param {Key} key
  * @param {number} shift semitones
  */
-function tonicName(key, shift) {
+export function tonicName(key, shift = 0) {
 	const pc = mod12(notePc(key.tonic) + shift);
 	if (!key.mode) return key.minor ? MINOR_KEYS[pc] : MAJOR_KEYS[pc];
 	const degree = MAJOR_SCALE_MODES.indexOf(key.mode);
 	const major = parseNote(MAJOR_KEYS[mod12(pc - MAJOR_SCALE[degree])]);
 	const letter = (major.letter + degree) % 7;
 	return noteName({ letter, accidental: mod12(pc - NATURAL[letter] + 6) - 6 });
+}
+
+/**
+ * The key's own chord: G in G, Em in E minor or E Dorian, D in D Mixolydian.
+ * @param {Key} key
+ */
+export function tonicChordName(key) {
+	return tonicName(key, 0) + (key.minor ? 'm' : '');
 }
 
 /**

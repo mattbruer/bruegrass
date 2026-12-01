@@ -123,15 +123,6 @@ export function newAbc(score, notes, { title, keyText, lineStarts }) {
 }
 
 /**
- * The ABC with a new key signature (K:), for a respelling in a new key.
- * @param {string} abc
- * @param {string} keyText
- */
-export function withKeySignature(abc, keyText) {
-	return abc.replace(/^K:.*$/m, `K:${keyText}`);
-}
-
-/**
  * Is this the short bar before bar 1?
  * @param {Score} score
  * @param {number} index

@@ -21,7 +21,11 @@
 	const keys = songKeyChoices();
 
 	let title = $state('');
-	let key = $state('');
+	let mode = $state(KEY_GROUPS[0].name);
+	/** The key's tonic, semitones above C (-1: none chosen yet); kept when the mode changes */
+	let tonic = $state(-1);
+	let inMode = $derived(keys.filter((choice) => choice.group === mode));
+	let key = $derived(tonic >= 0 ? inMode[tonic].value : '');
 	let time = $state(FIRST_TIME);
 	let times = $derived(styleOf(arrangement.style).times);
 
@@ -29,7 +33,8 @@
 	$effect(() => {
 		if (!open) return;
 		title = '';
-		key = '';
+		mode = KEY_GROUPS[0].name;
+		tonic = -1;
 		time = FIRST_TIME;
 	});
 
@@ -60,21 +65,30 @@
 		<p class="mb-1 max-w-sm text-sm text-ink-soft">
 			As it sounds, with no capo. You can change the Key for a singer later.
 		</p>
-		{#each KEY_GROUPS as group (group.name)}
-			<h4 class="mt-2 mb-1.5 text-sm text-ink-soft">{group.name}</h4>
-			<div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
-				{#each keys.filter((choice) => choice.group === group.name) as choice (choice.value)}
-					<button
-						type="button"
-						class="ui-button px-2 py-1.5 font-semibold sm:py-2.5 sm:text-lg"
-						class:ui-button-on={key === choice.value}
-						aria-pressed={key === choice.value}
-						onclick={() => (key = choice.value)}
-						use:tooltip={TIPS.song.newKey}>{choice.name}</button
-					>
-				{/each}
-			</div>
-		{/each}
+		<div class="mb-2 flex flex-wrap gap-2">
+			{#each KEY_GROUPS as group (group.name)}
+				<button
+					type="button"
+					class="ui-button px-2 py-1.5 text-sm"
+					class:ui-button-on={mode === group.name}
+					aria-pressed={mode === group.name}
+					onclick={() => (mode = group.name)}
+					use:tooltip={TIPS.song.newMode}>{group.name}</button
+				>
+			{/each}
+		</div>
+		<div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
+			{#each inMode as choice, semitones (choice.value)}
+				<button
+					type="button"
+					class="ui-button px-2 py-1.5 font-semibold sm:py-2.5 sm:text-lg"
+					class:ui-button-on={key === choice.value}
+					aria-pressed={key === choice.value}
+					onclick={() => (tonic = semitones)}
+					use:tooltip={TIPS.song.newKey}>{choice.tonic}</button
+				>
+			{/each}
+		</div>
 
 		<h3 class="mt-5 mb-2 font-semibold">Time</h3>
 		<div class="grid grid-cols-4 gap-2 sm:grid-cols-6">

@@ -44,14 +44,13 @@ import { abcjsIfLoaded, abcjsReady } from './abcjsLoaded.svelte.js';
 import { abcWithChords, arrangementFromAbc, hasChords } from '../melody/abcChords.js';
 import { tuneFollowingChart } from '../melody/chordsFollowChart.js';
 import { chartInTuneKey } from '../melody/tuneKey.js';
-import { respellBass } from '../bass/respellBass.js';
 import { abcWithWords } from '../melody/words/abcWithWords.js';
 import { readLyrics } from '../chart/sectionLyrics.js';
 import { withHarmonyFollowingChords } from '../melody/harmonyFollowsChords.js';
 import { withLinesFollowingTyping } from '../melody/roll/freshHarmonyBars.js';
 import { concertChordAt } from '../chart/concertChords.js';
 import { withKeyField } from '../chart/keyField.js';
-import { respellDrawnMelody } from '../melody/roll/drawnMelody.js';
+import { withKeyRenamed } from '../melody/keyRenamed.js';
 import { melodyKey } from '../melody/roll/melodyKey.js';
 import { bassVoiceIn } from '../instruments/bassVoices.js';
 import { mixer } from '../mixer/mixer.svelte.js';
@@ -469,26 +468,19 @@ export class Arranger {
 	/**
 	 * Name the song's key (the chart's [K:]), or go back to the first chord's
 	 * guess with null. The melody, its harmony parts and an edited bass line
-	 * keep their pitches, spelled in the new key,
-	 * so the strip, the chord names and the sheet music all agree.
+	 * take the new key signature with every pitch and everything typed kept
+	 * (melody/keyRenamed.js), so the strip, the chord names and the sheet
+	 * music all agree.
 	 * @param {string | null} name the key of the guitar's shapes, e.g. "G", "Em"
 	 */
 	async nameSongKey(name) {
-		await abcjsReady();
+		const abcjs = await abcjsReady();
 		this.arrangement.text = withKeyField(this.arrangement.text, name);
-		this.#respellMelody();
-		this.#respellBass();
-	}
-
-	#respellMelody() {
-		const { notation, voices } = this.melody;
-		if (!voices || voices.some((voice) => voice.problem)) return;
-		this.melody.notation = respellDrawnMelody(notation, voices, this.melodyKey);
-	}
-
-	#respellBass() {
-		const { notation, read } = this.bass;
-		this.bass.notation = respellBass(notation, read, this.melodyKey);
+		const parse = tuneReader(abcjs);
+		const { keyText } = this.melodyKey;
+		this.melody.notation =
+			withKeyRenamed(this.melody.notation, keyText, parse) ?? this.melody.notation;
+		this.bass.notation = withKeyRenamed(this.bass.notation, keyText, parse) ?? this.bass.notation;
 	}
 
 	/**

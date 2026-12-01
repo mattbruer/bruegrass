@@ -2,7 +2,7 @@
  * Key menus: the keys a singer can move the song to (the Key menu), and
  * every key the song could be in (to name it when the first chord misleads).
  */
-import { keyName, parseKeyName } from './key.js';
+import { keyName, parseKeyName, tonicName } from './key.js';
 
 /* How far the Key menu reaches from the song's key, in semitones */
 const SEMITONES_DOWN = 5;
@@ -28,20 +28,25 @@ export function keyChoicesFor(key) {
 /** The song-key menus' groups, each starting from C. */
 export const KEY_GROUPS = /** @type {const} */ ([
 	{ name: 'Major', from: 'C' },
-	{ name: 'Minor', from: 'Cm' }
+	{ name: 'Minor', from: 'Cm' },
+	{ name: 'Dorian', from: 'Cdor' },
+	{ name: 'Mixolydian', from: 'Cmix' },
+	{ name: 'Lydian', from: 'Clyd' },
+	{ name: 'Phrygian', from: 'Cphr' }
 ]);
 
 /**
- * Every major and minor key, to name the song's key ([K:] in the chart),
- * grouped as KEY_GROUPS.
- * @returns {{ group: string, value: string, name: string }[]} value: the key, as [K:] writes it
+ * Every key in every mode the menus offer, to name the song's key ([K:] in
+ * the chart), grouped as KEY_GROUPS.
+ * @returns {{ group: string, value: string, name: string, tonic: string }[]}
+ *   value: the key, as [K:] writes it; tonic: its note alone, for a menu that shows the mode apart
  */
 export function songKeyChoices() {
 	return KEY_GROUPS.flatMap(({ name: group, from }) => {
-		const tonic = /** @type {import('./key.js').Key} */ (parseKeyName(from));
+		const key = /** @type {import('./key.js').Key} */ (parseKeyName(from));
 		return Array.from({ length: 12 }, (_, semitones) => {
-			const name = keyName(tonic, semitones);
-			return { group, value: name, name };
+			const name = keyName(key, semitones);
+			return { group, value: name, name, tonic: tonicName(key, semitones) };
 		});
 	});
 }
