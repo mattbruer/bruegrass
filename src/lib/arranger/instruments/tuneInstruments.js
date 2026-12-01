@@ -162,6 +162,7 @@ export const TUNE_INSTRUMENTS = [
 	fluidR3('rock_organ', 'Rock organ', 'Organ'),
 	fluidR3('accordion', 'Accordion', 'Reeds'),
 	fluidR3('tango_accordion', 'Tango accordion', 'Reeds'),
+	fluidR3('harmonica', 'Harmonica (closest to a melodica)', 'Reeds'),
 	{
 		id: BAND_GUITAR,
 		name: 'Bluegrass guitar (the band’s)',
