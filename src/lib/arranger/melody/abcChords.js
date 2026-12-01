@@ -423,10 +423,16 @@ export function arrangementFromAbc(voices) {
 		const sectionBars = written.filter((bar) => bar.section === index);
 		const firstBar = bars[written.indexOf(sectionBars[0])];
 		const first = items.find((item) => item.t - pickup >= firstBar.start - EPSILON);
-		return { bars: sectionBars, src: first ? Math.round(first.src * 1000) : 0 };
+		const from = index === 0 ? -Infinity : sectionStarts[index - 1];
+		const to = sectionStarts[index] ?? Infinity;
+		return {
+			bars: sectionBars,
+			src: first ? Math.round(first.src * 1000) : 0,
+			music: writtenMusic(items, pickup, from, to)
+		};
 	});
 	const letters = [...new Set(sections.map((section) => section.src))];
-	const name = (/** @type {number} */ src) => String.fromCharCode(65 + letters.indexOf(src));
+	const name = passNames(sections, (src) => String.fromCharCode(65 + letters.indexOf(src)));
 
 	/** @type {string[]} */
 	const lines = [];
@@ -437,8 +443,11 @@ export function arrangementFromAbc(voices) {
 	let index = 0;
 
 	for (const section of sections) {
-		const label = name(section.src);
-		const signature = JSON.stringify(section.bars.map((bar) => [bar.meter, bar.chords]));
+		const label = name(section);
+		const signature = JSON.stringify([
+			section.music,
+			section.bars.map((bar) => [bar.meter, bar.chords])
+		]);
 		if (firstOfName.get(label) === signature) {
 			lines.push(`"${label}" as ${label}`);
 			index += section.bars.length;
@@ -464,6 +473,48 @@ export function arrangementFromAbc(voices) {
 	}
 
 	return { text: lines.join('\n'), capo, notes: [...new Set(notes)] };
+}
+
+/**
+ * Which written notes a part plays, by where they're written: two passes
+ * of a part with the same notes play the same written music; a pass with a
+ * 2nd ending plays other notes at its end. The next part's pickup, played
+ * at the end of this one, isn't counted (it belongs to the next part).
+ * @param {Item[]} items
+ * @param {number} pickup the tune's own, before bar 1
+ * @param {number} from when the part starts (its pickup included), from bar 1
+ * @param {number} to when the next part starts
+ */
+function writtenMusic(items, pickup, from, to) {
+	return items
+		.filter((item) => item.t - pickup >= from - EPSILON && item.t - pickup < to - EPSILON)
+		.map((item) => Math.round(item.src * 1000))
+		.join(',');
+}
+
+/**
+ * Each section's name: its part's letter, and a pass of that part that
+ * plays other music (a 2nd ending) gets a name of its own (A2), so it keeps
+ * its own tune; a pass that plays the same music again keeps the letter.
+ * @template {{ src: number, music: string }} Section
+ * @param {Section[]} sections
+ * @param {(src: number) => string} letterOf
+ * @returns {(section: Section) => string}
+ */
+function passNames(sections, letterOf) {
+	/** @type {Map<string, string[]>} each letter's music, one entry per way it's played */
+	const ways = new Map();
+	/** @type {Map<Section, string>} */
+	const names = new Map();
+	for (const section of sections) {
+		const letter = letterOf(section.src);
+		const played = ways.get(letter) ?? [];
+		if (!played.includes(section.music)) played.push(section.music);
+		ways.set(letter, played);
+		const way = played.indexOf(section.music);
+		names.set(section, way === 0 ? letter : `${letter}${way + 1}`);
+	}
+	return (section) => /** @type {string} */ (names.get(section));
 }
 
 /**

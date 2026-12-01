@@ -161,7 +161,11 @@ export function tuneBySectionText(tune, instances, fill) {
 /**
  * The tune as played, written back: a section whose bars changed in a
  * voice gives that voice of its tune those bars (an `as` section changes
- * the section it repeats). Null when it can't be read back that way (a
+ * the section it repeats). A section played more than once whose passes
+ * differ only in chord symbols (the chart's chords are written where each
+ * pass needs them: the song's first bar names its chord, the same bar
+ * after a bar of that chord doesn't) keeps every symbol any pass has, so
+ * none is lost to whichever pass came last. Null when it can't be read back that way (a
  * voice without every section, as when an edit adds or takes away a
  * section's line), so the caller keeps it as one tune.
  * @param {string} text with later sections' pickups lifted out (sectionPickups.js)
@@ -180,11 +184,24 @@ export function fromPlayedTune(text, tune, instances, fill, lifted = {}) {
 	for (const id of read.ids) {
 		const sections = read.sections.filter((section) => section.voice === id);
 		if (sections.length !== instances.length) return null;
+		/** @type {Map<string, { body: string, changed: boolean }[]>} each section's passes, in play order */
+		const passes = new Map();
 		sections.forEach(({ body: written }, index) => {
 			const body = withoutReset(written, tuneKey);
 			const { source } = instances[index];
-			if (body !== partOf(tune, id, source, index, fill)) setPart(parts, source, id, body);
+			const changed = body !== partOf(tune, id, source, index, fill);
+			passes.set(source, [...(passes.get(source) ?? []), { body, changed }]);
 		});
+		for (const [source, played] of passes) {
+			const changed = played.filter((pass) => pass.changed);
+			if (changed.length === 0) continue;
+			const stored = partOf(tune, id, source, -1, fill);
+			const onlyChords = changed.every((pass) => sameMusic(pass.body, stored));
+			const body = onlyChords
+				? withEveryPassChords(played.map((pass) => pass.body))
+				: /** @type {{ body: string }} */ (changed.at(-1)).body;
+			if (body !== stored) setPart(parts, source, id, body);
+		}
 	}
 	const first = instances[0]?.source;
 	const opening = first !== undefined && !!tune.pickups[first]?.quarters;
@@ -199,6 +216,35 @@ export function fromPlayedTune(text, tune, instances, fill, lifted = {}) {
 		parts,
 		pickups
 	};
+}
+
+/** A chord symbol ("G", "Em7"), not an annotation ("^n.c.", "_text"). */
+const CHORD_SYMBOL = /"(?![\^_<>@])[^"]*"/g;
+
+/**
+ * The same music, chord symbols and spacing aside.
+ * @param {string} a
+ * @param {string} b
+ */
+function sameMusic(a, b) {
+	const music = (/** @type {string} */ text) => text.replace(CHORD_SYMBOL, '').replace(/\s+/g, '');
+	return music(a) === music(b);
+}
+
+/**
+ * One section's passes (the same music, chord symbols aside) as one tune:
+ * each bar as the pass that names the most chords in it.
+ * @param {string[]} passes
+ */
+function withEveryPassChords(passes) {
+	const barsOf = passes.map((pass) => pass.split('|'));
+	if (barsOf.some((bars) => bars.length !== barsOf[0].length)) return passes[passes.length - 1];
+	const chords = (/** @type {string} */ bar) => bar.match(CHORD_SYMBOL)?.length ?? 0;
+	return barsOf[0]
+		.map((_, i) =>
+			barsOf.map((bars) => bars[i]).reduce((best, bar) => (chords(bar) > chords(best) ? bar : best))
+		)
+		.join('|');
 }
 
 /**
