@@ -15,6 +15,9 @@
  * `s4` suspended, `/IV` applied to that degree; 6, 64, 65, 43, 42 are inversions.
  */
 
+import { readNumeral } from './readNumeral.js';
+import { readChordName } from '../chordTypes.js';
+
 /** @typedef {import('./scoreReadings.js').AnswerKey} AnswerKey */
 
 const DEGREES = { I: 0, II: 2, III: 4, IV: 5, V: 7, VI: 9, VII: 11 };
@@ -49,7 +52,11 @@ export function rockCorpusAnswerKey(title, text) {
 		title,
 		source: 'Rock Corpus (de Clercq & Temperley)',
 		key: { tonic: { letter: 0, accidental: 0 }, minor: false },
-		chords: chords.map(({ chord, key }) => ({ chord, key }))
+		chords: chords.map(({ chord, key, numeral }) => ({
+			chord,
+			key,
+			numeral: readNumeral(numeral, readChordName(chord)?.root ?? key.tonic, key.tonic) ?? undefined
+		}))
 	};
 }
 

@@ -17,8 +17,10 @@
 import {
 	scoreHeadings,
 	scoreKeys,
+	scoreNumerals,
 	totalScore
 } from '../src/lib/arranger/theory/answerKeys/scoreReadings.js';
+import { romanNumerals } from '../src/lib/arranger/theory/understanding/romanNumerals.js';
 import { analyzeProgression } from '../src/lib/arranger/theory/analyzeProgression.js';
 import { whereChordsLead } from '../src/lib/arranger/theory/understanding/whereChordsLead.js';
 import { keyCentres } from '../src/lib/arranger/theory/understanding/keyCentres.js';
@@ -106,6 +108,43 @@ function reportKeys(title, answerKeys) {
 	}
 }
 
+/**
+ * Roman numerals, read in the experts' own key centres (so a key-centre
+ * miss doesn't count against the numerals) and in the app's.
+ * @param {string} title
+ * @param {AnswerKey[]} answerKeys
+ */
+function reportNumerals(title, answerKeys) {
+	for (const given of ['experts', 'app']) {
+		const scores = answerKeys.map((answerKey) => {
+			const names = answerKey.chords.map((keyed) => keyed.chord);
+			const centres =
+				given === 'experts'
+					? answerKey.chords.map((keyed) => ({
+							tonic: keyed.key?.tonic ?? 0,
+							minor: Boolean(keyed.key?.minor)
+						}))
+					: keys(answerKey).map((reading) => reading.key);
+			const numerals = romanNumerals(names, centres);
+			return scoreNumerals(
+				answerKey,
+				numerals.map((numeral) => ({ numeral: numeral ?? undefined }))
+			);
+		});
+		const all = scores.reduce(
+			(total, score) => ({
+				expected: total.expected + score.expected,
+				right: total.right + score.right,
+				appliedAgree: total.appliedAgree + score.appliedAgree
+			}),
+			{ expected: 0, right: 0, appliedAgree: 0 }
+		);
+		console.log(
+			`${title}, in the ${given}' key centres: numeral right ${percent(all.right, all.expected)}; applied or not agrees ${percent(all.appliedAgree, all.expected)} (${all.expected} chords)`
+		);
+	}
+}
+
 function reportLeads() {
 	const answerKeys = treebankKeys();
 	const old = process.argv.includes('--old');
@@ -186,4 +225,7 @@ if (filter) {
 	console.log('');
 	reportKeys('Key centres, pop-jazz set', popJazzKeys());
 	reportKeys('Key centres, rock corpus', rockKeys());
+	console.log('');
+	reportNumerals('Numerals, pop-jazz set', popJazzKeys());
+	reportNumerals('Numerals, rock corpus', rockKeys());
 }

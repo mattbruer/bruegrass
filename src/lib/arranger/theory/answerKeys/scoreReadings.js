@@ -17,11 +17,13 @@
  *   stretch of chords that target heads (a II–V–I, a repeated chord)
  * @typedef {{ tonic: number, minor: boolean | null }} KeyCentre tonic: pitch class;
  *   minor null: the source doesn't say (the rock corpus names only the tonic)
- * @typedef {{ chord: string, heading?: Heading | null, key?: KeyCentre }} KeyedChord
+ * @typedef {import('./readNumeral.js').Numeral} Numeral
+ * @typedef {{ chord: string, heading?: Heading | null, key?: KeyCentre, numeral?: Numeral }} KeyedChord
  *   heading null: the tune's goal; a field left out: the source doesn't say
  * @typedef {{ title: string, source: string, key: Key, chords: KeyedChord[] }} AnswerKey
- * @typedef {{ heading?: number | null, key?: KeyCentre }} Reading what an analysis
- *   says about one chord: the chord it leads into (null: nowhere), the key it's in
+ * @typedef {{ heading?: number | null, key?: KeyCentre, numeral?: Numeral }} Reading what an
+ *   analysis says about one chord: the chord it leads into (null: nowhere), the key
+ *   it's in, its Roman numeral
  * @typedef {{ index: number, chord: string, expected: number | null, said: number | null, right: boolean }} Verdict
  * @typedef {{ expected: number, found: number, said: number, saidRight: number, verdicts: Verdict[] }} Score
  *   expected: chords the key says prepare another; found: of those, the ones the
@@ -101,4 +103,25 @@ export function scoreKeys(answerKey, readings) {
 		if (keyed.key.minor === null || keyed.key.minor === said.minor) right += 1;
 	});
 	return { expected, right, tonicRight };
+}
+
+/**
+ * How many chords get the key's Roman numeral: the same degree counted from
+ * the same place (V7/ii is not vi7). Also how many agree on whether the
+ * chord is applied to another degree at all.
+ * @param {AnswerKey} answerKey
+ * @param {Reading[]} readings
+ */
+export function scoreNumerals(answerKey, readings) {
+	let expected = 0;
+	let right = 0;
+	let appliedAgree = 0;
+	answerKey.chords.forEach((keyed, i) => {
+		const said = readings[i]?.numeral;
+		if (!keyed.numeral || !said) return;
+		expected += 1;
+		if (said.of === keyed.numeral.of && said.root === keyed.numeral.root) right += 1;
+		if ((said.of === 0) === (keyed.numeral.of === 0)) appliedAgree += 1;
+	});
+	return { expected, right, appliedAgree };
 }

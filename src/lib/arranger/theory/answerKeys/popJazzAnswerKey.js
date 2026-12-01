@@ -5,6 +5,9 @@
  * No licence is stated, so it's for checking on this computer only.
  */
 
+import { readNumeral } from './readNumeral.js';
+import { readChordName } from '../chordTypes.js';
+
 /**
  * @typedef {import('./scoreReadings.js').AnswerKey} AnswerKey
  * @typedef {{ chord: string, tonality: string, numeral: string }} PopJazzRow
@@ -33,7 +36,13 @@ const PITCH = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export function popJazzAnswerKey(title, rows) {
 	const chords = rows
 		.filter((row) => row.chord.includes(':'))
-		.map((row) => ({ chord: appChordName(row.chord), key: keyCentre(row.tonality) }));
+		.map((row) => {
+			const chord = appChordName(row.chord);
+			const key = keyCentre(row.tonality);
+			const root = readChordName(chord.split('/')[0])?.root;
+			const numeral = root === undefined ? null : readNumeral(row.numeral, root, key.tonic);
+			return { chord, key, numeral: numeral ?? undefined };
+		});
 	const first = chords[0]?.key ?? { tonic: 0, minor: false };
 	return {
 		title,
