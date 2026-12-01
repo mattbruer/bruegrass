@@ -66,9 +66,11 @@
 </script>
 
 <header class="topbar print:hidden" bind:clientHeight={height}>
-	<!-- On a phone the wordmark makes way so the buttons fit: the lit button says where you are -->
+	<!-- On a phone the wordmark makes way so the buttons fit: the lit button says where you are.
+	     If they still don't (the dev tools, a phone on its side), the bar scrolls sideways rather than widening the page;
+	     its padding leaves room for the dashed outlines. -->
 	<nav
-		class="ui-page-width flex items-center gap-1 max-sm:justify-between sm:gap-3"
+		class="ui-page-width -my-1 flex items-center gap-1 overflow-x-auto py-1 *:shrink-0 max-sm:justify-between sm:gap-3"
 		aria-label="Main"
 	>
 		<a

@@ -30,7 +30,7 @@
 
 <select
 	class="ui-field px-3 py-2"
-	style="width: auto"
+	style="width: auto; max-width: 100%"
 	aria-label="Start a new song from an example or a recording"
 	onchange={startFrom}
 	use:tooltip={TIPS.song.examples}
