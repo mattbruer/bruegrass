@@ -47,9 +47,4 @@ export class TracksCycleState {
 	turn(on) {
 		this.on = on && this.region !== null;
 	}
-
-	/** @param {Cycle} region the cycle is on and is exactly this region */
-	isRegion(region) {
-		return this.on && this.region?.from === region.from && this.region?.to === region.to;
-	}
 }

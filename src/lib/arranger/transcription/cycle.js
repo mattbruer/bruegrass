@@ -153,6 +153,57 @@ export function sectionCycles(markers, bars, origin) {
 }
 
 /**
+ * The run of named sections a cycle covers, as indexes into the sections
+ * (first to last). Null when it covers none.
+ * @param {Cycle | null} region
+ * @param {{ region: Cycle }[]} sections
+ * @returns {{ first: number, last: number } | null}
+ */
+export function sectionRunIn(region, sections) {
+	if (!region) return null;
+	const EPSILON = 1e-6;
+	const inside = sections.flatMap((section, index) =>
+		section.region.from >= region.from - EPSILON && section.region.to <= region.to + EPSILON
+			? [index]
+			: []
+	);
+	return inside.length ? { first: inside[0], last: inside.at(-1) ?? inside[0] } : null;
+}
+
+/**
+ * The run after a tap on a section in the Cycle menu: a section next to the
+ * run joins it, an end section of a longer run leaves it, and any other
+ * section starts a run of its own. A run is always in a row, so there's no gap.
+ * @param {{ first: number, last: number } | null} run the run cycled now
+ * @param {number} index the tapped section
+ * @returns {{ first: number, last: number }}
+ */
+export function runAfterSectionTap(run, index) {
+	const alone = { first: index, last: index };
+	if (!run) return alone;
+	if (index >= run.first && index <= run.last) {
+		if (run.first === run.last) return run;
+		if (index === run.first) return { first: index + 1, last: run.last };
+		if (index === run.last) return { first: run.first, last: index - 1 };
+		return alone;
+	}
+	if (index === run.first - 1 || index === run.last + 1) {
+		return { first: Math.min(index, run.first), last: Math.max(index, run.last) };
+	}
+	return alone;
+}
+
+/**
+ * The cycle covering a run of sections, from the first one's start to the last one's end.
+ * @param {{ first: number, last: number }} run
+ * @param {{ region: Cycle }[]} sections
+ * @returns {Cycle}
+ */
+export function regionOfRun(run, sections) {
+	return { from: sections[run.first].region.from, to: sections[run.last].region.to };
+}
+
+/**
  * The bar line next to a place, later (direction 1) or earlier (-1). Null
  * past the song's first or last line.
  * @param {number} quarters

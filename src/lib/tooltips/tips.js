@@ -160,7 +160,8 @@ export const TIPS = Object.freeze({
 
 	cycle: {
 		sections: 'Change the cycle a bar at a time, or play one of the song’s sections over and over.',
-		section: 'Cycle this section, and turn the cycle on.',
+		section:
+			'Cycle this section, and turn the cycle on. Tap the section beside the ones cycled to add it, or an end one to take it away.',
 		strip:
 			'Drag across to play that stretch over and over (the cycle). Drag its ends to change it, its middle to move it. Click it to turn it on or off.',
 		start: {

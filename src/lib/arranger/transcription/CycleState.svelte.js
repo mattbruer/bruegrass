@@ -94,11 +94,6 @@ export class CycleState {
 		else this.set(region);
 	}
 
-	/** @param {Cycle} region the cycle is on and is exactly this region */
-	isRegion(region) {
-		return this.on && this.region?.from === region.from && this.region?.to === region.to;
-	}
-
 	/** @param {number} number the cycle is on and is just this bar */
 	isJustBar(number) {
 		const region = this.#barRegion(number);
