@@ -21,11 +21,12 @@ import { tuneKeyName } from '../tuneKey.js';
  * @typedef {{ num: number, den: number }} AbcMeter
  * @typedef {{
  *   start: number, length: number, meter: AbcMeter, from: number | null, to: number | null,
- *   key?: import('../../theory/musicInKey.js').Key | null, keyText?: string
+ *   key?: import('../../theory/musicInKey.js').Key | null, keyText?: string, typed?: string
  * }} ScoreBar
  *   start/length in ticks; from/to: where its notes are in the ABC (null: not written yet);
  *   key: the key signature a `[K:]` in the tune put it in (none: the tune's own K:);
- *   keyText: the `[K:]` it's under ("Em"; none: the tune's own), to write before it
+ *   keyText: the `[K:]` it's under ("Em"; none: the tune's own), to write before it;
+ *   typed: its text as typed, written as it is (a tune played out, sections/typedBars.js)
  * @typedef {{ at: number, name: string }} ScoreChord a chord symbol, at a tick
  * @typedef {{
  *   bars: ScoreBar[], notes: DrawnNote[], chords: ScoreChord[], unit: number,

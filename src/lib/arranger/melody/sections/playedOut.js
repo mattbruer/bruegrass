@@ -2,12 +2,13 @@
  * A tune with repeats or endings, cut into the chart's sections: its notes
  * as written, played out (repeats and endings, melody.js `writtenMelody`),
  * laid on the chart's bars in play order and shared out among the sections
- * like a tune written straight through (splitTune.js). The chord symbols
- * are the chart's; the tune's own, and anything the notes alone don't say
- * (grace notes, ornaments, slurs), are left behind.
+ * like a tune written straight through (splitTune.js).
  *
- * Nothing about the notes changes: each keeps the letter it was written
- * with (writtenStaffPositions.js), and a part that starts with a pickup
+ * Nothing typed changes: each bar is copied as it was typed, its spacing,
+ * chord symbols, slurs, ornaments and grace notes with it (typedBars.js).
+ * Only a bar whose text can't stand for it is written from its notes, each
+ * keeping the letter it was written with (writtenStaffPositions.js), with
+ * the chart's chords. A part that starts with a pickup
  * (`|:gf|` before a B part) keeps it as its section's pickup, so it's
  * played before that section wherever it comes (sectionPickups.js) and
  * the section before doesn't keep a copy of it.
@@ -20,6 +21,7 @@ import { tuneKey } from '../harmony/abcPitch.js';
 import { writtenMelody } from '../melody.js';
 import { partStartTimes } from '../abcChords.js';
 import { staffPositionReader } from '../writtenStaffPositions.js';
+import { typedBars } from './typedBars.js';
 import { readTuneText, MELODY_VOICE } from './tuneBySection.js';
 import { splitScore, unitOfHeader } from './splitTune.js';
 
@@ -35,13 +37,15 @@ const EPSILON = 1e-6;
 
 /**
  * @param {string} abc
- * @param {{ tune: any, sequence: any[][] }} read abcjs's parse of it, and the tune as played (readTune.js)
+ * @param {{ tune: any, sequence: any[][], parse: (abc: string) => any }} read abcjs's parse of
+ *   it, the tune as played (readTune.js), and abcjs's reader
  * @param {SectionInstance[]} instances
  * @param {ChartBar[]} chartBars the chart's bars in play order
  * @param {{ songKey: import('../../chart/key.js').Key | null }} song
  * @returns {{ tune: import('./tuneBySection.js').TuneBySection | null, problem: string }}
  */
-export function splitPlayedOut(abc, { tune, sequence }, instances, chartBars, song) {
+export function splitPlayedOut(abc, read, instances, chartBars, song) {
+	const { tune, sequence } = read;
 	const text = readTuneText(abc);
 	if (!text) return { tune: null, problem: 'It has no K: line.' };
 	const channels = voiceChannels(tune);
@@ -82,8 +86,17 @@ export function splitPlayedOut(abc, { tune, sequence }, instances, chartBars, so
 			.map((note) => ({ ...note, length: Math.min(note.length, end - note.start) }));
 		const inAPickup = (/** @type {DrawnNote} */ note) =>
 			pickups.some((beats) => note.start >= beats.from && note.start < beats.to);
+		const typed = typedBars(
+			abc,
+			read,
+			index,
+			{ bars: blank.bars, notes, pickups },
+			{ header: text.header, unit, key: spelling }
+		);
 		const score = {
-			bars: blank.bars,
+			bars: blank.bars.map((bar, i) =>
+				typed.bars[i] === undefined ? bar : { ...bar, typed: typed.bars[i] }
+			),
 			notes: notes.filter((note) => !inAPickup(note)),
 			chords: id === MELODY_VOICE ? blank.chords : [],
 			key: spelling,
@@ -93,7 +106,9 @@ export function splitPlayedOut(abc, { tune, sequence }, instances, chartBars, so
 		for (const beats of pickups) {
 			if (split.pickups[beats.source]?.voices[id] !== undefined) continue;
 			const bar = pickupBarAt(beats, blank.bars);
-			const music = writeBar(bar, barEvents(bar, notes, []), { key: spelling, unit, pickup: true });
+			const music =
+				typed.pickups.get(beats.source) ??
+				writeBar(bar, barEvents(bar, notes, []), { key: spelling, unit, pickup: true });
 			split.pickups[beats.source] = {
 				quarters: (beats.to - beats.from) / TICKS_PER_QUARTER,
 				voices: { ...split.pickups[beats.source]?.voices, [id]: `${music} |` }

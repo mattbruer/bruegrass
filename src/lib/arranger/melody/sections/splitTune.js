@@ -76,6 +76,8 @@ export function hasRepeats(abc) {
  */
 export function splitScore(score, pickup, id, instances, barCounts, split) {
 	const write = (/** @type {import('../roll/readScore.js').ScoreBar} */ bar, isPickup = false) => {
+		// A bar copied as it was typed (a tune played out, typedBars.js) stays as typed
+		if (bar.typed !== undefined) return bar.typed;
 		const whole = isPickup ? bar : wholeBar(bar);
 		const end = bar.start + bar.length;
 		const notes = score.notes.filter((note) => note.start < end);
@@ -135,7 +137,8 @@ function withRestsToFill(bars, count) {
 		start: last.start + last.length * (i + 1),
 		from: null,
 		to: null,
-		keyText: undefined
+		keyText: undefined,
+		typed: undefined
 	}));
 	return [...bars, ...rests];
 }

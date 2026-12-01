@@ -61,8 +61,11 @@ export function withPickupsLaidIn(base, tune, instances, fill, reading) {
 		.forEach(({ id, index }) => {
 			const { score } = readScore(base, parsed, index);
 			let notes = score.notes;
+			/** @type {{ region: Region, bar: string }[]} */
+			const laid = [];
 			for (const region of regionsOf(score, quartersIn(tune), instances, reading)) {
 				const bar = pickupBar(tune, id, region.source, fill) ?? '';
+				laid.push({ region, bar });
 				const pickup = pickupNotes(bar, tune.header, reading).map((note) => ({
 					...note,
 					start: note.start + region.from
@@ -70,9 +73,107 @@ export function withPickupsLaidIn(base, tune, instances, fill, reading) {
 				notes = [...makeWay(notes, region), ...within(pickup, region)];
 			}
 			notes = sorted(notes);
-			if (!sameNotes(notes, score.notes)) text = rewriteAbc(text, score, notes);
+			if (sameNotes(notes, score.notes)) return;
+			text =
+				laidInAsTyped(text, score, laid, notes, (abc) => readVoice(abc, reading, index)) ??
+				rewriteAbc(text, score, notes);
 		});
 	return text;
+}
+
+/**
+ * Pickups laid in as typed: each over the rest that closes the bar before
+ * it (`E2 z2` and `gf` make `E2 gf`), the rest of the bar untouched. Null
+ * when a bar doesn't end in a rest there, or the result doesn't play the
+ * notes it should: the caller writes those bars from their notes.
+ * @param {string} text
+ * @param {Score} score the voice as it is in `text`
+ * @param {{ region: Region, bar: string }[]} laid each pickup's beats and its bar as typed
+ * @param {DrawnNote[]} expected the voice's notes with the pickups laid in
+ * @param {(abc: string) => DrawnNote[] | null} notesOf the voice's notes in a text
+ */
+function laidInAsTyped(text, score, laid, expected, notesOf) {
+	let out = text;
+	for (const { region, bar } of laid.toReversed()) {
+		const at = barAround(score, region.from);
+		const music = bar.replace(/\|\s*$/, '').trim();
+		const closing = at && CLOSING_RESTS.exec(out.slice(at.from, at.to));
+		if (!at || !closing || !music) return null;
+		const restAt = at.from + closing.index;
+		out = out.slice(0, restAt) + music + closing[1] + out.slice(at.to);
+	}
+	const read = notesOf(out);
+	return read && sameSound(read, expected) ? out : null;
+}
+
+/**
+ * Pickups lifted out as typed: each bar before one given back the closing
+ * rest it had in `base`, and the pickup's own text kept as its bar. Null
+ * when the bar was changed some other way (the caller works from the notes).
+ * @param {string} written
+ * @param {Score} score the voice as written
+ * @param {string} base
+ * @param {Score} before the voice in `base`
+ * @param {Region[]} regions
+ * @param {DrawnNote[]} expected the voice's notes with the pickups lifted out
+ * @param {(abc: string) => DrawnNote[] | null} notesOf the voice's notes in a text
+ * @returns {{ text: string, bars: Map<string, string> } | null}
+ */
+function liftedAsTyped(written, score, base, before, regions, expected, notesOf) {
+	let out = written;
+	/** @type {Map<string, string>} */
+	const bars = new Map();
+	for (const region of regions.toReversed()) {
+		const at = barAround(score, region.from);
+		const was = barAround(before, region.from);
+		if (!at || !was) return null;
+		const own = base.slice(was.from, was.to);
+		const closing = CLOSING_RESTS.exec(own);
+		if (!closing) return null;
+		const kept = own.slice(0, closing.index);
+		const now = out.slice(at.from, at.to);
+		if (!now.startsWith(kept)) return null;
+		bars.set(region.source, `${now.slice(kept.length).trim()} |`);
+		out = out.slice(0, at.from) + own + out.slice(at.to);
+	}
+	const read = notesOf(out);
+	return read && sameSound(read, expected) ? { text: out, bars } : null;
+}
+
+/** The rests that close a bar, and the space after them. */
+const CLOSING_RESTS = /(?:z[\d/]*\s+)*z[\d/]*(\s*)$/;
+
+/**
+ * The bar the tick is in, with where its music is in the text.
+ * @param {Score} score
+ * @param {number} tick
+ * @returns {{ from: number, to: number } | null}
+ */
+function barAround(score, tick) {
+	const bar = score.bars.find((each) => tick >= each.start && tick < each.start + each.length);
+	return bar && bar.from !== null && bar.to !== null ? { from: bar.from, to: bar.to } : null;
+}
+
+/**
+ * One voice's notes in a text (null: it can't be read).
+ * @param {string} abc
+ * @param {Reading} reading
+ * @param {number} voice
+ */
+function readVoice(abc, reading, voice) {
+	const parsed = reading.parse(abc);
+	return parsed ? readScore(abc, parsed, voice).score.notes : null;
+}
+
+/**
+ * The same notes, however they're typed (letters aside).
+ * @param {DrawnNote[]} a
+ * @param {DrawnNote[]} b
+ */
+function sameSound(a, b) {
+	const plain = (/** @type {DrawnNote[]} */ notes) =>
+		JSON.stringify(sorted(notes).map(({ midi, start, length }) => ({ midi, start, length })));
+	return plain(a) === plain(b);
 }
 
 /**
@@ -100,16 +201,28 @@ export function withPickupsLifted(written, base, tune, instances, reading) {
 		const { score: before } = readScore(base, baseTune, index);
 		if (score.bars.length !== before.bars.length) return null;
 		let notes = score.notes;
-		for (const region of regionsOf(score, quartersIn(tune), instances, reading)) {
-			const bar = barOf(within(notes, region), region, score);
-			(lifted[region.source] ??= {})[ids[index]] ??= bar;
+		const regions = regionsOf(score, quartersIn(tune), instances, reading);
+		/** @type {Map<string, string>} each pickup's notes written as a bar */
+		const fresh = new Map();
+		for (const region of regions) {
+			if (!fresh.has(region.source))
+				fresh.set(region.source, barOf(within(notes, region), region, score));
 			const own = before.notes.filter(
 				(note) => note.start >= region.from && note.start < region.to
 			);
 			notes = [...restoreCut(makeWay(notes, region), before.notes, region), ...own];
 		}
 		notes = sorted(notes);
-		if (!sameNotes(notes, score.notes)) text = rewriteAbc(text, score, notes);
+		const typed = sameSound(notes, score.notes)
+			? null
+			: liftedAsTyped(text, score, base, before, regions, notes, (abc) =>
+					readVoice(abc, reading, index)
+				);
+		for (const [source, bar] of fresh) {
+			(lifted[source] ??= {})[ids[index]] ??= typed?.bars.get(source) ?? bar;
+		}
+		if (typed) text = typed.text;
+		else if (!sameNotes(notes, score.notes)) text = rewriteAbc(text, score, notes);
 	}
 	return { text, lifted };
 }

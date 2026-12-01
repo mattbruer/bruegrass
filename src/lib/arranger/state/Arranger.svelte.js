@@ -337,7 +337,7 @@ export class Arranger {
 		if (!melody.sequence) return { tune: null, problem: 'It can’t be played.' };
 		return splitPlayedOut(
 			melody.notation,
-			{ tune: melody.tune, sequence: melody.sequence },
+			{ tune: melody.tune, sequence: melody.sequence, parse: tuneReader(abcjsIfLoaded()) },
 			instances,
 			barsInPlayOrder(sections),
 			{ songKey: arrangement.key }
