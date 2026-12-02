@@ -2,7 +2,8 @@
 	/**
 	 * The mixer: a tray of channel strips in one row (swipe sideways on a
 	 * narrow screen). An instrument strip each (and one per harmony part the
-	 * song has, and one per record track with a take), then the reverb aux, the
+	 * song has, and one per record track with a take or armed with its mic
+	 * open, which then meters the mic), then the reverb aux, the
 	 * master, and a small visualiser of what reaches the speakers.
 	 */
 	import { mixer } from '../../mixer/mixer.svelte.js';
@@ -24,10 +25,13 @@
 	const tuneChannels = $derived(
 		new Set([...channelsInUse(melody.line), ...(melody.tune ? voiceChannels(melody.tune) : [])])
 	);
-	/** Melody always; a part's strip only while the song has that part, a track's while it has a take. */
+	/** The record track whose mic is open: its strip meters the mic, as a console's does while armed. */
+	const listeningOn = $derived(recording.inputTap ? recording.armedTrack : null);
+	/** Melody always; a part's strip only while the song has that part, a track's while it has a take or is listening. */
 	const shown = $derived(
 		mixer.channels.filter((channel) => {
-			if (isRecordTrack(channel.id)) return recording.tracksInUse.has(channel.id);
+			if (isRecordTrack(channel.id))
+				return recording.tracksInUse.has(channel.id) || channel.id === listeningOn;
 			return channel.id === 'melody' || !isTuneChannel(channel.id) || tuneChannels.has(channel.id);
 		})
 	);
@@ -36,7 +40,11 @@
 <section aria-label="Mixer">
 	<div class="console">
 		{#each shown as channel (channel.id)}
-			<ChannelStrip {channel} name={parts.name(channel.id, channel.name)} />
+			<ChannelStrip
+				{channel}
+				name={parts.name(channel.id, channel.name)}
+				input={channel.id === listeningOn ? recording.inputTap : null}
+			/>
 		{/each}
 		<ReverbStrip />
 		<MasterStrip />

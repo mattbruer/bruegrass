@@ -13,8 +13,15 @@
 	import { audioTaps } from '../../mixer/mixerGraph.svelte.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 
-	/** @type {{ channel: import('../../mixer/mixer.svelte.js').ChannelSettings, name?: string }} name: as the song calls the part */
-	let { channel, name: givenName } = $props();
+	/**
+	 * @type {{
+	 *   channel: import('../../mixer/mixer.svelte.js').ChannelSettings,
+	 *   name?: string,
+	 *   input?: import('../../../audio/analysis/taps.js').StereoTap | null
+	 * }}
+	 *   name: as the song calls the part; input: a mic to meter instead of the channel (an armed track's)
+	 */
+	let { channel, name: givenName, input = null } = $props();
 	const name = $derived(givenName ?? channel.name);
 
 	/** Where resetting each control puts it back to. */
@@ -49,7 +56,7 @@
 		level={channel}
 		reset={defaults.volume}
 		label={name}
-		meter={audioTaps.current?.channels.get(channel.id) ?? null}
+		meter={input ?? audioTaps.current?.channels.get(channel.id) ?? null}
 		tip={TIPS.mixer.fader}
 	/>
 </Strip>

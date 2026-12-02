@@ -1,7 +1,7 @@
 /**
  * Choices that belong to this device, not to you or your songs: which
  * listening setup this phone or laptop uses, which audio input it records
- * from, and which song it had open.
+ * from and at what gain, and which song it had open.
  *
  * Kept apart from everything else on purpose. When songs and setups sync
  * between devices through a database, this must not: the iPhone should keep
@@ -11,7 +11,12 @@ import { readStored, writeStored } from './localStore.js';
 
 const THIS_DEVICE_KEY = 'bruegrass.thisDevice';
 
-/** @typedef {{ listeningSetupId: string | null, recordingInput: string | null, songId: string | null }} DeviceChoices */
+/**
+ * @typedef {{
+ *   listeningSetupId: string | null, recordingInput: string | null, songId: string | null,
+ *   inputGains: Record<string, number>
+ * }} DeviceChoices
+ */
 
 /** @returns {DeviceChoices} */
 function readChoices() {
@@ -21,7 +26,8 @@ function readChoices() {
 	return {
 		listeningSetupId: text('listeningSetupId'),
 		recordingInput: text('recordingInput'),
-		songId: text('songId')
+		songId: text('songId'),
+		inputGains: stored?.inputGains && typeof stored.inputGains === 'object' ? stored.inputGains : {}
 	};
 }
 
@@ -57,4 +63,23 @@ export function thisDevicesSong() {
 /** @param {string | null} id */
 export function rememberThisDevicesSong(id) {
 	if (readChoices().songId !== id) writeStored(THIS_DEVICE_KEY, { ...readChoices(), songId: id });
+}
+
+/**
+ * The gain (dB) this device records an input at, by the input's name (an
+ * iPad's own mic needs a lot; an interface, none: its knob does it). 0 until set.
+ * @param {string} inputName
+ */
+export function thisDevicesInputGain(inputName) {
+	const gain = readChoices().inputGains[inputName];
+	return typeof gain === 'number' && Number.isFinite(gain) ? gain : 0;
+}
+
+/** @param {string} inputName @param {number} gainDb */
+export function rememberThisDevicesInputGain(inputName, gainDb) {
+	const choices = readChoices();
+	writeStored(THIS_DEVICE_KEY, {
+		...choices,
+		inputGains: { ...choices.inputGains, [inputName]: gainDb }
+	});
 }

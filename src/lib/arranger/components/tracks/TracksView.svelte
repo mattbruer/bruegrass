@@ -7,8 +7,9 @@
 	 * to write) above audio lanes (what the mic recorded; + Audio adds one),
 	 * until you move them: drag a lane by its grip, or Move up / down in its
 	 * menu. Each lane's header has its menu (name, move, and more), mute,
-	 * solo and volume; an audio lane's also has its record button, and its
-	 * clips (tap one to edit it). Names stay
+	 * solo and volume; an audio lane's also has its record button (arming
+	 * opens the mic, with an input meter and gain under it; leaving the page
+	 * closes it), and its clips (tap one to edit it). Names stay
 	 * put while the lanes scroll sideways together under the playhead. A
 	 * virtual's (a part written with the piano roll) name opens its editor
 	 * (`onEdit`); a tap on its lane opens it there and picks the bar for
@@ -55,6 +56,9 @@
 	import TempoLane from '../tempo/TempoLane.svelte';
 	import MuteSoloButtons from '../mixer/MuteSoloButtons.svelte';
 	import LaneVolume from '../transcription/LaneVolume.svelte';
+	import InputMeter from '../recording/InputMeter.svelte';
+	import InputGain from '../recording/InputGain.svelte';
+	import { onMount } from 'svelte';
 
 	/**
 	 * @type {{
@@ -80,6 +84,8 @@
 		guitar,
 		virtuals
 	} = useArranger();
+
+	onMount(() => () => recording.stopListening()); // leaving Tracks lets go of the mic
 
 	/**
 	 * A tap on a virtual's lane opens its piano roll and picks the bar there;
@@ -383,10 +389,11 @@
 							type="button"
 							class="arm"
 							class:on={armed}
+							class:live={armed && !!recording.input}
 							aria-pressed={armed}
 							aria-label="Record on {lane.name}"
 							disabled={recording.isRecording}
-							onclick={() => (recording.trackId = lane.id)}
+							onclick={() => recording.arm(lane.id)}
 							use:tooltip={TIPS.tracks.arm}
 						></button>
 						<span class="name">{lane.name}</span>
@@ -423,6 +430,10 @@
 					{#if channel}
 						<MuteSoloButtons settings={channel} name={lane.name} />
 						<LaneVolume level={channel} name={lane.name} />
+					{/if}
+					{#if armed && recording.input}
+						<InputMeter read={recording.input.level.read} />
+						<InputGain />
 					{/if}
 				</div>
 				{#if lane.kind === 'take'}
@@ -755,6 +766,15 @@
 
 	.arm.on::after {
 		background: var(--color-danger);
+	}
+
+	/* The mic is open on it: the whole button lit, like Logic's record-enable */
+	.arm.live {
+		background: var(--color-danger);
+	}
+
+	.arm.live::after {
+		background: var(--color-raised);
 	}
 
 	.arm:disabled {

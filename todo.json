@@ -9,6 +9,12 @@
 	],
 	"suggestions": [
 		{
+			"id": "input-meter",
+			"text": "Input meter and gain: tap a lane's record button (it lights red) and the mic opens with a meter and an Input gain under the lane's name; play your loudest and aim for the shaded part. Try it on the iPad: how much gain the built-in mic needs, and whether it's then too noisy. Next: the iPad A/V check page (why the film stopped mid-playback)",
+			"done": false,
+			"addedAt": "2026-12-02"
+		},
+		{
 			"id": "embellish-melody",
 			"text": "Embellish the melody: lane ⋯ menu > Write lines… > Embellished. Styles: A bit of everything, Passing notes (with the blues ♭5 between 4 and 5, and bebop notes), Approach notes, Enclosures, Neighbour notes. Mutes the plain melody; harmonies, counter-lines and pads follow the embellished line. Listen on Amazing Grace with 3-part counter-lines. Next ideas: rhythmic variation, a ♭3→3 lick and a G run at phrase ends",
 			"done": false,

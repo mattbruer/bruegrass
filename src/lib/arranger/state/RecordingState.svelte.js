@@ -8,6 +8,11 @@
  * whenever the song plays. Recording again on a track keeps the old takes;
  * the newest is the one in use.
  *
+ * Arming a lane opens its input (the mic, and the camera on an A/V lane)
+ * and keeps it open, with a meter and a gain, so you can set your level
+ * before you record; arming it again closes it. Record without arming opens
+ * the input for the take only.
+ *
  * Takes belong to a saved song, so a new song is saved before recording.
  */
 import {
@@ -27,11 +32,13 @@ import { freeTrack, takeLanes } from '../tracks/lanes.js';
 import { partName, withPartName } from '../melody/partNames.js';
 import { firstBar } from '../takes/takeTiming.js';
 import { semitonesToFollow, soundingTonic } from '../takes/takeKey.js';
-import { openRecordAlong } from '../takes/recordAlong.js';
+import { captureTake, openRecordInput } from '../takes/recordAlong.js';
+import { rememberThisDevicesInputGain, thisDevicesInputGain } from '$lib/storage/thisDevice.js';
 import { readAudioFile, takeAsWav } from '../takes/takeFiles.js';
 import { forgetStretchSources } from '$lib/audio/stretch/stretchSource.js';
 import { nativeContextOf } from '$lib/audio/nativeContext.js';
 import { filmOffset } from '../takes/filmOffset.js';
+import { monoAsStereoTap } from '$lib/audio/analysis/taps.js';
 import { isFilmed, withFilmedLane } from '../video/songVideo.js';
 
 /** Shorter takes are stopped too soon to be worth keeping (seconds). */
@@ -40,7 +47,8 @@ const SHORTEST_TAKE = 1;
 /**
  * @typedef {import('$lib/storage/songTakes.js').TakeDocument} TakeDocument
  * @typedef {{
- *   rig: import('../takes/recordAlong.js').RecordAlong,
+ *   input: import('../takes/recordAlong.js').RecordInput,
+ *   capture: import('../takes/recordAlong.js').TakeCapture,
  *   songId: string, trackId: string, bpm: number, sounds: number | null,
  *   regionStart: number, barOne: number, started: boolean, filmStarted: number
  * }} Recording
@@ -65,8 +73,16 @@ export class RecordingState {
 	lastInput = $state.raw(
 		/** @type {{ name: string, bluetooth: boolean, delayMs: number } | null} */ (null)
 	);
-	/** The camera while an A/V lane records (null: not filming), for a preview. */
+	/** The camera while an A/V lane's input is open (null: not filming), for a preview. */
 	camera = $state.raw(/** @type {MediaStream | null} */ (null));
+	/** The open input: the mic, its gain and meter (null: the mic is closed). */
+	input = $state.raw(/** @type {import('../takes/recordAlong.js').RecordInput | null} */ (null));
+	/** The open input's gain, in dB (remembered on this device for that input). */
+	inputGainDb = $state(0);
+	/** You armed a lane to listen: its input stays open between takes. */
+	listening = $state(false);
+	/** The open input as the armed track's mixer strip meters it (null: the mic is closed). */
+	inputTap = $derived(this.input ? monoAsStereoTap(this.input.level.read) : null);
 
 	isRecording = $derived(this.status === 'recording' || this.status === 'starting');
 	/** The audio lanes on the Tracks page: record tracks with takes, or added and named. */
@@ -94,6 +110,8 @@ export class RecordingState {
 	);
 
 	#songId = /** @type {string | null} */ (null);
+	/** The input being opened (null: none), so a close meanwhile can let go of it. */
+	#opening = /** @type {Promise<import('../takes/recordAlong.js').RecordInput> | null} */ (null);
 	/** Each take's audio, ready to play, by take id (made once; audio, not UI state). */
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity
 	#buffers = new Map();
@@ -113,6 +131,7 @@ export class RecordingState {
 	 */
 	async showSong(songId) {
 		if (songId === this.#songId) return;
+		this.stopListening();
 		this.#songId = songId;
 		this.#buffers.clear();
 		this.#letGoOfFilms();
@@ -168,6 +187,87 @@ export class RecordingState {
 		song.partNames = withPartName(song.partNames, trackId, name);
 	}
 
+	/**
+	 * The arm button: Record records on this lane, and its input opens so you
+	 * can set your level. Pressed on the lane already listening, the input closes.
+	 * @param {string} trackId
+	 */
+	async arm(trackId) {
+		if (this.isRecording) return;
+		if (trackId === this.armedTrack && this.listening) return this.stopListening();
+		this.trackId = trackId;
+		this.listening = true;
+		this.problem = '';
+		try {
+			await this.#inputFor(trackId);
+		} catch (problem) {
+			this.listening = false;
+			this.problem = problem instanceof Error ? problem.message : String(problem);
+		}
+	}
+
+	/** Close the input (one that's recording closes when the take is saved). */
+	stopListening() {
+		this.listening = false;
+		if (!this.isRecording) this.#closeInput();
+	}
+
+	/** @param {number} gainDb */
+	setInputGain(gainDb) {
+		this.inputGainDb = gainDb;
+		if (!this.input) return;
+		this.input.level.setGainDb(gainDb);
+		rememberThisDevicesInputGain(this.input.inputName, gainDb);
+	}
+
+	/**
+	 * The input for this lane, opened if need be (again if the open one films and
+	 * this lane doesn't, or the other way round). Null: it was closed while opening.
+	 * @param {string} trackId
+	 */
+	async #inputFor(trackId) {
+		const filming = isFilmed(this.#arranger.song.video, trackId);
+		if (this.input?.filming === filming) return this.input;
+		this.#closeInput();
+		const Tone = await import('tone');
+		const opening = openRecordInput(Tone, null, {
+			filming,
+			cameraId: settings.video.camera,
+			gainFor: thisDevicesInputGain
+		});
+		this.#opening = opening;
+		const input = await opening.finally(() => {
+			if (this.#opening === opening) this.#opening = null;
+		});
+		if (this.#opening !== null || (!this.listening && !this.isRecording)) {
+			input.close(); // closed (or another opened) while this one opened
+			return null;
+		}
+		this.input = input;
+		this.inputGainDb = thisDevicesInputGain(input.inputName);
+		this.camera = input.camera;
+		addEventListener('visibilitychange', this.#closeWhenHidden);
+		return input;
+	}
+
+	#closeInput() {
+		this.#opening = null;
+		removeEventListener('visibilitychange', this.#closeWhenHidden);
+		this.input?.close();
+		this.input = null;
+		this.camera = null;
+	}
+
+	/** After a take: the input stays open only if you armed the lane to listen. */
+	#afterTake() {
+		if (!this.listening) this.#closeInput();
+	}
+
+	// Switching apps on a phone: let go of the mic and camera (a take stops and saves itself)
+	#closeWhenHidden = () => {
+		if (document.visibilityState === 'hidden' && !this.isRecording) this.stopListening();
+	};
+
 	async record() {
 		const { player, song, arrangement, loop } = this.#arranger;
 		const trackId = this.armedTrack;
@@ -177,20 +277,18 @@ export class RecordingState {
 		this.problem = '';
 		this.status = 'starting';
 
-		/** @type {import('../takes/recordAlong.js').RecordAlong | null} */
-		let rig = null;
+		/** @type {import('../takes/recordAlong.js').TakeCapture | null} */
+		let capture = null;
 		try {
-			const Tone = await import('tone');
-			rig = await openRecordAlong(Tone, null, {
-				filming: isFilmed(song.video, trackId),
-				cameraId: settings.video.camera
-			});
-			this.camera = rig.camera;
-			await rig.video?.start();
+			const input = await this.#inputFor(trackId);
+			if (!input) throw new Error('The mic was closed before the take started.');
+			capture = await captureTake(input);
+			await capture.video?.start();
 			const regionStart = arrangement.clock.secondsAt(loop.startInSong);
 			/** @type {Recording} */
 			const recording = {
-				rig,
+				input,
+				capture,
 				songId,
 				trackId,
 				regionStart,
@@ -198,7 +296,7 @@ export class RecordingState {
 				sounds: this.#tonicNow(),
 				barOne: 0,
 				started: false,
-				filmStarted: rig.audio.currentTime
+				filmStarted: input.audio.currentTime
 			};
 
 			await player.play({
@@ -210,15 +308,15 @@ export class RecordingState {
 			const playback = player.playback;
 			if (!playback) throw new Error(player.problem || 'The band couldn’t start.');
 			recording.barOne = playback.barOne;
-			rig.recorder.start(player.countInAt);
+			capture.recorder.start(player.countInAt);
 			recording.started = true;
 
 			addEventListener('visibilitychange', this.#stopWhenHidden);
 			this.status = 'recording';
 		} catch (problem) {
-			rig?.close();
-			this.camera = null;
+			capture?.dispose();
 			this.status = 'idle';
+			this.#afterTake();
 			this.problem = problem instanceof Error ? problem.message : String(problem);
 		}
 	}
@@ -236,19 +334,30 @@ export class RecordingState {
 	 * The band has stopped: save the take.
 	 * @param {Recording} recording
 	 */
-	async #finish({ rig, songId, trackId, regionStart, bpm, sounds, barOne, started, filmStarted }) {
+	async #finish({
+		input,
+		capture,
+		songId,
+		trackId,
+		regionStart,
+		bpm,
+		sounds,
+		barOne,
+		started,
+		filmStarted
+	}) {
 		removeEventListener('visibilitychange', this.#stopWhenHidden);
-		if (!started) return; // stopped before it began: record() lets go of the mic
+		if (!started) return; // stopped before it began: record() lets go of the take
 		this.status = 'saving';
 		try {
-			const take = await rig.recorder.stop();
-			const picture = rig.camera?.getVideoTracks()[0]?.getSettings();
-			const film = (await rig.video?.stop()) ?? null;
+			const take = await capture.recorder.stop();
+			const picture = input.camera?.getVideoTracks()[0]?.getSettings();
+			const film = (await capture.video?.stop()) ?? null;
 			const seconds = (take.channels[0]?.length ?? 0) / take.sampleRate;
 			this.lastInput = {
-				name: rig.inputName,
-				bluetooth: rig.bluetooth,
-				delayMs: Math.round(rig.roundTrip * 1000)
+				name: input.inputName,
+				bluetooth: input.bluetooth,
+				delayMs: Math.round(input.roundTrip * 1000)
 			};
 			if (seconds < SHORTEST_TAKE) return;
 			await addTake(
@@ -262,13 +371,13 @@ export class RecordingState {
 					sampleRate: take.sampleRate,
 					seconds,
 					// The mic hears you a round trip after the band played: move the take back by it
-					startsAt: regionStart + (take.startTime - barOne) - rig.roundTrip,
+					startsAt: regionStart + (take.startTime - barOne) - input.roundTrip,
 					nudgeMs: 0,
-					latencyMs: Math.round(rig.roundTrip * 1000),
+					latencyMs: Math.round(input.roundTrip * 1000),
 					video: film
 						? {
 								type: film.type,
-								offset: await filmOffset(film, take, filmStarted, rig.audio),
+								offset: await filmOffset(film, take, filmStarted, input.audio),
 								nudgeMs: 0,
 								width: picture?.width ?? 0,
 								height: picture?.height ?? 0
@@ -285,9 +394,9 @@ export class RecordingState {
 		} catch (problem) {
 			this.problem = `The take couldn’t be saved: ${problem instanceof Error ? problem.message : problem}`;
 		} finally {
-			rig.close();
-			this.camera = null;
+			capture.dispose();
 			this.status = 'idle';
+			this.#afterTake();
 		}
 	}
 

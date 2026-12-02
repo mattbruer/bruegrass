@@ -114,7 +114,11 @@ export const TIPS = Object.freeze({
 			'Save this take as a WAV file to send to someone. It starts one bar before bar 1, so it lines up when they add it to the same song.',
 		delete: 'Delete this take for good.',
 		addFile:
-			'Add a take from a WAV file someone sent you (one made with Download here), onto this lane.'
+			'Add a take from a WAV file someone sent you (one made with Download here), onto this lane.',
+		inputMeter:
+			'How loud the mic comes in. Play your loudest: aim for peaks in the shaded part. Red means it clipped: turn down and tap to clear.',
+		inputGain:
+			'Boost a quiet mic (an iPad’s, a laptop’s). With an audio interface, leave this at 0 and turn the interface’s gain knob instead. Double-click for 0.'
 	},
 	metronome: {
 		startStop: 'Start or stop the click. Space does the same.'
@@ -484,7 +488,7 @@ export const TIPS = Object.freeze({
 			'Record on the lane whose record button is lit: the count-in clicks, then the band plays the song once. Press again (or Play) to finish early.',
 		ruler:
 			'Click anywhere to play from there. Click a bar’s number for its menu: a section marker, like “Verse”.',
-		arm: 'Record on this lane: Record puts the next take here.',
+		arm: 'Arm this lane: Record puts the next take here, and the mic opens so you can check your level first. Press again to close the mic.',
 		addLane:
 			'Add an audio lane, to record on with the mic: a voice, or a real instrument along with the band. You name it first. Up to four.',
 		addInst:

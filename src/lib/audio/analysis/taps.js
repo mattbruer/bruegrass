@@ -37,6 +37,21 @@ export function createStereoTap(Tone, source) {
 }
 
 /**
+ * A one-channel signal read as a stereo tap (both sides the same), for a
+ * stereo meter: a mic, before it reaches the mixer.
+ * @param {() => Float32Array} read the latest samples
+ * @returns {StereoTap}
+ */
+export function monoAsStereoTap(read) {
+	return {
+		read() {
+			const samples = read();
+			return { left: samples, right: samples };
+		}
+	};
+}
+
+/**
  * Listen to how loud each frequency is.
  * @param {typeof import('tone')} Tone
  * @param {import('tone').ToneAudioNode | AudioNode} source
