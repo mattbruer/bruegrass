@@ -3,7 +3,6 @@
  * problem to show the user.
  */
 import { playArrangement } from '../playback/livePlayback.js';
-import { audioTaps } from '../mixer/mixerGraph.svelte.js';
 import { melodyEvents } from '../melody/melody.js';
 import { melodyTime } from '../melody/follow.js';
 import { MetronomeState } from './MetronomeState.svelte.js';
@@ -143,8 +142,6 @@ export class PlayerState {
 					if (this.playback === playback) this.stop();
 				}, endsIn * 1000);
 			}
-			// Each play is measured afresh, so the loudness reading is this song as it is now
-			audioTaps.current?.output.resetLoudness();
 			this.metronome.sync();
 		} catch (problem) {
 			this.showProblem(problem);

@@ -6,13 +6,11 @@
  *   instrument ─▶ channel (fader, pan, mute/solo) ─┬────────────────────────────▶ master ─▶ out
  *                                                  └─ send ─▶ reverb aux ───────▶ master
  *                                                            (reverb plugin, fader, mute)
- *   master ─▶ output stage (gain to a loudness target, true-peak limiter) ─▶ speakers
  */
 import { SvelteSet } from 'svelte/reactivity';
 import { REVERB_DEFAULTS } from '../../audio/reverb/reverbSettings.js';
 import { FADER_MIN } from '../../audio/mixer/faderTaper.js';
 import { flatEq } from '../../audio/eq/eqBands.js';
-import { DEFAULT_OUTPUT_GAIN_DB } from '../../audio/output/outputSettings.js';
 import { EXTRA_PARTS } from '../melody/extraParts.js';
 import { RECORD_TRACKS } from '../takes/recordTracks.js';
 import { defaultTuneInstrument } from '../instruments/tuneInstruments.js';
@@ -87,12 +85,7 @@ export const mixer = $state({
 		plugin: { ...REVERB_DEFAULTS }
 	},
 	/** The master: its EQ shapes the whole mix. */
-	master: { volume: 0, eq: flatEq() },
-	/**
-	 * The output stage after the master (see output/): `gain` (dB) brings
-	 * the mix up to a loudness target; a limiter after it stops any clipping.
-	 */
-	output: { gain: DEFAULT_OUTPUT_GAIN_DB }
+	master: { volume: 0, eq: flatEq() }
 });
 
 /** The mix the app starts with (what New and "reset" go back to). */
@@ -108,10 +101,9 @@ export function defaultChannel(id) {
 	return channel;
 }
 
-/** The reverb aux's and master's default fader levels, and the default output gain, in dB. */
+/** The reverb aux's and master's default fader levels, in dB. */
 export const DEFAULT_REVERB_LEVEL_DB = DEFAULT_MIX.reverb.volume;
 export const DEFAULT_MASTER_LEVEL_DB = DEFAULT_MIX.master.volume;
-export const DEFAULT_OUTPUT_GAIN = DEFAULT_MIX.output.gain;
 
 /** Is any channel soloed? (Then only soloed channels are heard, plus the reverb.) */
 export function anyChannelSoloed() {
@@ -180,7 +172,6 @@ export function applyMix(saved) {
 	copyMatching(mixer.reverb.plugin, mix.reverb.plugin, Object.keys(REVERB_DEFAULTS));
 	copyMatching(mixer.master, mix.master, ['volume']);
 	applyEq(mixer.master.eq, mix.master.eq);
-	copyMatching(mixer.output, mix.output, ['gain']);
 }
 
 /**

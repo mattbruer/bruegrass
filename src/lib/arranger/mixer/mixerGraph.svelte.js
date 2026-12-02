@@ -1,5 +1,5 @@
 /**
- * The live mixer: the audio graph (graph/buildMixerGraph.js) in the page's
+ * The live mixer: the audio graph ($lib/audio/mixer/buildMixerGraph.js) in the page's
  * audio context, wired to the speakers, kept in step with the `mixer`
  * settings, with taps for the meters. Built the first time an instrument
  * asks for its channel (audio needs the browser and a tap).
@@ -10,7 +10,6 @@
 import { mixer, silencedBySolo, mixSnapshot } from './mixer.svelte.js';
 import { buildMixerGraph } from '../../audio/mixer/buildMixerGraph.js';
 import { createSpectrumTap, createStereoTap } from '../../audio/analysis/taps.js';
-import { outputComparison } from './outputStage.svelte.js';
 
 /** @type {Promise<import('../../audio/mixer/buildMixerGraph.js').MixerGraph> | null} */
 let graph = null;
@@ -24,14 +23,10 @@ let graph = null;
  *   reverb: import('../../audio/analysis/taps.js').StereoTap,
  *   master: import('../../audio/analysis/taps.js').StereoTap,
  *   spectrum: import('../../audio/analysis/taps.js').SpectrumTap,
- *   afterEq: Map<string, import('../../audio/analysis/taps.js').SpectrumTap>,
- *   output: { read: () => import('../../audio/output/createOutputStage.js').OutputReadings, resetLoudness: () => void }
+ *   afterEq: Map<string, import('../../audio/analysis/taps.js').SpectrumTap>
  * }} AudioTaps
- *   master, spectrum: what reaches the speakers (after the output stage);
- *   afterEq: each strip's sound just after its EQ, by strip id ('reverb' and 'master' too);
- *   output: the output stage's loudness and limiter readings (read through a
- *     function, like every tap: this object is reactive state, and Svelte would
- *     otherwise keep a copy of the readings that the worklets never update)
+ *   master, spectrum: what reaches the speakers;
+ *   afterEq: each strip's sound just after its EQ, by strip id ('reverb' and 'master' too)
  */
 export const audioTaps = $state({ current: /** @type {AudioTaps | null} */ (null) });
 
@@ -56,8 +51,8 @@ export async function getMetronomeInput() {
 
 async function buildLiveGraph() {
 	const Tone = await import('tone');
-	const built = await buildMixerGraph(Tone, mixSnapshot());
-	Tone.connect(built.output.output, Tone.getDestination());
+	const built = buildMixerGraph(Tone, mixSnapshot());
+	Tone.connect(built.output, Tone.getDestination());
 	followMixerSettings(built);
 	audioTaps.current = createTaps(Tone, built);
 	return built;
@@ -90,10 +85,9 @@ function createTaps(Tone, { master, reverbAux, reverbEq, output, strips }) {
 	return {
 		channels,
 		reverb: createStereoTap(Tone, reverbAux),
-		master: createStereoTap(Tone, output.output),
-		spectrum: createSpectrumTap(Tone, output.output),
-		afterEq,
-		output: { read: () => output.readings, resetLoudness: output.resetLoudness }
+		master: createStereoTap(Tone, output),
+		spectrum: createSpectrumTap(Tone, output),
+		afterEq
 	};
 }
 
@@ -103,7 +97,7 @@ function createTaps(Tone, { master, reverbAux, reverbEq, output, strips }) {
  * @param {import('../../audio/mixer/buildMixerGraph.js').MixerGraph} graph
  */
 function followMixerSettings(graph) {
-	const { strips, reverbEq, masterEq, reverb, output } = graph;
+	const { strips, reverbEq, masterEq, reverb } = graph;
 	// Never torn down, on purpose: the live graph is built once and lasts as
 	// long as the page, so its settings watchers do too (they're made once)
 	$effect.root(() => {
@@ -121,8 +115,5 @@ function followMixerSettings(graph) {
 			const { volume, mute } = mixer.reverb;
 			graph.applyReverbAndMaster({ volume, mute }, mixer.master.volume);
 		});
-
-		$effect(() => output.setGain(mixer.output.gain));
-		$effect(() => output.setComparison({ ...outputComparison }));
 	});
 }

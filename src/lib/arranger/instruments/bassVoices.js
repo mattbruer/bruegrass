@@ -20,7 +20,7 @@ import { CELLO_RANGE, UPRIGHT_RANGE } from './instrumentRanges.js';
 
 /*
  * At unity, every voice is measured to sit this far under the guitar
- * (K-weighted, as the loudness meter hears; two example songs), so unity
+ * (K-weighted loudness; two example songs), so unity
  * sounds right and the fader has room either way. Measured 2026-11-28:
  * guitar -13.3, synth upright -21.2, pizz bass -17.1, pizz cello -13.4 LUFS
  * at 0 dB; each `levelDb` is the difference. Pizz bass and cello moved

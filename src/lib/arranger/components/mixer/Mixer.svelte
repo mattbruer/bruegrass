@@ -3,14 +3,12 @@
 	 * The mixer: a tray of channel strips in one row (swipe sideways on a
 	 * narrow screen). An instrument strip each (and one per harmony part the
 	 * song has, and one per record track with a take), then the reverb aux, the
-	 * master, the output stage (loudness and limiter), and a small
-	 * visualiser of what reaches the speakers.
+	 * master, and a small visualiser of what reaches the speakers.
 	 */
 	import { mixer } from '../../mixer/mixer.svelte.js';
 	import ChannelStrip from './ChannelStrip.svelte';
 	import ReverbStrip from './ReverbStrip.svelte';
 	import MasterStrip from './MasterStrip.svelte';
-	import OutputStrip from './output/OutputStrip.svelte';
 	import MasterScope from './scope/MasterScope.svelte';
 	import EqWindow from './eq/EqWindow.svelte';
 	import ListeningSetupsDialog from './listening/ListeningSetupsDialog.svelte';
@@ -42,7 +40,6 @@
 		{/each}
 		<ReverbStrip />
 		<MasterStrip />
-		<OutputStrip />
 		<MasterScope />
 	</div>
 

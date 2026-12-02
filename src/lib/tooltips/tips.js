@@ -135,7 +135,7 @@ export const TIPS = Object.freeze({
 		tempoNumber: 'The speed, in beats per minute. Tap to type a number.',
 		capo: 'Where the guitar’s capo sits. The song sounds the same: the guitar’s chords change to the shapes you play with it.',
 		key: 'Move the whole song to another key. Every part follows it, and the guitar starts again with no capo.',
-		mixer: 'Open the mixer: levels, pan, EQ, reverb and loudness for each instrument.',
+		mixer: 'Open the mixer: levels, pan, EQ and reverb for each instrument.',
 		edit: 'Open the editor to write the chords and the melody. The chart changes as you type.',
 		export: 'Download the song: the full mix or stems as WAV files, or a MIDI file.',
 		musicView: {
@@ -835,20 +835,6 @@ export const TIPS = Object.freeze({
 			wet: 'How much reverb comes out of the plugin.',
 			dry: 'How much of the original sound passes through the plugin. Usually 0 on an aux, since the instruments are heard directly.'
 		}
-	},
-
-	loudness: {
-		readout:
-			'How loud it sounds, in LUFS (how streaming services measure loudness). Now: the last 3 seconds. Song: everything since Play.',
-		limiter:
-			'How much the limiter is turning down to stop clipping. A flicker is normal; a lot means the gain is too high.',
-		gain: 'Raises the whole mix to a listening level. Saved with the song.',
-		match:
-			'Set the gain so this song plays at streaming loudness (−14 LUFS). Play it for a few seconds first.',
-		compare:
-			'A fair before-and-after: hear the loudness stage against the original mix, at the same volume.',
-		hearA: 'A: through the loudness stage.',
-		hearB: 'B: the original mix.'
 	},
 
 	settings: {

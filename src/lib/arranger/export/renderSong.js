@@ -1,10 +1,10 @@
 /**
  * Render the song to audio, faster than real time, with Web Audio's
  * OfflineAudioContext (through Tone.Offline). It's the same band
- * (instruments/band.js) and the same mixer (playback/graph/buildMixerGraph.js)
+ * (instruments/band.js) and the same mixer ($lib/audio/mixer/buildMixerGraph.js)
  * as live playback, so the file sounds like what you hear.
  *
- *   - Full mix: as you hear it, through the master and the loudness stage.
+ *   - Full mix: as you hear it, through the master.
  *   - Stems: one file per instrument, all from one render (each to its own
  *     channels of a ChannelMergerNode), so they're sample-aligned:
  *       dry (default): each instrument after its input trim, before EQ,
@@ -69,8 +69,8 @@ export async function renderMix(song, mix) {
 	const plan = planRender(song, mix);
 
 	const buffer = await renderOffline(Tone, plan.seconds, 2, async () => {
-		const graph = await buildMixerGraph(Tone, mix);
-		Tone.connect(graph.output.output, Tone.getDestination());
+		const graph = buildMixerGraph(Tone, mix);
+		Tone.connect(graph.output, Tone.getDestination());
 		await playOnePass(Tone, plan, graph);
 	});
 	return { name: 'Full mix', channels: [buffer.getChannelData(0), buffer.getChannelData(1)] };
@@ -102,7 +102,7 @@ export async function renderStems(song, mix, { processed }) {
 	];
 
 	const buffer = await renderOffline(Tone, plan.seconds, stems.length * 2, async () => {
-		const graph = await buildMixerGraph(Tone, stemMix);
+		const graph = buildMixerGraph(Tone, stemMix);
 		const audio = Tone.getContext().rawContext;
 
 		// Each stem gets its own pair of the render's channels

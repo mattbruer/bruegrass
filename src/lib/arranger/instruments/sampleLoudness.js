@@ -4,7 +4,7 @@
  * one loudness when its samples load.
  */
 import { rmsLevel, toDecibels } from '../../audio/analysis/levels.js';
-import { kWeighted } from '../../audio/output/kWeighting.js';
+import { kWeighted } from '../../audio/analysis/kWeighting.js';
 import { soundStart } from './soundStart.js';
 
 /** How loud a tune instrument's notes are made: a single guitar note measures about -10 (RMS over its first half second). */
@@ -13,9 +13,9 @@ export const TUNE_NOTE_LOUDNESS_DB = -10;
 const MEASURED_SECONDS = 0.5;
 /**
  * An uneven set's notes are evened out by what's heard of each in a song:
- * its first quarter second from the strike, both sides mixed, as the
- * loudness meter hears it. (Measured on the left side over half a second,
- * the upright's notes came out up to 6 dB apart.)
+ * its first quarter second from the strike, both sides mixed, K-weighted
+ * (measured on the left side over half a second, the upright's notes came
+ * out up to 6 dB apart).
  */
 const HEARD_SECONDS = 0.25;
 

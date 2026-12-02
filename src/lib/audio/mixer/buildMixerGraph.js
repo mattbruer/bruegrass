@@ -6,7 +6,7 @@
  *
  *   instrument ─▶ input trim ─▶ EQ ─▶ fader/pan/mute ─┬──────────────────────────────▶ mix bus
  *                                                           └─ send ─▶ reverb ─▶ EQ ─▶ aux fader ─▶ mix bus
- *   mix bus ─▶ master EQ ─▶ master fader ─▶ output stage (gain, true-peak limiter) ─▶ `output`
+ *   mix bus ─▶ master EQ ─▶ master fader ─▶ `output`
  *
  * Nothing here knows about Svelte or the page: it takes plain settings (a
  * snapshot of `mixer`) and applies new ones when asked. The caller connects
@@ -18,7 +18,6 @@
 import { faderGain } from './faderTaper.js';
 import { createReverb } from '../reverb/createReverb.js';
 import { createEq } from '../eq/createEq.js';
-import { createOutputStage } from '../output/createOutputStage.js';
 
 const STEREO = { channelCount: 2 };
 
@@ -26,11 +25,12 @@ const STEREO = { channelCount: 2 };
  * Gain staging: every channel's input is trimmed by this much before its
  * EQ and fader, like the input trim on a console. The instruments' samples
  * are recorded hot; without it, the mix clipped with every fader at unity.
- * With it, the loudest channel peaks around -8 dBFS at unity, so there's
- * room to push a fader well up before anything clips. One trim for all
+ * With it, the starter song's mix peaks around -2 dBFS at unity (-14 gave
+ * -8). Nothing after the master stops clipping, so this is also how loud
+ * the app plays: raise it and the master clips sooner. One trim for all
  * keeps the instruments' balance as it is.
  */
-const INPUT_TRIM_DB = -14;
+const INPUT_TRIM_DB = -8;
 
 /**
  * @typedef {ReturnType<typeof createEq>} Eq
@@ -41,27 +41,25 @@ const INPUT_TRIM_DB = -14;
  *   send: import('tone').Gain<'decibels'>
  * }} Strip
  *   input: after the trim, before the EQ (a dry stem taps here)
- * @typedef {Awaited<ReturnType<typeof buildMixerGraph>>} MixerGraph
+ * @typedef {ReturnType<typeof buildMixerGraph>} MixerGraph
  */
 
 /**
  * @param {typeof import('tone')} Tone
  * @param {ReturnType<typeof import('../../arranger/mixer/mixer.svelte.js').mixSnapshot>} settings a plain copy of the mixer
  */
-export async function buildMixerGraph(Tone, settings) {
-	// Output stage first: everything else flows into it
-	const output = await createOutputStage(Tone, { gainDb: settings.output.gain });
+export function buildMixerGraph(Tone, settings) {
+	// What goes to the speakers: the master, and the metronome
+	const output = new Tone.Gain(STEREO);
 
-	// Master: the mix bus → master EQ → master fader → output stage
-	const master = new Tone.Channel(STEREO);
-	Tone.connect(master, output.input);
+	// Master: the mix bus → master EQ → master fader
+	const master = new Tone.Channel(STEREO).connect(output);
 	const masterEq = createEq(Tone, settings.master.eq);
 	masterEq.output.connect(master);
 	const mixBus = masterEq.input;
 
-	// Metronome: past the mix, straight to the output stage, so the limiter covers it
-	const metronome = new Tone.Gain({ channelCount: 2 }); // its level is set by the metronome's menu
-	Tone.connect(metronome, output.input);
+	// Metronome: past the mix and the master fader
+	const metronome = new Tone.Gain(STEREO).connect(output); // its level is set by the metronome's menu
 
 	// Reverb aux: every channel's send → the plugin → its EQ → the aux fader → mix bus
 	const reverbAux = new Tone.Channel(STEREO).connect(mixBus);
@@ -87,7 +85,7 @@ export async function buildMixerGraph(Tone, settings) {
 		reverb,
 		/** Where the metronome's clicks go (not a mixer channel: it has no strip). */
 		metronome,
-		/** The output stage (gain and limiter); `output.output` is what goes to the speakers. */
+		/** What goes to the speakers. */
 		output,
 
 		/**
@@ -149,7 +147,6 @@ export async function buildMixerGraph(Tone, settings) {
 			masterEq.update(mix.master.eq);
 			reverb.update(mix.reverb.plugin);
 			graph.applyReverbAndMaster(mix.reverb, mix.master.volume);
-			output.setGain(mix.output.gain);
 		}
 	};
 

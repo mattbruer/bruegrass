@@ -12,8 +12,6 @@
  * that stands alone (no imports) loads with Vite's `?url`; one that imports
  * shared DSP loads with `?worker&url`, which bundles it into one file.
  */
-import limiterUrl from './truePeakLimiterProcessor.js?url';
-import loudnessUrl from './loudnessMeterProcessor.js?url';
 import takeRecorderUrl from './takeRecorderProcessor.js?url';
 import stretchPlayerUrl from './stretchPlayerProcessor.js?worker&url';
 import stretchSourceUrl from './stretchSourceProcessor.js?worker&url';
@@ -21,8 +19,6 @@ import tunerUrl from './tunerProcessor.js?worker&url';
 
 /** Each processor's registered name, and the file that registers it. */
 const PROCESSORS = Object.freeze({
-	'true-peak-limiter': limiterUrl,
-	'loudness-meter': loudnessUrl,
 	'take-recorder': takeRecorderUrl,
 	'stretch-player': stretchPlayerUrl,
 	'stretch-source': stretchSourceUrl,
