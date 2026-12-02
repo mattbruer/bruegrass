@@ -3,6 +3,8 @@
  * through the live mixer, until stopped.
  */
 import { forPlayback } from '$lib/audio/audioSession.js';
+import { keepAwake } from '$lib/audio/keepAwake.js';
+import { nativeContextOf } from '$lib/audio/nativeContext.js';
 import { preparePerformance } from '../instruments/performance.js';
 import { createBand } from '../instruments/band.js';
 import { bassVoiceIn } from '../instruments/bassVoices.js';
@@ -114,6 +116,7 @@ export async function playArrangement(sections, options = {}) {
 			: { regionStart: options.regionStart ?? 0, passLength: duration, lead: pickupBar },
 		getChannel
 	);
+	const letGo = keepAwake(nativeContextOf(Tone)); // let go in stop()
 	// Carrying on part way through: bar 1 was in the past, and the notes before now are skipped
 	// (A cycle's `start` is where its stretch begins, so the clock below counts from there)
 	const start = stretch
@@ -231,6 +234,7 @@ export async function playArrangement(sections, options = {}) {
 			if (timer !== undefined) context.clearTimeout(timer);
 			band.stop();
 			takes.stop();
+			letGo();
 		}
 	};
 }

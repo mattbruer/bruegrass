@@ -12,6 +12,7 @@
  */
 import { createNativeWorkletNode } from '$lib/audio/worklets/worklets.js';
 import { nativeContextOf } from '$lib/audio/nativeContext.js';
+import { keepAwake } from '$lib/audio/keepAwake.js';
 import { clampSpeed } from './speed.js';
 import { clampCents } from './tuning.js';
 
@@ -36,6 +37,9 @@ export class StretchPlayer {
 	#context = null;
 	/** @type {AudioWorkletNode | null} */
 	#node = null;
+	/** Lets the audio context sleep again (null: not playing). */
+	/** @type {(() => void) | null} */
+	#letGo = null;
 	#loadCount = 0;
 	/** @type {number | null} null: the stretcher's own default */
 	#frameSeconds = null;
@@ -119,9 +123,9 @@ export class StretchPlayer {
 	}
 
 	play() {
-		if (!this.#node || this.loading) return;
-		// Resume inside the tap: iPhone only starts audio from a user gesture
-		this.#context?.resume();
+		if (!this.#node || !this.#context || this.loading) return;
+		// Inside the tap: iPhone only starts audio from a user gesture
+		this.#letGo ??= keepAwake(this.#context);
 		if (this.time >= this.duration) this.seek(0);
 		this.#node.port.postMessage({ type: 'play' });
 		this.playing = true;
@@ -130,6 +134,12 @@ export class StretchPlayer {
 	pause() {
 		this.#node?.port.postMessage({ type: 'pause' });
 		this.playing = false;
+		this.#stoppedPlaying();
+	}
+
+	#stoppedPlaying() {
+		this.#letGo?.();
+		this.#letGo = null;
 		this.onPause();
 	}
 
@@ -161,6 +171,8 @@ export class StretchPlayer {
 	dispose() {
 		this.#loadCount++;
 		this.#node?.port.postMessage({ type: 'pause' });
+		this.#letGo?.();
+		this.#letGo = null;
 		this.#node?.disconnect();
 		this.#node = null;
 		this.#context = null;
@@ -198,7 +210,7 @@ export class StretchPlayer {
 		if (message.type === 'ended') {
 			this.playing = false;
 			this.time = this.duration;
-			this.onPause();
+			this.#stoppedPlaying();
 		}
 	}
 }

@@ -7,6 +7,8 @@
  * leftover from an old module (after a hot reload) can never double up.
  */
 import { clickBuffers } from './sounds.js';
+import { keepAwake } from '$lib/audio/keepAwake.js';
+import { nativeContextOf } from '$lib/audio/nativeContext.js';
 
 /** Queue clicks this far ahead of the audio clock (seconds). */
 const LOOKAHEAD = 2;
@@ -35,6 +37,7 @@ export function startClicks(Tone, { grid, sound, origin, from = origin, clock, d
 
 	const context = Tone.getContext();
 	const buffers = clickBuffers(context, sound);
+	const letGo = keepAwake(nativeContextOf(Tone));
 	/** @type {Set<AudioBufferSourceNode>} */
 	const sounding = new Set();
 	let nextIndex = 0;
@@ -79,6 +82,7 @@ export function startClicks(Tone, { grid, sound, origin, from = origin, clock, d
 		stopped = true;
 		if (timer !== undefined) context.clearTimeout(timer);
 		for (const source of sounding) source.stop();
+		letGo();
 		if (stopSounding === stop) stopSounding = () => {};
 	}
 

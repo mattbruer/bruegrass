@@ -3,6 +3,8 @@
  * note drawn on the piano roll is heard straight away.
  */
 import { forPlayback } from '$lib/audio/audioSession.js';
+import { keepAwake } from '$lib/audio/keepAwake.js';
+import { nativeContextOf } from '$lib/audio/nativeContext.js';
 import { MELODY_CHANNEL } from '../melody/harmony/partChannels.js';
 import { getChannel } from '../mixer/mixerGraph.svelte.js';
 import { BASS_VOICE } from '../bass/readBass.js';
@@ -29,9 +31,16 @@ export async function auditionNote(midi, shift, channelId = MELODY_CHANNEL, at =
 	await Tone.start();
 	const voice = createPartVoice(Tone, channelId, await getChannel(channelId), shift);
 	await voice.prepare([midi]);
+	const letGo = keepAwake(nativeContextOf(Tone));
 	const start = Math.max(at, Tone.now());
 	voice.play(midi, start, AUDITION_SECONDS);
-	setTimeout(() => voice.stop(), (start - Tone.now() + AUDITION_SECONDS + LET_GO_AFTER) * 1000);
+	setTimeout(
+		() => {
+			voice.stop();
+			letGo();
+		},
+		(start - Tone.now() + AUDITION_SECONDS + LET_GO_AFTER) * 1000
+	);
 }
 
 /**
@@ -55,6 +64,13 @@ export async function auditionGuitarNote(midi, shift) {
 	await Tone.start();
 	const voice = createTuneVoice(Tone, tuneInstrument(BAND_GUITAR), await getChannel('guitar'));
 	await voice.ready;
+	const letGo = keepAwake(nativeContextOf(Tone));
 	voice.play(midi + shift, AUDITION_SECONDS, Tone.now(), 0);
-	setTimeout(() => voice.stop(), (AUDITION_SECONDS + LET_GO_AFTER) * 1000);
+	setTimeout(
+		() => {
+			voice.stop();
+			letGo();
+		},
+		(AUDITION_SECONDS + LET_GO_AFTER) * 1000
+	);
 }

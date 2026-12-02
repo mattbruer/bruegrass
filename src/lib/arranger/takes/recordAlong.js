@@ -12,6 +12,8 @@
  */
 import { openMicInput } from '$lib/audio/recording/micInput.js';
 import { holdForMic } from '$lib/audio/audioSession.js';
+import { keepAwake } from '$lib/audio/keepAwake.js';
+import { nativeContextOf } from '$lib/audio/nativeContext.js';
 import { createTakeRecorder } from '$lib/audio/recording/takeRecorder.js';
 import { createWorkletNode } from '../../audio/worklets/worklets.js';
 import { cameraConstraints } from '$lib/video/camera.js';
@@ -29,6 +31,8 @@ const BLUETOOTH_NAMES = /airpods|bluetooth|hands-?free|beats|buds/i;
  */
 export async function openRecordAlong(Tone, deviceId, { filming = false, cameraId = null } = {}) {
 	const releaseSession = holdForMic(); // iPhone/iPad: before anything is awaited, while still in the tap
+	// The clock must run the whole time: the film's start is read from it before the band plays
+	const letGoOfClock = keepAwake(nativeContextOf(Tone));
 	const audio = /** @type {AudioContext} */ (/** @type {unknown} */ (Tone.getContext().rawContext));
 	const mic = await Tone.start()
 		.then(() =>
@@ -39,6 +43,7 @@ export async function openRecordAlong(Tone, deviceId, { filming = false, cameraI
 		)
 		.catch((problem) => {
 			releaseSession();
+			letGoOfClock();
 			throw problem;
 		});
 	try {
@@ -66,11 +71,13 @@ export async function openRecordAlong(Tone, deviceId, { filming = false, cameraI
 				recorder.dispose();
 				mic.close();
 				releaseSession();
+				letGoOfClock();
 			}
 		};
 	} catch (problem) {
 		mic.close();
 		releaseSession();
+		letGoOfClock();
 		throw problem;
 	}
 }
