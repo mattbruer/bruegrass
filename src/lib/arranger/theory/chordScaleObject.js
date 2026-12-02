@@ -154,7 +154,7 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 	const before = beforeNames.at(-1) ? readChordName(beforeNames.at(-1)?.split('/')[0] ?? '') : null;
 	/** @type {string | null} */
 	let does = null;
-	/** @type {string | null} */
+	/** @type {{ mode: string, notes: string[] } | null} */
 	let borrowedFrom = null;
 
 	if (key && tonic !== null) {
@@ -180,9 +180,15 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 			const mode = parallelModeOf(degrees, fromTonic);
 			const bookScale = ourName(chordScaleFor({ tonic, minor: key.minor }, chord, after).scale);
 			if (mode) {
-				borrowedFrom = `${(context.key ?? '').replace(/m$/, '')} ${mode}`;
+				const tonicName = (context.key ?? '').replace(/m$/, '');
+				borrowedFrom = {
+					mode: `${tonicName} ${mode}`,
+					notes: PARALLEL_MODES[/** @type {keyof typeof PARALLEL_MODES} */ (mode)]
+						.split(' ')
+						.map((degree) => spell(tonicName, degree))
+				};
 				steps.push(
-					`Rule 5: not in the key, but in the parallel ${borrowedFrom}: borrowed from it (modal interchange). The mode explains the chord; its scale is the book's row (p. 18)${bookScale ? `: ${bookScale}` : ''}.`
+					`Rule 5: not in the key, but its notes are in the parallel ${borrowedFrom.mode} (${borrowedFrom.notes.join(' ')}): borrowed from it (modal interchange). The scale is not that mode: the book (p. 18) gives a borrowed chord its own scale${bookScale ? `: ${bookScale}` : ''}.`
 				);
 			}
 			if (bookScale) candidates = [bookScale, ...candidates.filter((name) => name !== bookScale)];
