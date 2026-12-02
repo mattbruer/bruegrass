@@ -2,7 +2,9 @@
  * The Tracks page's cycle, Logic's way and like Transcribe's: a stretch of
  * bars the band plays round and round while it's on. The band loops whole
  * bars, so its ends sit on bar lines. Kept while off, so turning it on again
- * (the Cycle button, C) brings it back; made afresh each visit.
+ * (the Cycle button, C) brings it back; made afresh each visit. Its ends can
+ * be anywhere (Logic's way): the band plays the bars it touches, looping just
+ * the stretch between them.
  */
 import { cycleBarNumbers, sectionCycles } from '../transcription/cycle.js';
 
@@ -20,8 +22,11 @@ export class TracksCycleState {
 		this.#ruler = ruler;
 	}
 
-	/** The bars the band cycles, numbered from 1 (null: off). */
-	bars = $derived(this.on && this.region ? cycleBarNumbers(this.region, this.#ruler()) : null);
+	/** The stretch the band loops, quarters from bar 1 (null: off). */
+	window = $derived(this.on ? this.region : null);
+
+	/** The bars the band plays to cover it, numbered from 1 (null: off). */
+	bars = $derived(this.window ? cycleBarNumbers(this.window, this.#ruler()) : null);
 
 	/** Each section of the chart as a cycle, for the Cycle menu. */
 	sections = $derived.by(() => {

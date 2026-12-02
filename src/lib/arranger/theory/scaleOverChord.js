@@ -7,8 +7,9 @@
 import { createChordScaleObj, pitchOfName } from './chordScaleObject.js';
 
 /**
- * @typedef {{ name: string, notes: string[], pitchClasses: number[] }} ScaleOverChord
- *   notes: spelled from the chord's root
+ * @typedef {{ name: string, notes: string[], pitchClasses: number[], blue: number[] }} ScaleOverChord
+ *   notes: spelled from the chord's root; pitchClasses: the scale's and any blue notes;
+ *   blue: the blue notes (pitch classes), passing notes the melody may rule out
  */
 
 /** @type {Map<string, ScaleOverChord | null>} */
@@ -16,23 +17,31 @@ const remembered = new Map();
 
 /**
  * @param {string} symbol the chord as written, e.g. "E7"
- * @param {{ key: string, before: string[], after: string[] }} around key: "G", "Em"
+ * @param {{ key: string, before: string[], after: string[], blues?: boolean, melody?: string[] }} around
+ *   key: "G", "Em"; blues: with the key's blue notes (chordScaleObject.js); melody: notes heard over it ("F#")
  * @returns {ScaleOverChord | null} null when the chord can't be read
  */
-export function scaleOverChord(symbol, { key, before, after }) {
-	const id = [key, ...before, '|', symbol, '|', ...after].join(' ');
+export function scaleOverChord(symbol, { key, before, after, blues = false, melody = [] }) {
+	const id = [key, blues, ...melody, '|', ...before, '|', symbol, '|', ...after].join(' ');
 	if (!remembered.has(id)) {
-		const { scale } = createChordScaleObj(symbol, {
+		const { scale, blueNotes = [] } = createChordScaleObj(symbol, {
 			key,
 			before: before.join(' '),
-			after: after.join(' ')
+			after: after.join(' '),
+			blues,
+			melody: melody.join(' ')
 		});
+		const blue = blueNotes.map((note) => /** @type {number} */ (pitchOfName(note)));
 		remembered.set(
 			id,
 			scale
 				? {
 						...scale,
-						pitchClasses: scale.notes.map((note) => /** @type {number} */ (pitchOfName(note)))
+						pitchClasses: [
+							...scale.notes.map((note) => /** @type {number} */ (pitchOfName(note))),
+							...blue
+						],
+						blue
 					}
 				: null
 		);

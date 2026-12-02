@@ -59,7 +59,7 @@ export const settings = $state({
 		sound: 'balanced',
 		/** The bottom pane shows the picked part as a piano roll, sheet music or TAB: an id in tracks/partViews.js. */
 		bottomView: 'roll',
-		/** Cycle ends snap to sixteenth notes (off: drag and tap to any spot). */
+		/** Cycle ends snap to 16th notes (off: drag and tap to any spot). */
 		snapCycle: true,
 		/** Transcribe's clock: where the playhead is as 'bars' (bar, beat, sixteenth) or 'time'. */
 		clock: 'bars',

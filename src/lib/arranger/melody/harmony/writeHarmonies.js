@@ -23,9 +23,10 @@ const PITCH = /(![^!]*!|\+[^+]*\+)|(\[[^\]:]*\]|[_=^]*[A-Ga-g][,']*)/g;
  * @typedef {import('../../theory/musicInKey.js').Note} Note
  * @typedef {(time: number) => string | null} ChordAt the concert chord the band plays at a
  *   time (quarter notes from bar 1)
- * @typedef {{ lead: string, sings: string, style: string, busy?: number }} HarmonyOf
+ * @typedef {{ lead: string, sings: string, style: string, busy?: number, blues?: boolean }} HarmonyOf
  *   lead: the voice it's written from (a channel id); sings: a harmony part
- *   (harmonyParts.js); style: a harmony style (harmonyStyles.js); busy: how busy a
+ *   (harmonyParts.js); style: a harmony style (harmonyStyles.js); blues: the tune's
+ *   Bluesy switch, set as it's written (blues/bluesyTune.js), not kept per line; busy: how busy a
  *   counter-line is (counterpoint/busyLevels.js)
  */
 

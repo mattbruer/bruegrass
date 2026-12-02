@@ -5,6 +5,7 @@
  * very first edge survives, and a short tail after the ring.
  */
 import { loudnessEnvelope } from './envelope.js';
+import { median } from '../../utils/numbers.js';
 
 /** Kept before the onset, in ms: enough for the pick's first edge, too little to hear as a gap. */
 export const LEAD_IN_MS = 5;
@@ -91,13 +92,4 @@ export function findHit(channels, sampleRate, hitAfter = null) {
 		noiseDb,
 		envelope
 	};
-}
-
-/**
- * The middle value (digital silence, -Infinity dB, counts as the quietest).
- * @param {Float32Array} values
- */
-function median(values) {
-	const sorted = [...values].sort((a, b) => a - b);
-	return sorted[Math.floor(sorted.length / 2)];
 }

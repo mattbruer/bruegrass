@@ -45,11 +45,13 @@
 	let cycledBefore = '';
 	$effect(() => {
 		const bars = cycle.bars;
-		const key = JSON.stringify(bars);
+		const window = cycle.window;
+		const key = JSON.stringify([bars, window]);
 		if (key === cycledBefore) return;
 		cycledBefore = key;
 		untrack(() => {
 			loop.cycleBars = bars;
+			loop.cycleWindow = window;
 			player.restartIfPlaying();
 		});
 	});

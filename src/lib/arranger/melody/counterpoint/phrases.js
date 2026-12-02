@@ -8,6 +8,7 @@
  * (the `P:` lines the tune has from the chart's sections).
  */
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
+import { median } from '../../../utils/numbers.js';
 
 /** What a phrase of so many bars costs: 4 is the usual length. */
 const LENGTH_COST = { 1: 6, 2: 2, 3: 1, 4: 0, 5: 2, 6: 2, 7: 3, 8: 2 };
@@ -87,10 +88,4 @@ function gapAtEnd(lead, bars) {
 		if (place >= 0) atEnd[place] = Math.max(atEnd[place], size);
 	});
 	return atEnd;
-}
-
-/** @param {number[]} values */
-function median(values) {
-	const sorted = [...values].sort((a, b) => a - b);
-	return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }

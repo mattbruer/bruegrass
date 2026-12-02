@@ -1,13 +1,12 @@
 <script>
 	/**
 	 * The cycle strip above the ruler, Logic's way: drag across it to make a
-	 * cycle and it turns on (its ends snap to sixteenth notes, or go anywhere
+	 * cycle and it turns on (its ends snap to the grid chosen, or go anywhere
 	 * with Snap off); drag either end of the cycle to lengthen or shorten it,
 	 * or its middle to slide it; click it to turn the cycle on or off (with no
 	 * cycle yet, a click cycles that bar). A finger gets wider end grips, and a
 	 * tap on an end leaves the cycle as it is (the ▾ menu steps it a bar at a
-	 * time, for when an end is off screen). `fit` given, every cycle made is
-	 * fitted by it (Tracks: onto bar lines, as the band loops whole bars).
+	 * time, for when an end is off screen).
 	 */
 	import {
 		barAround,
@@ -26,12 +25,11 @@
 	 *   cycle: { region: Cycle | null, on: boolean, set: (region: Cycle) => void, turn: (on: boolean) => void },
 	 *   ruler: import('../../tracks/ruler.js').RulerBar[],
 	 *   scale: ReturnType<typeof import('../../tracks/trackScale.js').trackScale>,
-	 *   snap?: boolean,
-	 *   fit?: (cycle: Cycle | null, lines: number[]) => Cycle | null
+	 *   snap?: number,
 	 * }}
-	 *   snap: ends on sixteenth notes (else anywhere, before `fit`)
+	 *   snap: the grid the ends snap to, in quarters (0: anywhere)
 	 */
-	let { cycle, ruler, scale, snap = false, fit = (made) => made } = $props();
+	let { cycle, ruler, scale, snap = 0 } = $props();
 
 	/** px before a press counts as a drag */
 	const DRAG_THRESHOLD = 4;
@@ -83,11 +81,10 @@
 			cycle: before,
 			quarters: pressedAt
 		} = /** @type {NonNullable<typeof press>} */ (press);
-		if (before && part === 'from') return fit(cycleFromTo(before.to, quarters, lines, snap), lines);
-		if (before && part === 'to') return fit(cycleFromTo(before.from, quarters, lines, snap), lines);
-		if (before && part === 'body')
-			return fit(movedCycle(before, quarters - pressedAt, lines, snap), lines);
-		return fit(cycleFromTo(pressedAt, quarters, lines, snap), lines);
+		if (before && part === 'from') return cycleFromTo(before.to, quarters, lines, snap);
+		if (before && part === 'to') return cycleFromTo(before.from, quarters, lines, snap);
+		if (before && part === 'body') return movedCycle(before, quarters - pressedAt, lines, snap);
+		return cycleFromTo(pressedAt, quarters, lines, snap);
 	}
 
 	/** @param {PointerEvent & { currentTarget: HTMLElement }} event */

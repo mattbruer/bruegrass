@@ -120,7 +120,8 @@ export async function putTake(take, channels, { sent = null, film = null } = {})
 	transaction
 		.objectStore('takeAudio')
 		.put(sent ? { id: take.id, channels, sent } : { id: take.id, channels });
-	if (film) transaction.objectStore('takeVideo').put({ id: take.id, bytes: filmBytes, type: film.type });
+	if (film)
+		transaction.objectStore('takeVideo').put({ id: take.id, bytes: filmBytes, type: film.type });
 	await finished(transaction);
 	await askToKeepData();
 	return take;

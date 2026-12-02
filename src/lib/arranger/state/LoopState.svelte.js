@@ -42,6 +42,13 @@ export class LoopState {
 	 */
 	cycleBars = $state.raw(null);
 
+	/**
+	 * The stretch within those bars that really loops, quarters from the whole
+	 * song's bar 1 (the start is negative in the pickup bar). Null: all of them.
+	 * @type {{ from: number, to: number } | null}
+	 */
+	cycleWindow = $state.raw(null);
+
 	#choice = $derived(
 		this.#playingThrough && this.cycleBars
 			? { section: WHOLE_ARRANGEMENT, ...this.cycleBars }
@@ -74,6 +81,29 @@ export class LoopState {
 	/** Where the loop starts in the whole song, in quarter notes (for the melody). */
 	startInSong = $derived(this.isPartial ? loopOffset(this.#arrangement.sections, this.#choice) : 0);
 
+	/**
+	 * What plays runs to the song's last bar, so it leads back to the top and the
+	 * melody's pickup comes round at its end (a cycle that stops sooner has no pickup to come round to).
+	 */
+	reachesSongEnd = $derived.by(() => {
+		if (!this.isPartial) return true;
+		const sections = this.#arrangement.sections;
+		const played = loopScope(sections, this.#choice.section);
+		const lastPlayed = played[Math.min(played.length, Math.max(1, this.#choice.to)) - 1];
+		const lastOfSong = loopScope(sections, WHOLE_ARRANGEMENT).at(-1);
+		return (
+			lastPlayed?.section === lastOfSong?.section && lastPlayed?.measure === lastOfSong?.measure
+		);
+	});
+
+	/** The stretch that loops, quarters from the top of what plays (null: all of it). */
+	windowInPass = $derived.by(() => {
+		const window = this.#playingThrough && this.cycleBars ? this.cycleWindow : null;
+		return window
+			? { from: window.from - this.startInSong, to: window.to - this.startInSong }
+			: null;
+	});
+
 	/** After picking a section: loop all of its bars. */
 	useAllBarsOfSection() {
 		this.from = 1;
@@ -90,6 +120,7 @@ export class LoopState {
 		return () => {
 			this.#playingThrough = false;
 			this.cycleBars = null;
+			this.cycleWindow = null;
 		};
 	}
 

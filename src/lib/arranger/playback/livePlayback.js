@@ -9,7 +9,7 @@ import { bassVoiceIn } from '../instruments/bassVoices.js';
 import { getChannel } from '../mixer/mixerGraph.svelte.js';
 import { mixer } from '../mixer/mixer.svelte.js';
 import { channelInstrument } from '../instruments/tuneInstruments.js';
-import { createStream } from './scheduler.js';
+import { createStream, createStretchStream } from './scheduler.js';
 import { rhythm } from '../chart/timeline.js';
 import { songClickGrid } from './metronome/clickGrid.js';
 import { createTakePlayback } from '../takes/playTakes.js';
@@ -36,7 +36,8 @@ const TICK = 0.1;
  *   swing?: number,
  *   tempoCurve?: import('../chart/tempoCurve.js').TempoPoint[],
  *   takes?: import('../takes/playTakes.js').PlayableClip[],
- *   regionStart?: number, countIn?: number, passes?: number, from?: number
+ *   regionStart?: number, countIn?: number, passes?: number, from?: number,
+ *   cycle?: { from: number, to: number } | null
  * }} options
  *   capo: the guitar's, for its shapes only; transpose: the Key, semitones for every instrument;
  *   melody: from melodyEvents() for these sections at this tempo, played on
@@ -47,7 +48,9 @@ const TICK = 0.1;
  *   start in the song (seconds), for the takes;
  *   countIn: at least this long before bar 1 (seconds), e.g. a bar of clicks to record after;
  *   passes: play only this many passes (default: loop until stopped);
- *   from: start this far into the pass (quarters), to carry on where it stopped
+ *   from: start this far into the pass (quarters), to carry on where it stopped;
+ *   cycle: loop only this stretch of the pass (quarters from the pass's bar 1, the start may be
+ *   negative: in the pickup bar), anywhere in a bar, as in Logic
  * @returns {Promise<{
  *   stop: () => void,
  *   barOne: number,
@@ -93,8 +96,12 @@ export async function playArrangement(sections, options = {}) {
 	 */
 	const context = Tone.getContext();
 	// A pickup is a whole bar before bar 1 (songStart.js); the count-in comes before that
-	const from = options.from ?? 0;
-	const hasPickup = from === 0 && (performance.melody?.leadIn ?? 0) > 0;
+	// A cycle loops a stretch of the pass, which may start or end anywhere in a bar
+	const cycle = options.cycle ?? null;
+	const stretch = cycle && { from: clock.secondsAt(cycle.from), to: clock.secondsAt(cycle.to) };
+	const loopSeconds = stretch ? stretch.to - stretch.from : duration;
+	const from = cycle ? 0 : (options.from ?? 0);
+	const hasPickup = from === 0 && !cycle && (performance.melody?.leadIn ?? 0) > 0;
 	const pickupBar = -clock.secondsAt(
 		songStartOf(hasPickup, firstBar(sections, 60 / quarter).quarters)
 	);
@@ -102,21 +109,40 @@ export async function playArrangement(sections, options = {}) {
 	const takes = await createTakePlayback(
 		Tone,
 		options.takes ?? [],
-		{ regionStart: options.regionStart ?? 0, passLength: duration, lead: pickupBar },
+		stretch
+			? { regionStart: (options.regionStart ?? 0) + stretch.from, passLength: loopSeconds, lead: 0 }
+			: { regionStart: options.regionStart ?? 0, passLength: duration, lead: pickupBar },
 		getChannel
 	);
 	// Carrying on part way through: bar 1 was in the past, and the notes before now are skipped
-	const start = Tone.now() + START_DELAY + lead - clock.secondsAt(from);
-	const end = options.passes ? options.passes * duration : Infinity;
+	// (A cycle's `start` is where its stretch begins, so the clock below counts from there)
+	const start = stretch
+		? Tone.now() + START_DELAY + lead
+		: Tone.now() + START_DELAY + lead - clock.secondsAt(from);
+	const end = options.passes ? options.passes * loopSeconds : Infinity;
+	/** Where bar 1 of the pass falls, if the pass were played from its top (audio-clock seconds). */
+	const barOneAt = start - (stretch?.from ?? 0);
+	/** Seconds into the pass that the audio clock says it is, looping inside the cycle's stretch. */
+	const inPassSeconds = (/** @type {number} */ elapsed) =>
+		stretch ? stretch.from + (elapsed < 0 ? elapsed : elapsed % loopSeconds) : elapsed;
 	/** @type {number | undefined} */
 	let timer;
 	let stopped = false;
 
-	const streams = [...band.streams, takes.stream].map(({ notes, period, play }) => ({
-		stream: createStream(notes, period),
-		play
-	}));
-	if (from === 0) band.playIntro(start);
+	const streams = [
+		...band.streams.map(({ notes, intro, period, play }) => ({
+			stream: stretch
+				? createStretchStream(
+						intro ? [...intro, ...notes].sort((a, b) => a.time - b.time) : notes,
+						period,
+						{ ...stretch, passLength: duration }
+					)
+				: createStream(notes, period),
+			play
+		})),
+		{ stream: createStream(takes.stream.notes, takes.stream.period), play: takes.stream.play }
+	];
+	if (from === 0 && !stretch) band.playIntro(start);
 
 	/*
 	 * Lookahead scheduler: every TICK, queue just the notes due within the
@@ -140,15 +166,15 @@ export async function playArrangement(sections, options = {}) {
 
 	return {
 		/** The audio-clock time of bar 1 of the first pass (seconds). */
-		barOne: start,
+		barOne: barOneAt,
 		/** When the band comes in: bar 1, or where it carries on from (audio-clock seconds). */
-		startsAt: start + clock.secondsAt(from),
+		startsAt: start + (stretch ? 0 : clock.secondsAt(from)),
 		/** Where the song starts: the pickup bar, else where the band comes in (audio-clock seconds). */
-		songStartsAt: start + clock.secondsAt(from) - pickupBar,
+		songStartsAt: start + (stretch ? 0 : clock.secondsAt(from) - pickupBar),
 		/** How long the melody's pickup is before bar 1 (seconds; 0 without one). */
 		pickup: performance.melody?.leadIn ?? 0,
-		/** One pass, in seconds. */
-		passLength: duration,
+		/** One pass, in seconds (a cycle's stretch, when there is one). */
+		passLength: loopSeconds,
 		/** Seconds until the last pass ends (Infinity while it loops). */
 		secondsLeft: () => start + end - Tone.now(),
 		/**
@@ -157,13 +183,16 @@ export async function playArrangement(sections, options = {}) {
 		 */
 		beats() {
 			if (stopped || Tone.immediate() - start >= end) return null; // done, only ringing
-			return { elapsed: clock.quartersAt(Tone.immediate() - start), length: clock.passQuarters };
+			return {
+				elapsed: clock.quartersAt(inPassSeconds(Tone.immediate() - start)),
+				length: clock.passQuarters
+			};
 		},
 		/** Where playback is right now, by the audio clock. */
 		position() {
 			const elapsed = Tone.immediate() - start;
 			if (stopped || elapsed < 0 || elapsed >= end) return null;
-			const inPass = clock.quartersAt(elapsed) % clock.passQuarters;
+			const inPass = Math.max(0, clock.quartersAt(inPassSeconds(elapsed)) % clock.passQuarters);
 			const q = Math.min(Math.floor(inPass), grid.length - 1);
 			const slot = positions[grid[q].slot];
 			return {
@@ -179,10 +208,23 @@ export async function playArrangement(sections, options = {}) {
 		 * follows the bars), from when the band comes in: before that is the count-in's.
 		 */
 		clicks: {
-			origin: start,
-			from: start + clock.secondsAt(from),
-			clock,
-			grid: songClickGrid(sections)
+			...(stretch && cycle
+				? {
+						origin: start,
+						from: start,
+						clock: shiftedClock(clock, cycle.from),
+						grid: clicksBetween(
+							songClickGrid(sections),
+							cycle,
+							firstBar(sections, 60 / quarter).quarters
+						)
+					}
+				: {
+						origin: start,
+						from: start + clock.secondsAt(from),
+						clock,
+						grid: songClickGrid(sections)
+					})
 		},
 		stop() {
 			stopped = true;
@@ -190,5 +232,41 @@ export async function playArrangement(sections, options = {}) {
 			band.stop();
 			takes.stop();
 		}
+	};
+}
+
+/**
+ * The clock as counted from a point in the pass (quarters), for a click grid that starts there.
+ * @param {import('../chart/tempoCurve.js').TempoClock} clock
+ * @param {number} at
+ * @returns {import('../chart/tempoCurve.js').TempoClock}
+ */
+function shiftedClock(clock, at) {
+	const origin = clock.secondsAt(at);
+	return {
+		...clock,
+		secondsAt: (quarters) => clock.secondsAt(quarters + at) - origin,
+		quartersAt: (seconds) => clock.quartersAt(seconds + origin) - at
+	};
+}
+
+/**
+ * The clicks that fall inside a cycle, counted from its start. A cycle that
+ * starts in the pickup bar gets that bar's clicks too (a bar like bar 1 before it).
+ * @param {import('./metronome/clickGrid.js').ClickGrid} grid
+ * @param {{ from: number, to: number }} cycle quarters
+ * @param {number} barQuarters bar 1's length
+ * @returns {import('./metronome/clickGrid.js').ClickGrid}
+ */
+function clicksBetween(grid, { from, to }, barQuarters) {
+	const pickupClicks = Array.from({ length: Math.round(barQuarters) }, (_, i) => ({
+		at: i - Math.round(barQuarters),
+		accent: i === 0
+	}));
+	return {
+		lengthQuarters: to - from,
+		beats: [...pickupClicks, ...grid.beats]
+			.filter(({ at }) => at >= from - 1e-6 && at < to - 1e-6)
+			.map(({ at, accent }) => ({ at: at - from, accent }))
 	};
 }

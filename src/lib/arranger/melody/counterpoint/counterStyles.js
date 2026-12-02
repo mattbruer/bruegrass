@@ -53,16 +53,23 @@ export function skeletonNotes(chord, key) {
 /**
  * The notes a line's steps walk on over a chord (pitch classes): its scale
  * read in the key with the chords around it, so an extended dominant, a
- * ii–V chain or a borrowed chord gets the scale it has there.
+ * ii–V chain or a borrowed chord gets the scale it has there. Bluesy, it
+ * hears the melody over the chord too (it wins) and adds the key's blue notes.
  * @param {string | null} symbol the chord as written (null: no chord)
  * @param {{ before: string[], after: string[] }} around the different chords either side
  * @param {PlainKey} key
+ * @param {number[] | null} [bluesOver] bluesy, with the melody heard over the chord (pitch classes)
+ * @returns {{ notes: number[], blue: number[] }} blue: the blue notes among them
  */
-export function stepNotes(symbol, around, key) {
+export function stepNotes(symbol, around, key, bluesOver = null) {
 	const keyScale = (key.minor ? MINOR_SCALE : MAJOR_SCALE).map((step) => (key.tonic + step) % 12);
-	if (!symbol) return keyScale;
-	const scale = scaleOverChord(symbol, { ...around, key: keyName(key) });
-	return scale?.pitchClasses ?? keyScale;
+	if (!symbol) return { notes: keyScale, blue: [] };
+	const scale = scaleOverChord(symbol, {
+		...around,
+		key: keyName(key),
+		...(bluesOver && { blues: true, melody: bluesOver.map((pc) => PITCH_NAMES[pc]) })
+	});
+	return { notes: scale?.pitchClasses ?? keyScale, blue: scale?.blue ?? [] };
 }
 
 /** @param {PlainKey} key e.g. "G", "Em" */

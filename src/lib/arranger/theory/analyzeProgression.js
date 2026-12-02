@@ -69,6 +69,9 @@ export function analyzeProgression(names, keys) {
 function readingAt(names, i, key) {
 	const chord = readChord(names[i], key);
 	if (!chord) return null;
+	if (carriesOn(names, i) && inKey(chord.degree, 'triad', key.minor)) {
+		return plainReading(chord, null, key);
+	}
 	const next = nextChange(names, i);
 	const nextChord = next === null ? null : readChord(names[next], key);
 	const asDominant = dominantReading(chord, nextChord, key);
@@ -118,6 +121,17 @@ function nextChange(names, i) {
 		if (parseChord(names[index]) && names[index] !== names[i]) return index;
 	}
 	return null;
+}
+
+/**
+ * The same chord again next (G | G | C): this one doesn't lead anywhere
+ * yet. Only for a key chord (G7 over two bars is I7, then V7/IV on the
+ * last); A7 | A7 | D stays V7/V throughout, as A isn't the key's chord.
+ * @param {string[]} names
+ * @param {number} i
+ */
+function carriesOn(names, i) {
+	return names.length > 1 && names[(i + 1) % names.length] === names[i];
 }
 
 /* ---- Dominants: V7/x and subV7/x ---- */

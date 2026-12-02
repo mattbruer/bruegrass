@@ -125,6 +125,7 @@ export class PlayerState {
 				style: this.#arrangement.style,
 				tempoCurve: this.#arrangement.tempoCurve,
 				offset: this.#loop.startInSong,
+				cycle: this.#loop.windowInPass,
 				takes: await this.takesToPlay(leaveOutTrack ?? null),
 				regionStart: this.#arrangement.clock.secondsAt(this.#loop.startInSong),
 				countIn: countInBars * bar.seconds,
@@ -249,15 +250,17 @@ export class PlayerState {
 	#melodyForThisPass() {
 		const melody = this.#melody.line;
 		const startInSong = this.#loop.startInSong;
+		const cycle = this.#loop.windowInPass;
 		this.#melodyTiming = {
 			offset: startInSong,
-			pickup: startInSong === 0 ? this.#melody.pickup : 0
+			pickup: startInSong === 0 && (!cycle || cycle.from < 0) ? this.#melody.pickup : 0
 		};
 		if (!melody) return null;
 
 		return melodyEvents(melody, {
 			sections: this.#loop.sectionsToPlay,
 			offset: startInSong,
+			loop: !this.#loop.windowInPass && this.#loop.reachesSongEnd,
 			bpm: this.#arrangement.bpm,
 			shift: this.#arrangement.transpose // ABC is at concert pitch, so the capo doesn't move it
 		});

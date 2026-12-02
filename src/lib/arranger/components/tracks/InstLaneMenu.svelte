@@ -3,14 +3,14 @@
 	 * An instrument lane's menu (⋯ beside its name): a name of your own (a
 	 * generated line's is its lead's, shown but not typed),
 	 * moving it up or down; for the melody or a part you wrote, harmony
-	 * lines generated from it; for any line of the tune, copying it to a lane
+	 * lines generated from it (a dialog); for any line of the tune, copying it to a lane
 	 * of its own; for an added part, making it the bass line (rare: most people
 	 * never write a bass) or taking it away.
 	 */
 	import Popover from '$lib/components/Popover.svelte';
 	import MoveLane from './MoveLane.svelte';
 	import CopyToLaneButton from './CopyToLaneButton.svelte';
-	import HarmonyChoices from '../melody/HarmonyChoices.svelte';
+	import ArrangeDialog from '../melody/ArrangeDialog.svelte';
 	import { isGenerated } from '../../melody/harmony/generatedParts.js';
 	import { MELODY_CHANNEL } from '../../melody/harmony/partChannels.js';
 	import StyleSelect from '../page/StyleSelect.svelte';
@@ -34,6 +34,7 @@
 
 	const { parts, bass, melody } = useArranger();
 
+	let arrangeOpen = $state(false);
 	const added = $derived(isExtraPart(lane.id));
 	const generated = $derived(isGenerated(melody.generated, lane.id));
 	/** A line harmony can be written from: the melody, or a part you wrote. */
@@ -90,7 +91,12 @@
 		{/if}
 		<MoveLane id={lane.id} {lanes} />
 		{#if leads}
-			<HarmonyChoices lead={lane.id} />
+			<button
+				type="button"
+				class="ui-button ui-menu-item"
+				onclick={() => (arrangeOpen = true)}
+				use:tooltip={TIPS.tracks.laneArrange}>Write lines from this lane…</button
+			>
 		{/if}
 		{#if lane.id === MELODY_CHANNEL || added}
 			<CopyToLaneButton part={lane.id} class="ui-menu-item" />
@@ -113,6 +119,9 @@
 		{/if}
 	</div>
 </Popover>
+{#if leads}
+	<ArrangeDialog bind:open={arrangeOpen} lead={lane.id} name={lane.name} />
+{/if}
 
 <style>
 	.menu {

@@ -7,7 +7,7 @@
 	 * back. Says why when it can't.
 	 */
 	import { useArranger } from '../../state/context.js';
-	import { cycleBarNumbers } from '../../transcription/cycle.js';
+	import { barsWithin } from '../../transcription/cycle.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 
@@ -22,7 +22,7 @@
 	const { songBars } = useArranger();
 	const tips = TIPS.tracks.songBars;
 
-	const bars = $derived(cycle.region ? cycleBarNumbers(cycle.region, ruler) : null);
+	const bars = $derived(cycle.region ? barsWithin(cycle.region, ruler) : null);
 	const count = $derived(bars ? bars.to - bars.from + 1 : 0);
 	const problem = $derived(bars ? songBars.problem(bars.from, bars.to) : '');
 	/** Why the last try didn't happen. */

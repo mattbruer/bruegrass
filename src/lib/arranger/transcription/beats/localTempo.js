@@ -4,6 +4,7 @@
  * drifts slowly, so tracking again against this lets the tempo drift but
  * not jump: a beat finder that loses its place shows up as a jump.
  */
+import { median } from '../../../utils/numbers.js';
 
 /** How many beats either side make up "the bars around" a moment. */
 export const NEARBY_BEATS = 16;
@@ -40,10 +41,4 @@ function between(middles, local, i, t) {
 	if (t <= middles[0] || i >= middles.length - 1) return local[Math.min(i, local.length - 1)];
 	const along = (t - middles[i]) / (middles[i + 1] - middles[i]);
 	return local[i] + along * (local[i + 1] - local[i]);
-}
-
-/** @param {number[]} values */
-function median(values) {
-	const sorted = [...values].sort((a, b) => a - b);
-	return sorted[Math.floor(sorted.length / 2)];
 }

@@ -12,6 +12,7 @@
  * seconds from bar 1.
  */
 import { takeStart } from './takeTiming.js';
+import { clamp } from '../../utils/numbers.js';
 
 /**
  * @typedef {import('$lib/storage/songTakes.js').TakeDocument} TakeDocument
@@ -211,13 +212,4 @@ function fitFades(clip) {
 	const length = clipLength(clip);
 	const fadeIn = Math.min(clip.fadeIn, length);
 	return { ...clip, fadeIn, fadeOut: Math.min(clip.fadeOut, length - fadeIn) };
-}
-
-/**
- * @param {number} value
- * @param {number} low
- * @param {number} high
- */
-function clamp(value, low, high) {
-	return Math.min(high, Math.max(low, value));
 }

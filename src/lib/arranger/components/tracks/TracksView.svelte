@@ -23,7 +23,7 @@
 	import { orderedLanes, withLaneMoved, dropIndex } from '../../tracks/laneOrder.js';
 	import { readChartOnBars } from '../../transcription/readChartOnBars.js';
 	import { chartWithTypedBar, isHeld, slotsOf } from '../../transcription/barChords.js';
-	import { onBarLines } from '../../transcription/cycle.js';
+	import { CYCLE_SNAP_QUARTERS } from '../../transcription/cycle.js';
 	import { bassPart } from '../../bass/songBass.js';
 	import { bassVoiceIn } from '../../instruments/bassVoices.js';
 	import { voiceChannels } from '../../melody/harmony/partChannels.js';
@@ -316,7 +316,7 @@
 					<SongBarTools {cycle} ruler={bars} />
 				</CycleSectionMenu>
 			</div>
-			<CycleStrip {cycle} ruler={bars} {scale} fit={onBarLines} />
+			<CycleStrip {cycle} ruler={bars} {scale} snap={CYCLE_SNAP_QUARTERS} />
 
 			<div class="corner ui-side-column"></div>
 			<!-- svelte-ignore a11y_click_events_have_key_events (Home and the clock get there by keyboard) -->

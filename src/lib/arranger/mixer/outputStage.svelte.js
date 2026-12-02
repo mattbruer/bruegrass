@@ -9,6 +9,7 @@ import {
 	OUTPUT_GAIN_RANGE,
 	TARGET_LUFS
 } from '../../audio/output/outputSettings.js';
+import { clamp } from '../../utils/numbers.js';
 
 /** The A/B comparison (see setComparison in createOutputStage.js). Not saved: it's for listening. */
 export const outputComparison = $state({
@@ -37,13 +38,4 @@ export function matchTargetLoudness(readings) {
 	const changeDb = gain - mixer.output.gain;
 	mixer.output.gain = gain;
 	return { ok: true, changeDb };
-}
-
-/**
- * @param {number} value
- * @param {number} min
- * @param {number} max
- */
-function clamp(value, min, max) {
-	return Math.min(max, Math.max(min, value));
 }

@@ -21,8 +21,18 @@ export const PAD_LAYOUTS = Object.freeze([
 	{ id: 'pad-four', name: '4 voices', parts: ['pad-1', 'pad-2', 'pad-3', 'pad-4'] }
 ]);
 
-/** How a pad is voiced, as data; a new way is one entry (only close voicing so far). */
-export const PAD_STYLES = Object.freeze([{ id: 'close', name: 'Close' }]);
+/**
+ * How a pad is voiced, as data; a new way is one entry. `color`: the 9th
+ * for the root and the 13th for the 5th (padVoicings.js withColor);
+ * `open`: spread wider than an octave (drop 2).
+ */
+export const PAD_STYLES = Object.freeze([
+	{ id: 'close', name: 'Close', color: false, open: false },
+	{ id: 'open', name: 'Open', color: false, open: true },
+	{ id: 'color', name: 'Color (9 and 13)', color: true, open: false }
+]);
+
+/** @typedef {(typeof PAD_STYLES)[number]} PadStyle */
 
 /** @typedef {(typeof PAD_PARTS)[number]} PadPart */
 

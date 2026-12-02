@@ -7,12 +7,13 @@
  */
 import { phrasePlan } from './phrasePlan.js';
 import { figureFor, skeletonLength, skeletonOffset, stepsToward } from './figures.js';
-import { bestSkeleton } from './skeleton.js';
+import { bestSkeleton, parallelPerfect } from './skeleton.js';
 import { counterPart, linesBefore } from './counterParts.js';
 import { counterStyle, skeletonNotes, stepNotes } from './counterStyles.js';
 import { chordPitchClasses, readChordName } from '../../theory/chordTypes.js';
 import { chordsAround } from '../../theory/chordsAround.js';
 import { lineMusicOver, readLeadLane } from '../harmony/lineFromLead.js';
+import { blueNotesFit, melodyDuring } from '../blues/blueNotes.js';
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 
 const EIGHTH = TICKS_PER_QUARTER / 2;
@@ -24,8 +25,9 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  * @typedef {import('./counterParts.js').CounterPart} CounterPart
  * @typedef {import('../roll/editNotes.js').DrawnNote} DrawnNote
  * @typedef {import('../harmony/writeHarmonies.js').HarmonyOf} HarmonyOf
- * @typedef {{ style: string, busy?: number }} LineWay
- *   how a line is written: its style (counterStyles.js) and how busy it is (busyLevels.js)
+ * @typedef {{ style: string, busy?: number, blues?: boolean }} LineWay
+ *   how a line is written: its style (counterStyles.js), how busy it is (busyLevels.js),
+ *   and whether it's bluesy (melody/blues/)
  */
 
 /**
@@ -75,7 +77,7 @@ function writtenUpTo(lead, part, way, alongside) {
  * @param {boolean} decorates it plays the runs and turns where the lead holds
  * @returns {DrawnNote[]}
  */
-function counterNotes(lead, part, { style: styleId, busy }, written, decorates) {
+function counterNotes(lead, part, { style: styleId, busy, blues }, written, decorates) {
 	const style = counterStyle(styleId);
 	const key = lead.score.key.pc;
 	const units = phrasePlan(lead);
@@ -84,7 +86,15 @@ function counterNotes(lead, part, { style: styleId, busy }, written, decorates) 
 	const figures = units.map((unit, i) => figureFor(unit, units[i + 1], rhythm));
 	const chords = units.map((unit) => (unit.chord ? readChordName(unit.chord.split('/')[0]) : null));
 	const names = units.map((unit) => unit.chord?.split('/')[0] ?? null);
-	const scales = names.map((name, i) => stepNotes(name, chordsAround(names, i), lead.key));
+	const steps = names.map((name, i) =>
+		stepNotes(
+			name,
+			chordsAround(names, i),
+			lead.key,
+			blues ? melodyDuring(lead.notes, units[i]) : null
+		)
+	);
+	const scales = steps.map((each) => each.notes);
 	const toneSets = chords.map((chord) => skeletonNotes(chord, lead.key));
 	const range = rangeOf(lead, part.range, key);
 	const neighbour = (part.outside && written.get(part.outside)) || lead.notes;
@@ -110,6 +120,7 @@ function counterNotes(lead, part, { style: styleId, busy }, written, decorates) 
 			guideTones: chord ? guideTones(chord) : [],
 			change: i > 0 && unit.chord !== units[i - 1].chord,
 			last: unit.last,
+			restsHere: unit.first || unit.phraseEnd || unit.last,
 			towardSteps: stepsToward(figures[i]),
 			stepsBetween: (/** @type {number} */ a, /** @type {number} */ b) =>
 				stepsBetween(a, b, scales[i]),
@@ -120,13 +131,40 @@ function counterNotes(lead, part, { style: styleId, busy }, written, decorates) 
 	const skeleton = bestSkeleton(slots, style);
 	/** @type {DrawnNote[]} */
 	const line = [];
+	const voices = [lead.notes, ...written.values()];
 	units.forEach((unit, i) => {
 		const next = skeleton[i + 1] ?? skeleton[i];
+		const arrives = slots[i + 1] && { midi: next, start: slots[i + 1].tick };
+		const fit = (/** @type {number[]} */ scale) =>
+			notesThatFit(unit, figures[i], skeleton[i], next, scale, neighbour, part.side);
+		const bluesy = fit(scales[i]);
+		const { blue } = steps[i];
+		const notes = blueNotesFit([...bluesy, ...(arrives ? [arrives] : [])], blue, lead.notes)
+			? bluesy
+			: fit(scales[i].filter((pc) => !blue.includes(pc)));
+		const path = [line.at(-1), ...notes, arrives].filter((note) => note !== undefined);
 		line.push(
-			...notesThatFit(unit, figures[i], skeleton[i], next, scales[i], neighbour, part.side)
+			...(movesInParallel(path, voices)
+				? figureNotes(unit, plainly(figures[i]), skeleton[i], next, scales[i])
+				: notes)
 		);
 	});
 	return line;
+}
+
+/**
+ * Any step along the notes makes parallel 5ths or octaves with another voice.
+ * @param {{ start: number, midi: number }[]} notes in order
+ * @param {{ start: number, length: number, midi: number }[][]} voices
+ */
+function movesInParallel(notes, voices) {
+	return notes.slice(1).some((to, j) => {
+		const from = notes[j];
+		return voices.some((voice) => {
+			const [was, is] = [soundingAt(voice, from.start), soundingAt(voice, to.start)];
+			return was !== null && is !== null && parallelPerfect(from.midi, to.midi, was, is);
+		});
+	});
 }
 
 /**

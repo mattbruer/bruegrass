@@ -11,6 +11,7 @@
 	 * window): the page stays usable behind it, with no backdrop.
 	 *
 	 * With full it fills the window, and its content can grow to fill it.
+	 * With wide it's a roomier panel for content in columns.
 	 *
 	 * Usage:
 	 *   <Dialog bind:open title="Settings">...content...</Dialog>
@@ -22,10 +23,18 @@
 	 *   title: string,
 	 *   modal?: boolean,
 	 *   full?: boolean,
+	 *   wide?: boolean,
 	 *   children: import('svelte').Snippet
 	 * }}
 	 */
-	let { open = $bindable(false), title, modal = true, full = false, children } = $props();
+	let {
+		open = $bindable(false),
+		title,
+		modal = true,
+		full = false,
+		wide = false,
+		children
+	} = $props();
 
 	/** @type {HTMLDialogElement | undefined} */
 	let dialog = $state();
@@ -60,6 +69,7 @@
 	class="panel"
 	class:floating={!modal}
 	class:full
+	class:wide
 	aria-labelledby={titleId}
 	onclose={() => (open = false)}
 	onclick={closeIfBackdropClicked}
@@ -92,6 +102,10 @@
 		background-image: var(--face-3d);
 		box-shadow: var(--shadow-raised), var(--shadow-bevel), var(--shadow-drop-floating);
 		padding: 0;
+	}
+
+	.panel.wide {
+		width: min(46rem, calc(100% - 2rem));
 	}
 
 	/* A floating window sits near the top, over the page, which stays usable */

@@ -15,6 +15,11 @@
  * 11.   alt: the altered scale, the 7th mode of the melodic minor a half step up;
  * 12.   major with a b7 is a dominant, whose tensions are flexible;
  * 13.   minor: assume the b7, the 9 (not b9, except IIIm), the 11; the 6th varies.
+ * Blues (context.blues): a dominant on the key's I, IV or V is colour, not a
+ *       pull to resolve: Mixolydian (unless the melody rules it out, rule 4).
+ *       The key's blue notes (♭3, ♭5) join the scale where
+ *       each leans up a half step into the chord's 3rd or 5th (G7 in G gets
+ *       B♭ and C♯; C7 already has B♭). They're passing notes: blueNotes lists them.
  * Without a key or neighbours it narrows to a few candidates; each piece of
  * context narrows further. `steps` says which rule did what.
  */
@@ -24,9 +29,9 @@ import { chordScaleFor } from './chordScaleFor.js';
 import { readRomanNumeral } from './understanding/romanNumeralReading.js';
 
 /**
- * @typedef {{ key?: string, before?: string, after?: string, melody?: string }} ChordContext
+ * @typedef {{ key?: string, before?: string, after?: string, melody?: string, blues?: boolean }} ChordContext
  *   key: "G", "Em"; before/after: the chords around it, as many as you know,
- *   in play order ("Bm7 E7"); melody: notes over it, "F# A"
+ *   in play order ("Bm7 E7"); melody: notes over it, "F# A"; blues: add the key's blue notes
  * @typedef {{ name: string, notes: string[] }} ScaleChoice
  */
 
@@ -168,14 +173,25 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 			keyNotes.includes((fromTonic + semitonesOf(degree)) % 12)
 		);
 		const resolved = after ? resolution(chord, after, key, tonic, kind, !inKey) : null;
-		if (resolved) {
+		// G → C in G: G is the key's own chord, so I first; V/IV is the reading after it
+		const keyChordFirst = resolved && inKey && kind === 'major' && resolved.scale !== ownMode;
+		if (resolved && !keyChordFirst) {
 			does = resolved.does;
 			steps.push(resolved.step);
 			candidates = [resolved.scale, ...candidates.filter((name) => name !== resolved.scale)];
 		} else if (inKey && ownMode && candidates.includes(ownMode)) {
 			does = `a chord of the key (on degree ${fromTonic} semitones above ${context.key})`;
 			steps.push(`It belongs to the key: ${ownMode}, the key's own mode on this degree.`);
-			candidates = [ownMode, ...candidates.filter((name) => name !== ownMode)];
+			const second = keyChordFirst ? [resolved.scale] : [];
+			if (keyChordFirst)
+				steps.push(
+					`It also falls a fifth, so it could be heard as a ${resolved.does} (${resolved.scale}); without a 7th written, the key's own chord comes first.`
+				);
+			candidates = [
+				ownMode,
+				...second,
+				...candidates.filter((name) => name !== ownMode && !second.includes(name))
+			];
 		} else if (!inKey) {
 			const mode = parallelModeOf(degrees, fromTonic);
 			const bookScale = ourName(chordScaleFor({ tonic, minor: key.minor }, chord, after).scale);
@@ -227,6 +243,14 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		steps.push(`Rule 6: ${does}.`);
 	}
 
+	const onABluesDegree = tonic !== null && BLUES_DEGREES.includes((chord.root - tonic + 12) % 12);
+	if (context.blues && kind === 'dominant' && onABluesDegree && candidates.includes('Mixolydian')) {
+		candidates = ['Mixolydian', ...candidates.filter((name) => name !== 'Mixolydian')];
+		steps.push(
+			'Blues: a 7th on the key’s I, IV or V is colour, not a pull to resolve: Mixolydian.'
+		);
+	}
+
 	const melody = (context.melody ?? '')
 		.split(/[\s,]+/)
 		.filter(Boolean)
@@ -246,6 +270,15 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		);
 	}
 
+	const blueNotes =
+		context.blues && key && candidates[0]
+			? blueNotesOver(chord.root, degrees, candidates[0], (context.key ?? '').replace(/m$/, ''))
+			: [];
+	if (blueNotes.length)
+		steps.push(
+			`Blues: the key's blue notes ${blueNotes.join(' and ')} join the scale, each leaning up a half step into a chord tone.`
+		);
+
 	const book =
 		key && tonic !== null ? chordScaleFor({ tonic, minor: key.minor }, chord, after) : null;
 	return {
@@ -262,12 +295,39 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		...tensionsOver(rootName, candidates[0], degrees, kind),
 		does,
 		borrowedFrom,
+		blueNotes,
 		scale: candidates[0] ? choice(rootName, candidates[0]) : null,
 		otherCandidates: candidates.slice(1).map((name) => choice(rootName, name)),
 		ruledOut,
 		book: book ? { scale: book.scale, does: book.does, page: book.page } : null,
 		steps
 	};
+}
+
+/** The key's blue notes, as degrees of the key: the ♭3 and the ♭5 (spelled ♯4: it leans up into the 5th) */
+const BLUE_NOTES = ['b3', '#4'];
+/** The key's own I, IV and V (semitones above the tonic): a blues hears their 7ths as colour */
+const BLUES_DEGREES = [0, 5, 7];
+
+/**
+ * The key's blue notes that fit over a chord: not in the scale already, and
+ * a half step below the chord's 3rd or 5th, where a blue note leans
+ * (♭3 up to 3, ♭5 up to 5).
+ * @param {number} root the chord's (pitch class)
+ * @param {string[]} degrees the chord's own
+ * @param {string} scaleName its scale's (SCALES)
+ * @param {string} tonicName the key's, e.g. "G"
+ * @returns {string[]} spelled from the key ("Bb", "C#")
+ */
+function blueNotesOver(root, degrees, scaleName, tonicName) {
+	const scale = SCALES[/** @type {keyof typeof SCALES} */ (scaleName)].split(' ').map(semitonesOf);
+	const leansInto = degrees
+		.filter((degree) => /^(b|#)?[35]$/.test(degree))
+		.map((degree) => semitonesOf(degree));
+	return BLUE_NOTES.map((degree) => spell(tonicName, degree)).filter((name) => {
+		const above = ((pitchOfName(name) ?? 0) - root + 12) % 12;
+		return !scale.includes(above) && leansInto.includes((above + 1) % 12);
+	});
 }
 
 /** Semitones above the root a scale note may be called a tension at, by what the chord has */

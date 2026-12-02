@@ -13,7 +13,7 @@
 	import { abcjsIfLoaded } from '../../state/abcjsLoaded.svelte.js';
 	import { tuneReader } from '../../melody/abcjs.js';
 	import { partName as partNameOf } from '../../melody/partNames.js';
-	import { mixer } from '../../mixer/mixer.svelte.js';
+	import HearOnlyTheseLines from '../melody/HearOnlyTheseLines.svelte';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
 
@@ -33,15 +33,7 @@
 
 	let part = $derived(drawing.current?.id ?? '');
 	let partName = $derived(partNameOf(part, arranger.parts.names));
-	/** The line's lead and every line generated from it: the group singing together. */
-	let group = $derived.by(() => {
-		const lead = melody.generated.find((each) => each.id === part)?.lead;
-		if (!lead) return [];
-		return [lead, ...melody.generated.filter((each) => each.lead === lead).map((each) => each.id)];
-	});
-	let groupOnly = $derived(
-		mixer.channels.every((channel) => channel.solo === group.includes(channel.id))
-	);
+	let lead = $derived(melody.generated.find((each) => each.id === part)?.lead ?? '');
 
 	$effect(() => {
 		const abc = melody.notation;
@@ -81,11 +73,6 @@
 		melody.notation = before;
 		before = null;
 	}
-
-	function toggleGroupOnly() {
-		const on = !groupOnly;
-		for (const channel of mixer.channels) channel.solo = on && group.includes(channel.id);
-	}
 </script>
 
 {#if options.length > 0}
@@ -106,14 +93,7 @@
 			{/each}
 		</div>
 		<div class="flex flex-wrap items-center gap-2">
-			<button
-				type="button"
-				class="ui-button px-3 py-1.5"
-				class:ui-button-on={groupOnly}
-				aria-pressed={groupOnly}
-				onclick={toggleGroupOnly}
-				use:tooltip={TIPS.melody.harmonyOptions.singers}>Just the lead and its lines</button
-			>
+			<HearOnlyTheseLines {lead} />
 			{#if before !== null}
 				<button
 					type="button"

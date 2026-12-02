@@ -15,6 +15,15 @@ const AGAINST_MELODY = { 0: 'perfect', 7: 'perfect', 1: NEVER, 11: NEVER, 2: 8, 
 const UNISON = 100;
 /** A half step or major 7th (or 9th) with another voice. */
 const CLASH = [1, 11];
+/**
+ * The same note as another line, or an octave from it: a voice spent where it
+ * could fill out the chord. By the note's place in the chord (semitones above
+ * its root): a root or 5th is the note to double, a 3rd or 7th almost never
+ * (it defines the chord, and a 7th or leading tone has one way to resolve).
+ * Roots in octaves are free where the music rests (restsHere).
+ */
+const DOUBLES = 6;
+const DOUBLES_A_THIRD_OR_SEVENTH = 20;
 /** Meeting or crossing the melody while it's held. */
 const CROSSES = 200;
 /** Moving from one skeleton note to the next with nothing between (semitones). */
@@ -28,12 +37,12 @@ const ENDING_NOT_ROOT = 100;
  * @typedef {{
  *   tick: number, choices: number[], target: number, melody: number | null, melodyWhile: number[], side: number,
  *   others: (number | null)[], root: number | null, guideTones: number[],
- *   change: boolean, last: boolean, towardSteps: number, stepsBetween: (a: number, b: number) => number,
+ *   change: boolean, last: boolean, restsHere: boolean, towardSteps: number, stepsBetween: (a: number, b: number) => number,
  *   walkStart: (a: number, b: number) => number
  * }} SkeletonSlot
  *   tick: where the skeleton note starts; choices: the notes it may be; target: the arc's pitch;
  *   melody: what sounds there in its neighbour (the lead, or the line it sits outside of); others: in the other voices; melodyWhile: every melody note heard while it's held;
- *   side: -1 the line is below its neighbour, 1 above; guideTones: the chord's 3rd and 7th (pitch classes);
+ *   side: -1 the line is below its neighbour, 1 above; restsHere: the tune's first note, a phrase's end or the last (a cadence); guideTones: the chord's 3rd and 7th (pitch classes);
  *   towardSteps: how many notes walk from this one to the next; stepsBetween: scale steps between two notes;
  *   walkStart: the first of the notes walking from a to b (where the line really leaps to)
  * @typedef {{ perfect: number, guideTone: number }} SkeletonStyle
@@ -91,11 +100,24 @@ function ownCost(slot, note, style) {
 	if (slot.melody !== null) cost += againstMelody(slot.melody - note, style);
 	if (slot.others.some((other) => other !== null && CLASH.includes(mod(other - note, 12))))
 		cost += NEVER;
+	if (slot.others.some((other) => other !== null && mod(other - note, 12) === 0))
+		cost += doublingCost(slot, note);
 	if (slot.melodyWhile.some((melody) => (melody - note) * -slot.side <= 0)) cost += CROSSES;
 	if (slot.change && style.guideTone && !slot.guideTones.includes(mod(note, 12)))
 		cost += style.guideTone;
 	if (slot.last && slot.root !== null && mod(note - slot.root, 12) !== 0) cost += ENDING_NOT_ROOT;
 	return cost;
+}
+
+/**
+ * @param {SkeletonSlot} slot
+ * @param {number} note doubling another line
+ */
+function doublingCost(slot, note) {
+	if (slot.root === null) return DOUBLES;
+	const above = mod(note - slot.root, 12);
+	if (above === 0 && slot.restsHere) return 0;
+	return [3, 4, 10, 11].includes(above) ? DOUBLES_A_THIRD_OR_SEVENTH : DOUBLES;
 }
 
 /**
@@ -142,7 +164,7 @@ function moveCost(before, now, from, to) {
  * @param {number} otherFrom
  * @param {number} otherTo
  */
-function parallelPerfect(from, to, otherFrom, otherTo) {
+export function parallelPerfect(from, to, otherFrom, otherTo) {
 	if (
 		from === to ||
 		otherFrom === otherTo ||

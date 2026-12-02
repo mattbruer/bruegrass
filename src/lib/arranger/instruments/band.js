@@ -36,6 +36,7 @@ export function loadBuffer(Tone, url) {
 /**
  * @typedef {{
  *   notes: { time: number }[],
+ *   intro?: { time: number }[],
  *   period: number,
  *   play: (note: any, index: number, at: number) => void
  * }} Stream
@@ -217,6 +218,8 @@ export async function createBand(
 		// Same origin and period as the band: one pass of melody per pass of the arrangement
 		streams.push({
 			notes: melody.events,
+			/** The pickup, before bar 1: part of a cycle that starts in the pickup bar. */
+			intro: melody.intro,
 			period: performance.passLength,
 			/** @param {import('../melody/melody.js').MelodyEvent} note @param {number} i @param {number} at */
 			play: (note, _i, at) => playMelody(note, at)

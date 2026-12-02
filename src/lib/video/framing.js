@@ -3,6 +3,7 @@
  * black), and which point of the film is at the tile's centre. Plain
  * numbers, saved per A/V lane with the song; the sizes come from the page.
  */
+import { clamp } from '../utils/numbers.js';
 
 /** As far in as a film can be zoomed (times the least that fills its tile). */
 export const MOST_ZOOM = 4;
@@ -74,9 +75,4 @@ function keptCovering(tile, shown, { x, y }) {
 	const marginX = tile.width / 2 / shown.width;
 	const marginY = tile.height / 2 / shown.height;
 	return { x: clamp(x, marginX, 1 - marginX), y: clamp(y, marginY, 1 - marginY) };
-}
-
-/** @param {number} value @param {number} low @param {number} high */
-function clamp(value, low, high) {
-	return Math.min(high, Math.max(low, value));
 }

@@ -16,6 +16,7 @@
 	 */
 	import { useArranger } from '../../state/context.js';
 	import { trackScale } from '../../tracks/trackScale.js';
+	import { CYCLE_SNAP_QUARTERS } from '../../transcription/cycle.js';
 	import { gridSpan, markersShown, rulerFromBars } from '../../transcription/rulerFromBars.js';
 	import { quartersAt } from '../../transcription/tempoMap.js';
 	import { partLanes } from '../../transcription/partLanes.js';
@@ -192,7 +193,7 @@
 					cycle={transcription.cycle}
 					{ruler}
 					{scale}
-					snap={settings.transcribe.snapCycle}
+					snap={settings.transcribe.snapCycle ? CYCLE_SNAP_QUARTERS : 0}
 				/>
 			{/if}
 

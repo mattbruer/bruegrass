@@ -7,6 +7,7 @@
  */
 
 import { DEFAULT_METER, barQuarters } from './timeline.js';
+import { clamp } from '../../utils/numbers.js';
 
 /**
  * @typedef {import('./timeline.js').Section & { barOffset?: number, source?: number }} LoopSection
@@ -90,15 +91,6 @@ export function loopOffset(sections, { section, from }) {
 		}
 	}
 	return quarters;
-}
-
-/**
- * @param {number} value
- * @param {number} min
- * @param {number} max
- */
-function clamp(value, min, max) {
-	return Math.min(max, Math.max(min, value));
 }
 
 /**
