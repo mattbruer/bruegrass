@@ -158,17 +158,30 @@
 </script>
 
 <h1>Audio check</h1>
-<p>A tone through more and more of our audio. Listen for crackle at each step.</p>
+<p>A tone through more and more of our audio. Tap each step and listen for crackle.</p>
+<button class="step" onclick={() => (biggerBuffer = !biggerBuffer)}>
+	Bigger buffer: {biggerBuffer ? 'ON' : 'off'}
+</button>
 {#each CHAINS as chain, index (chain.name)}
-	<label style="display: block">
-		<input type="radio" bind:group={chainIndex} value={index} />
-		{chain.name}
-	</label>
+	<button
+		class="step"
+		onclick={() => {
+			chainIndex = index;
+			start();
+		}}
+	>
+		{index + 1}. Play: {chain.name}
+	</button>
 {/each}
-<label style="display: block">
-	<input type="checkbox" bind:checked={biggerBuffer} />
-	Bigger buffer (latency hint "playback")
-</label>
-<button onclick={start}>Start tone</button>
-<button onclick={stop}>Stop</button>
+<button class="step" onclick={stop}>Stop</button>
 <pre>{lines.join('\n')}</pre>
+
+<style>
+	.step {
+		display: block;
+		margin: 6px 0;
+		padding: 10px 14px;
+		border: 1px solid currentColor;
+		border-radius: 8px;
+	}
+</style>
