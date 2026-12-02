@@ -9,6 +9,12 @@
 	],
 	"suggestions": [
 		{
+			"id": "testing-page",
+			"text": "Testing checklist: Settings → General → The testing checklist (or /testing). Mark each item Pass / Fail / Skip with a note; turn on the Note button to jot things down on any page; then Copy for Claude (or Share… on the iPad) and paste it to me as the prompt. Each device keeps its own notes.",
+			"done": false,
+			"addedAt": "2026-12-02"
+		},
+		{
 			"id": "input-meter",
 			"text": "Input meter and gain: tap a lane's record button (it lights red) and the mic opens with a meter and an Input gain under the lane's name; play your loudest and aim for the shaded part. Try it on the iPad: how much gain the built-in mic needs, and whether it's then too noisy. Next: the iPad A/V check page (why the film stopped mid-playback)",
 			"done": false,

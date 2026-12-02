@@ -2,10 +2,24 @@ import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-auto';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { execSync } from 'node:child_process';
+
+/** The commit being built, so test notes say which version was tested (Vercel says it; else git). */
+function commitBeingBuilt() {
+	try {
+		return (process.env.VERCEL_GIT_COMMIT_SHA ?? execSync('git rev-parse HEAD').toString()).slice(
+			0,
+			7
+		);
+	} catch {
+		return 'unknown';
+	}
+}
 
 export default defineConfig({
 	// Phone testing over HTTPS: `cloudflared tunnel --url http://localhost:5173`
 	server: { allowedHosts: ['.trycloudflare.com'] },
+	define: { 'import.meta.env.VITE_COMMIT': JSON.stringify(commitBeingBuilt()) },
 	build: {
 		// AudioWorklet processors must load from a real file: browsers (Safari
 		// especially) don't reliably load worklet code from an inlined data: URL

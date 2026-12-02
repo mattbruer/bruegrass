@@ -10,6 +10,7 @@
 	import { page } from '$app/state';
 	import TopBar from '$lib/components/TopBar.svelte';
 	import SettingsPanel from '$lib/settings/SettingsPanel.svelte';
+	import NoteButton from '$lib/testing/NoteButton.svelte';
 	import { settings, loadSettings } from '$lib/settings/settings.svelte.js';
 	import { applyTheme } from '$lib/theme/theme.js';
 
@@ -38,4 +39,5 @@
 
 {#if !isSettingsWindow}
 	<SettingsPanel bind:open={settingsOpen} />
+	<NoteButton />
 {/if}
