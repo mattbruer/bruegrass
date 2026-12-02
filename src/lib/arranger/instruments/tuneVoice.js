@@ -5,7 +5,8 @@
  * for before they've arrived is left out (`loadTuneSamples` waits for them).
  */
 import { loadBuffer } from './band.js';
-import { SAMPLE_SETS } from './tuneInstruments.js';
+import { SAMPLE_SETS, holdsNotes } from './tuneInstruments.js';
+import { CROSSFADE, heldPieces } from './heldNote.js';
 import { levelMatchDb } from './sampleLoudness.js';
 import { startOnTheBeat } from './soundStart.js';
 
@@ -51,7 +52,7 @@ export async function loadTuneSamples(Tone, instrument) {
 export function createTuneVoice(Tone, instrument, destination, { live = true } = {}) {
 	/** @type {Set<import('tone').Player>} */
 	const players = new Set();
-	/** @type {Map<number, import('tone').Player>} the last note on each pitch */
+	/** @type {Map<number, import('tone').Player[]>} the last note on each pitch (its pieces: heldNote.js) */
 	const lastOn = new Map();
 	const pending = loadTuneSamples(Tone, instrument).catch(console.error);
 
@@ -74,28 +75,38 @@ export function createTuneVoice(Tone, instrument, destination, { live = true } =
 			const nearest = samples.reduce((best, each) =>
 				Math.abs(each.midi - midi) < Math.abs(best.midi - midi) ? each : best
 			);
-			lastOn.get(midi)?.stop(Math.max(0, time - DAMP));
+			for (const player of lastOn.get(midi) ?? []) player.stop(Math.max(0, time - DAMP));
 
 			const rate = 2 ** ((midi - nearest.midi) / 12);
-			const player = new Tone.Player({
-				url: nearest.buffer,
-				volume: nearest.gainDb + instrument.volumeDb + levelDb,
-				fadeIn: touch.attack,
-				fadeOut: RELEASE,
-				playbackRate: rate
-			}).connect(/** @type {any} */ (destination));
-			if (live)
-				player.onstop = () => {
-					players.delete(player);
-					if (lastOn.get(midi) === player) lastOn.delete(midi);
-					player.dispose();
-				};
-			players.add(player);
-			lastOn.set(midi, player);
-			if (instrument.struck || touch.skip > 0)
-				startOnTheBeat(player, nearest.buffer, time, touch.skip, rate);
-			else player.start(time);
-			player.stop(time + duration);
+			const pieces = holdsNotes(instrument)
+				? heldPieces(duration, nearest.buffer.duration / rate)
+				: [{ at: 0, offset: 0, length: duration }];
+			/** @type {import('tone').Player[]} */
+			const note = [];
+			pieces.forEach((piece, i) => {
+				const [first, last] = [i === 0, i === pieces.length - 1];
+				const player = new Tone.Player({
+					url: nearest.buffer,
+					volume: nearest.gainDb + instrument.volumeDb + levelDb,
+					fadeIn: first ? touch.attack : CROSSFADE,
+					fadeOut: last ? RELEASE : CROSSFADE,
+					playbackRate: rate
+				}).connect(/** @type {any} */ (destination));
+				if (live)
+					player.onstop = () => {
+						players.delete(player);
+						if (last && lastOn.get(midi) === note) lastOn.delete(midi);
+						player.dispose();
+					};
+				players.add(player);
+				note.push(player);
+				if (!first) player.start(time + piece.at, piece.offset * rate);
+				else if (instrument.struck || touch.skip > 0)
+					startOnTheBeat(player, nearest.buffer, time, touch.skip, rate);
+				else player.start(time);
+				player.stop(time + piece.at + piece.length);
+			});
+			lastOn.set(midi, note);
 		},
 
 		/** Stop at once and let go of the players. */

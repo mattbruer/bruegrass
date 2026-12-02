@@ -145,6 +145,14 @@ export function isStrung(instrument) {
 	return STRUNG.has(instrument.id);
 }
 
+/** Families whose notes hold as long as they're played (bowed, blown), longer than their samples (heldNote.js). */
+const HOLDING_FAMILIES = new Set(['Strings', 'Winds', 'Brass', 'Organ', 'Reeds']);
+
+/** @param {TuneInstrument} instrument */
+export function holdsNotes(instrument) {
+	return HOLDING_FAMILIES.has(instrument.family);
+}
+
 /** @type {TuneInstrument[]} */
 export const TUNE_INSTRUMENTS = [
 	tonejs(

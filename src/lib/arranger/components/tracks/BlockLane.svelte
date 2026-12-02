@@ -14,9 +14,13 @@
 	 */
 	let { lane, scale, hollow = false } = $props();
 
+	/** A lane shows at least this many pitches, its notes centred, so a part of few notes (a pad) draws as thin as the melody's. */
+	const FEWEST_ROWS = 16;
+
 	const pitches = $derived(lane.blocks.map((block) => block.pitch ?? 0));
-	const lowest = $derived(Math.min(...pitches));
-	const range = $derived(Math.max(...pitches) - lowest + 1);
+	const used = $derived(Math.max(...pitches) - Math.min(...pitches) + 1);
+	const range = $derived(Math.max(used, FEWEST_ROWS));
+	const lowest = $derived(Math.min(...pitches) - Math.floor((range - used) / 2));
 
 	/** @param {number} pitch as a share of the lane's height, from the top */
 	function heightOf(pitch) {
