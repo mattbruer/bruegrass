@@ -167,7 +167,7 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		const inKey = degrees.every((degree) =>
 			keyNotes.includes((fromTonic + semitonesOf(degree)) % 12)
 		);
-		const resolved = after ? resolution(chord, after, key, tonic, kind) : null;
+		const resolved = after ? resolution(chord, after, key, tonic, kind, !inKey) : null;
 		if (resolved) {
 			does = resolved.does;
 			steps.push(resolved.step);
@@ -186,6 +186,12 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 				);
 			}
 			if (bookScale) candidates = [bookScale, ...candidates.filter((name) => name !== bookScale)];
+			if (!after && kind === 'major' && !candidates.includes('Lydian b7')) {
+				candidates.splice(1, 0, 'Lydian b7');
+				steps.push(
+					'Rule 8: with no chord after it, it could also be a subV (a dominant a half step above its target), written without its 7th: Lydian b7.'
+				);
+			}
 		}
 		if (!resolved && kind === 'dominant' && after) {
 			const targetDegree = (after.root - tonic + 12) % 12;
@@ -278,8 +284,9 @@ function kindOf(suffix, degrees) {
  * @param {{ minor: boolean }} key
  * @param {number} tonic
  * @param {string} kind
+ * @param {boolean} offKey the chord isn't one of the key's
  */
-function resolution(chord, after, key, tonic, kind) {
+function resolution(chord, after, key, tonic, kind, offKey) {
 	if (kind !== 'dominant' && kind !== 'major') return null;
 	const down = (chord.root - after.root + 12) % 12;
 	const targetDegree = (after.root - tonic + 12) % 12;
@@ -301,7 +308,7 @@ function resolution(chord, after, key, tonic, kind) {
 			step: 'Rule 7: it falls a fifth to a chord that isn’t I: a secondary dominant. Its other notes come from the chord it resolves to.',
 			scale: scaleFromTarget(chord.root, after, key, tonic)
 		};
-	if (down === HALF_STEP && kind === 'dominant')
+	if (down === HALF_STEP && (kind === 'dominant' || (kind === 'major' && offKey)))
 		return {
 			does: 'subV (tritone substitute)',
 			step: 'Rule 8: it falls a half step: a subV, which takes Lydian b7.',

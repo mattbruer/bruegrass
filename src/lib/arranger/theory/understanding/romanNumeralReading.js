@@ -157,13 +157,24 @@ function readingsInKey(chords, index, run, key) {
 					: `falls a fifth to ${next?.name}: its V7`,
 				aims === 0 ? STRAINED : CONFIRMED
 			);
-		} else if (leads === A_HALF_STEP && chord.quality === 'dominant') {
+		} else if (
+			leads === A_HALF_STEP &&
+			(chord.quality === 'dominant' || (chord.quality === 'major' && !diatonic))
+		) {
 			const aims = ((next?.root ?? 0) - key.tonic + 12) % 12;
 			add(
-				numeral(chord, aims, A_HALF_STEP).label,
+				numeral({ ...chord, quality: 'dominant' }, aims, A_HALF_STEP).label,
 				`falls a half step to ${next?.name}: its tritone sub`,
 				CONFIRMED
 			);
+		} else if (!next && !diatonic && chord.quality === 'major') {
+			const aims = (fromKey + 12 - A_HALF_STEP) % 12;
+			add(
+				numeral({ ...chord, quality: 'dominant' }, aims, A_HALF_STEP).label,
+				'a major chord off the key could be a tritone sub (written without its 7th) of the chord a half step below, if that follows',
+				LIKELY
+			);
+			if (found[0]) found[0].strength = LIKELY;
 		} else if (!next && !diatonic && chord.quality === 'dominant') {
 			const aims = (fromKey + 12 - A_FIFTH) % 12;
 			add(
