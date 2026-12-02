@@ -24,7 +24,7 @@ export const CHORD_TYPES = Object.freeze([
 	{ suffix: 'm', aliases: ['min', '-'], name: 'minor', tones: '1 b3 5', bluegrass: true },
 	{ suffix: '5', aliases: [], name: 'no third', tones: '1 5', bluegrass: true },
 	{ suffix: '7', aliases: [], name: 'seventh', tones: '1 3 5 b7', bluegrass: true },
-	{ suffix: 'dim', aliases: ['°'], name: 'diminished', tones: '1 b3 b5', bluegrass: false },
+	{ suffix: 'dim', aliases: ['°', 'o'], name: 'diminished', tones: '1 b3 b5', bluegrass: false },
 	{ suffix: 'aug', aliases: ['+'], name: 'augmented', tones: '1 3 #5', bluegrass: false },
 	{ suffix: '6', aliases: [], name: 'sixth', tones: '1 3 5 6', bluegrass: false },
 	{ suffix: 'm6', aliases: ['-6'], name: 'minor sixth', tones: '1 b3 5 6', bluegrass: false },
@@ -44,21 +44,21 @@ export const CHORD_TYPES = Object.freeze([
 	},
 	{
 		suffix: 'mmaj7',
-		aliases: ['m(maj7)', '-maj7'],
+		aliases: ['m(maj7)', '-maj7', '-(maj7)', 'mM7', '-M7', 'm(M7)', '-(M7)'],
 		name: 'minor major seventh',
 		tones: '1 b3 5 7',
 		bluegrass: false
 	},
 	{
 		suffix: 'm7b5',
-		aliases: ['ø', '-7b5'],
+		aliases: ['ø', 'ø7', '-7b5', 'm7(b5)', '-7(b5)'],
 		name: 'half-diminished',
 		tones: '1 b3 b5 b7',
 		bluegrass: false
 	},
 	{
 		suffix: 'dim7',
-		aliases: ['°7'],
+		aliases: ['°7', 'o7'],
 		name: 'diminished seventh',
 		tones: '1 b3 b5 bb7',
 		bluegrass: false
