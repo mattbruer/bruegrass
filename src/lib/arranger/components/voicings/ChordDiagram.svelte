@@ -56,7 +56,7 @@
 			: Math.min(Math.min(...fretted), maxFret - ROWS + 1)
 	);
 	const rows = $derived(Array.from({ length: ROWS }, (_, i) => firstFret + i));
-	const width = LEFT * 2 + STRING_GAP * (courses.length - 1);
+	const width = $derived(LEFT * 2 + STRING_GAP * (courses.length - 1));
 	const height = TOP + FRET_GAP * ROWS + 22;
 
 	/** @param {number} course */

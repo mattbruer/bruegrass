@@ -210,6 +210,7 @@
 	}
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions (role="application": points are moved with the arrow keys) -->
 <svg
 	bind:this={lane}
 	class="lane"

@@ -132,7 +132,7 @@
 	let tickWidth = $derived(tickWidthFor(gridStep, zoom.across));
 
 	// Zooming keeps the middle of the view where it was
-	let shownSize = { tickWidth, rowHeight };
+	let shownSize = untrack(() => ({ tickWidth, rowHeight }));
 	$effect(() => {
 		const change = {
 			across: tickWidth / shownSize.tickWidth,
@@ -433,6 +433,7 @@
 </script>
 
 <div class="ui-sunk-frame rounded-[var(--corner-card)]">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (role="application": the roll is played from the keyboard) -->
 	<div
 		bind:this={scroller}
 		class="roll relative h-[calc(18rem+var(--lane-height))] overflow-auto ui-well outline-offset-2 pointer-coarse:h-[calc(20rem+var(--lane-height))]"

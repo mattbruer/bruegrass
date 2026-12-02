@@ -39,7 +39,7 @@
 
 	const lines = $derived(barLines(ruler));
 	/** @type {{ x: number, quarters: number, part: 'from' | 'to' | 'body' | null, cycle: import('../../transcription/cycle.js').Cycle | null } | null} */
-	let press = null;
+	let press = $state.raw(null);
 	let hovering = $state(/** @type {'from' | 'to' | 'body' | null} */ (null));
 	/** The cycle being dragged out (null when not dragging). */
 	let dragged = $state.raw(
