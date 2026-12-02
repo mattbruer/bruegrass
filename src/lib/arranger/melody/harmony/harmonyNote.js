@@ -22,12 +22,13 @@ const TRIAD = 3;
  * @param {Note} lead the melody note, as a step of the key
  * @param {Chord} chord what the band plays under it
  * @param {number} chordTones how far the part sings: 1 = next chord tone up, -1 = next down
+ * @param {Note[] | null} [scaleHere] the chord's scale read in its place in the song (harmonyScale.js)
  * @returns {Note}
  */
-export function harmonyNote(lead, chord, chordTones) {
+export function harmonyNote(lead, chord, chordTones, scaleHere = null) {
 	const { tones, scale } = chordScale(chord);
 	const triad = tones.slice(0, TRIAD);
-	const stack = isAmong(lead, triad) ? triad : triadOn(lead, scale);
+	const stack = isAmong(lead, triad) ? triad : triadOn(lead, scaleHere ?? scale);
 	return countAlong(lead, stack, chordTones);
 }
 

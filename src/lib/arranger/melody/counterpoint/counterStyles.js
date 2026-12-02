@@ -8,9 +8,10 @@
  *   guideTone: the cost of not landing on the 3rd or 7th where the chord changes
  * A skeleton note is one of the chord's notes as the chart writes it (7ths
  * too); the notes between walk on the chord's scale, which depends on where
- * the chord goes (E7 → Am in G is V7/II: Mixolydian b13, book p. 20).
+ * the chord goes (E7 → Am in G is V7/II: Mixolydian b13, book p. 20), from
+ * theory/chordScaleObject.js.
  */
-import { chordScaleFor } from '../../theory/chordScaleFor.js';
+import { scaleOverChord } from '../../theory/scaleOverChord.js';
 import { chordPitchClasses } from '../../theory/chordTypes.js';
 
 // prettier-ignore
@@ -18,6 +19,7 @@ export const COUNTER_STYLES = Object.freeze([
 	{ id: 'chords', name: 'Over the chords', perfect: 1, guideTone: 2 }
 ]);
 
+const PITCH_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
 const MAJOR_TRIAD = [0, 4, 7];
@@ -49,14 +51,21 @@ export function skeletonNotes(chord, key) {
 }
 
 /**
- * The notes a line's steps walk on over a chord (pitch classes): its chord
- * scale where it is, going where it goes.
- * @param {Chord | null} chord
- * @param {Chord | null} next the next different chord (null: none)
+ * The notes a line's steps walk on over a chord (pitch classes): its scale
+ * read in the key with the chords around it, so an extended dominant, a
+ * ii–V chain or a borrowed chord gets the scale it has there.
+ * @param {string | null} symbol the chord as written (null: no chord)
+ * @param {{ before: string[], after: string[] }} around the different chords either side
  * @param {PlainKey} key
  */
-export function stepNotes(chord, next, key) {
-	if (!chord) return (key.minor ? MINOR_SCALE : MAJOR_SCALE).map((step) => (key.tonic + step) % 12);
-	const roles = chordScaleFor(key, chord, next).roles;
-	return [...roles.keys()].map((above) => (chord.root + above) % 12);
+export function stepNotes(symbol, around, key) {
+	const keyScale = (key.minor ? MINOR_SCALE : MAJOR_SCALE).map((step) => (key.tonic + step) % 12);
+	if (!symbol) return keyScale;
+	const scale = scaleOverChord(symbol, { ...around, key: keyName(key) });
+	return scale?.pitchClasses ?? keyScale;
+}
+
+/** @param {PlainKey} key e.g. "G", "Em" */
+function keyName({ tonic, minor }) {
+	return PITCH_NAMES[tonic] + (minor ? 'm' : '');
 }

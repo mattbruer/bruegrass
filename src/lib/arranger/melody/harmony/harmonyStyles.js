@@ -21,10 +21,10 @@ const RANGE = { 1: [1, 9], 2: [5, 16] };
  * @typedef {import('../../theory/musicInKey.js').Note} Note
  * @typedef {import('../../theory/musicInKey.js').Chord} Chord
  * @typedef {{
- *   lead: Note, chord: Chord, count: number, previous: Note | null,
+ *   lead: Note, chord: Chord, count: number, previous: Note | null, scale?: Note[] | null,
  *   role?: import('../../theory/noteRoles.js').Role, roleChord?: Chord | null, strong?: boolean
  * }} Moment
- *   role: what the melody note is doing (harmonyRoles.js); roleChord: the chord it belongs
+ *   scale: the chord's scale where it sits in the song (harmonyScale.js); role: what the melody note is doing (harmonyRoles.js); roleChord: the chord it belongs
  *   to by that role (a passing chord, the chord an anticipation reaches), null: the band's;
  *   strong: the note is on a strong beat (where the bass plays)
  */
@@ -34,7 +34,8 @@ export const HARMONY_STYLES = Object.freeze([
 		id: 'stack',
 		name: 'Bluegrass stack',
 		/** The next chord tone up or down from the lead: the classic sound. */
-		pick: (/** @type {Moment} */ { lead, chord, count }) => harmonyNote(lead, chord, count)
+		pick: (/** @type {Moment} */ { lead, chord, count, scale }) =>
+			harmonyNote(lead, chord, count, scale)
 	},
 	{
 		id: 'smooth',
@@ -151,8 +152,8 @@ function chordToneAround({ lead, chord, count }) {
 }
 
 /** @param {Moment} moment */
-function stack({ lead, chord, count }) {
-	return harmonyNote(lead, chord, count);
+function stack({ lead, chord, count, scale }) {
+	return harmonyNote(lead, chord, count, scale);
 }
 
 /**

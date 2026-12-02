@@ -11,6 +11,7 @@ import { abcPitch, noteInKey, tuneKey } from './abcPitch.js';
 import { chordFromName } from '../../theory/musicInKey.js';
 import { melodyFromTune } from '../melody.js';
 import { harmonyRoles } from './harmonyRoles.js';
+import { harmonyScale } from './harmonyScale.js';
 import { HARMONY_PARTS } from './harmonyParts.js';
 import { voiceChannels } from './partChannels.js';
 import { voiceMusic } from './voiceText.js';
@@ -184,7 +185,8 @@ function partText(abc, { from, to }, notes, key, { roles, chordAt, count, style 
 				roleChord: null,
 				strong: false
 			};
-			note = style.pick({ lead, chord, count, previous, role, roleChord, strong });
+			const scale = name ? harmonyScale(chordAt, sounding.time, key) : null;
+			note = style.pick({ lead, chord, count, previous, scale, role, roleChord, strong });
 		}
 		if (!note) continue;
 		held = note;

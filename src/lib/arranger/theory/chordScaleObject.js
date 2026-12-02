@@ -259,6 +259,7 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		),
 		chordTones: chordTones.map((degree) => spell(rootName, degree)),
 		writtenTensions: tensions.map((degree) => spell(rootName, degree)),
+		...tensionsOver(rootName, candidates[0], degrees, kind),
 		does,
 		borrowedFrom,
 		scale: candidates[0] ? choice(rootName, candidates[0]) : null,
@@ -267,6 +268,36 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		book: book ? { scale: book.scale, does: book.does, page: book.page } : null,
 		steps
 	};
+}
+
+/** Semitones above the root a scale note may be called a tension at, by what the chord has */
+const TENSION_NAMES = { 1: 'b9', 2: '9', 5: '11', 6: '#11', 8: 'b13', 9: '13' };
+
+/**
+ * The tensions a scale offers over its chord, beyond the chord's own notes and
+ * the ones written in the symbol: those a half step above a chord tone are
+ * avoid notes, except on a dominant.
+ * @param {string} rootName
+ * @param {string | undefined} scaleName
+ * @param {string[]} degrees the chord's own, written tensions included
+ * @param {string} kind
+ */
+function tensionsOver(rootName, scaleName, degrees, kind) {
+	if (!scaleName) return { availableTensions: [], avoidNotes: [] };
+	const own = degrees.map(semitonesOf);
+	const major = own.includes(4);
+	const label = (/** @type {number} */ above) =>
+		above === 3 && major ? '#9' : TENSION_NAMES[above];
+	const available = [];
+	const avoid = [];
+	for (const degree of SCALES[/** @type {keyof typeof SCALES} */ (scaleName)].split(' ')) {
+		const above = semitonesOf(degree);
+		if (own.includes(above) || !label(above)) continue;
+		const entry = { degree: label(above), note: spell(rootName, label(above)) };
+		const halfAboveATone = own.includes((above + 11) % 12);
+		(halfAboveATone && kind !== 'dominant' ? avoid : available).push(entry);
+	}
+	return { availableTensions: available, avoidNotes: avoid };
 }
 
 /**
@@ -461,7 +492,7 @@ function spell(rootName, degree) {
 }
 
 /** @param {string} name e.g. "F#", "Bb" */
-function pitchOfName(name) {
+export function pitchOfName(name) {
 	const letter = LETTERS.indexOf(name[0]?.toUpperCase());
 	if (letter < 0) return null;
 	const shift = (name.match(/#/g)?.length ?? 0) - (name.slice(1).match(/b/g)?.length ?? 0);
