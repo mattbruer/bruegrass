@@ -1,4 +1,5 @@
 import { COUNTER_PARTS } from '../counterpoint/counterParts.js';
+import { PAD_PARTS } from '../pad/padParts.js';
 
 /**
  * The harmony parts a bluegrass group sings around the lead (the melody,
@@ -45,6 +46,6 @@ export const HARMONY_LAYOUTS = Object.freeze([
  * @param {string} sings a harmony part's id
  */
 export function generatedName(leadName, sings) {
-	const part = [...HARMONY_PARTS, ...COUNTER_PARTS].find((each) => each.id === sings);
+	const part = [...HARMONY_PARTS, ...COUNTER_PARTS, ...PAD_PARTS].find((each) => each.id === sings);
 	return part ? `${leadName} ${part.name.toLowerCase()}` : leadName;
 }

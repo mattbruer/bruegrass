@@ -9,8 +9,8 @@
 	],
 	"suggestions": [
 		{
-			"id": "counter-pad-moving",
-			"text": "Counter-lines: Pad and Moving. Over out-of-key chords the line now walks the right chord scale, read from where the chord goes (A7 → D in G is V7/V: Mixolydian, no D♯; E7 → Am is V7/II: Mixolydian ♭13), and a tune in a minor key is read in that minor key. Try a song with a secondary dominant and listen to the counter-lines there",
+			"id": "pads",
+			"text": "Pads are their own thing now (Berklee's string-pad rules): in a lane's ⋯ menu, Pads: 2, 3 or 4 voices, held chords under the melody that move as little as they can, shared notes tied over, on a String section. Try 2 and 4 voices on On and On and Amazing Grace and say if they sit too low, and whether the root should be in (the bass plays it, so it's last in line). Counter-lines lost their Pad · Moving choice; over out-of-key chords they walk the right chord scale (A7 → D in G is Mixolydian), worth a listen on a song with a secondary dominant",
 			"done": false,
 			"addedAt": "2026-12-01"
 		},

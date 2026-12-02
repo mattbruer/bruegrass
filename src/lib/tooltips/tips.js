@@ -695,10 +695,14 @@ export const TIPS = Object.freeze({
 				'counter-three':
 					'Three parts: the melody in the middle, a counter-line above and one below.',
 				'counter-three-bottom': 'Three parts: the melody at the bottom, two counter-lines above.'
-			},
-			busy: {
-				1: 'Long held notes under the melody, changing with the chords.',
-				2: 'A line that moves: long notes stepping into the next chord, with runs where the melody holds.'
+			}
+		},
+		pad: {
+			layouts: {
+				'pad-two':
+					'A pad under the melody: two voices holding the chord’s most telling notes (its 3rd and 7th), moving as little as they can.',
+				'pad-three': 'A pad of three held voices under the melody, moving as little as they can.',
+				'pad-four': 'A pad of four held voices under the melody, moving as little as they can.'
 			}
 		},
 		harmony: {

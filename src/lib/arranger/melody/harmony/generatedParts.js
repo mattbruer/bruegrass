@@ -24,6 +24,8 @@ import { harmonyMusic } from './writeHarmonies.js';
 import { voiceBlocks } from './voiceText.js';
 import { counterPart } from '../counterpoint/counterParts.js';
 import { counterMusic } from '../counterpoint/writeCounterLine.js';
+import { PAD_STYLES, padPart } from '../pad/padParts.js';
+import { padMusic } from '../pad/writePad.js';
 
 const MARK = /%\s*harmony\s+from=(\S+)\s+sings=(\S+)\s+style=(\S+)(?:\s+busy=(\d+))?/;
 /** A new line's style, until you pick another. */
@@ -87,7 +89,7 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
 		id: free[i].id,
 		lead,
 		sings: each,
-		style: counterPart(each) ? FIRST_COUNTER_STYLE : FIRST_STYLE
+		style: counterPart(each) ? FIRST_COUNTER_STYLE : padPart(each) ? PAD_STYLES[0].id : FIRST_STYLE
 	}));
 	const alongside = [...kept, ...added];
 	const music = new Map(
@@ -128,7 +130,7 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
 }
 
 /**
- * A generated line's music: a harmony line, or a counter-line.
+ * A generated line's music: a harmony line, a counter-line, or a pad's voice.
  * @param {string} abc
  * @param {import('abcjs').TuneObject} tune
  * @param {ChordAt} chordAt
@@ -136,9 +138,18 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
  * @param {import('./writeHarmonies.js').HarmonyOf[]} alongside the parts written from the same lead
  */
 function lineMusic(abc, tune, chordAt, part, alongside) {
-	return counterPart(part.sings)
-		? counterMusic(abc, tune, chordAt, part, alongside)
-		: harmonyMusic(abc, tune, chordAt, part);
+	if (counterPart(part.sings)) return counterMusic(abc, tune, chordAt, part, alongside);
+	if (padPart(part.sings)) return padMusic(abc, tune, chordAt, part, alongside);
+	return harmonyMusic(abc, tune, chordAt, part);
+}
+
+/**
+ * Is this line written whole from its lead (a counter-line or a pad), not
+ * bar by bar like a harmony line?
+ * @param {string} sings
+ */
+export function writtenWhole(sings) {
+	return counterPart(sings) !== null || padPart(sings) !== null;
 }
 
 /**

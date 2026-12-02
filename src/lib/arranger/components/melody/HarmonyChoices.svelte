@@ -5,15 +5,15 @@
 	 * HARMONY_LAYOUTS), or each line on its own, each a lane of its own that
 	 * follows the lead and the chords (piano roll, ABC box, chart); the others
 	 * stay as they are. The host places it
-	 * (a lane's ⋯ menu, the Melody tab). Counter-lines too
-	 * (counterpoint/counterParts.js), laid out the same way.
+	 * (a lane's ⋯ menu, the Melody tab). Counter-lines
+	 * (counterpoint/counterParts.js) and pads (pad/padParts.js) too, laid out the same way.
 	 */
 	import { useArranger } from '../../state/context.js';
 	import { HARMONY_LAYOUTS, HARMONY_PARTS } from '../../melody/harmony/harmonyParts.js';
 	import { tooltip } from '$lib/tooltips/tooltip.js';
 	import { TIPS } from '$lib/tooltips/tips.js';
-	import { COUNTER_LAYOUTS, counterLinesOf } from '../../melody/counterpoint/counterParts.js';
-	import CounterBusy from './CounterBusy.svelte';
+	import { COUNTER_LAYOUTS } from '../../melody/counterpoint/counterParts.js';
+	import { PAD_LAYOUTS } from '../../melody/pad/padParts.js';
 
 	/**
 	 * @type {{ lead: string, heading?: string }}
@@ -23,9 +23,14 @@
 
 	const { arrangement, melody, parts } = useArranger();
 
+	/** The layouts below the line-by-line buttons, by heading. */
+	const MORE_LAYOUTS = [
+		{ heading: 'Counter-lines', layouts: COUNTER_LAYOUTS, tips: TIPS.melody.counter.layouts },
+		{ heading: 'Pads', layouts: PAD_LAYOUTS, tips: TIPS.melody.pad.layouts }
+	];
+
 	const lines = $derived(parts.harmonyOf(lead));
 	const problem = $derived(parts.harmonyProblem.lead === lead ? parts.harmonyProblem.problem : '');
-	const counterLines = $derived(counterLinesOf(melody.generated, lead));
 
 	/** @param {readonly string[]} layout */
 	function isLayout(layout) {
@@ -77,22 +82,22 @@
 				>
 			{/each}
 		</div>
-		<span class="heading">Counter-lines</span>
-		<div class="flex flex-wrap gap-1.5" role="group" aria-label="Counter-lines">
-			{#each COUNTER_LAYOUTS as layout (layout.id)}
-				<button
-					type="button"
-					class="ui-button px-2.5 py-1"
-					class:ui-button-on={isLayout(layout.parts)}
-					aria-pressed={isLayout(layout.parts)}
-					onclick={() => useLayout(layout)}
-					use:tooltip={TIPS.melody.counter.layouts[layout.id]}>{layout.name}</button
-				>
-			{/each}
-		</div>
-		{#if counterLines.length > 0}
-			<CounterBusy {lead} />
-		{/if}
+		{#each MORE_LAYOUTS as group (group.heading)}
+			<span class="heading">{group.heading}</span>
+			<div class="flex flex-wrap gap-1.5" role="group" aria-label={group.heading}>
+				{#each group.layouts as layout (layout.id)}
+					<button
+						type="button"
+						class="ui-button px-2.5 py-1"
+						class:ui-button-on={isLayout(layout.parts)}
+						aria-pressed={isLayout(layout.parts)}
+						onclick={() => useLayout(layout)}
+						use:tooltip={group.tips[/** @type {keyof typeof group.tips} */ (layout.id)]}
+						>{layout.name}</button
+					>
+				{/each}
+			</div>
+		{/each}
 		{#if problem}
 			<p class="text-accent">{problem}</p>
 		{/if}

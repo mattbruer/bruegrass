@@ -9,6 +9,7 @@
 import { HARMONY_STYLES } from '../harmony/harmonyStyles.js';
 import { counterPart } from '../counterpoint/counterParts.js';
 import { COUNTER_STYLES } from '../counterpoint/counterStyles.js';
+import { PAD_STYLES, padPart } from '../pad/padParts.js';
 import { generatedParts, withPartsWritten } from '../harmony/generatedParts.js';
 import { voiceMusic } from '../harmony/voiceText.js';
 import { concertChordAt } from '../../chart/concertChords.js';
@@ -34,7 +35,7 @@ export function harmonyOptions(abc, tune, partId, song, parse) {
 
 	/** @type {Map<string, HarmonyOption>} */
 	const byLine = new Map();
-	for (const style of counterPart(part.sings) ? COUNTER_STYLES : HARMONY_STYLES) {
+	for (const style of stylesFor(part.sings)) {
 		const written = withPartsWritten(abc, tune, chordAt, [{ ...part, style: style.id }]);
 		const range = voiceMusic(written, partId);
 		const line = range ? written.slice(range.from, range.to).trim() : '';
@@ -50,4 +51,15 @@ export function harmonyOptions(abc, tune, partId, song, parse) {
 	const options = [...byLine.values()];
 	for (const option of options) option.abc = withKeptBarsFrom(option.abc, abc, parse, [partId]);
 	return options;
+}
+
+/**
+ * The styles a generated line can be written in.
+ * @param {string} sings
+ * @returns {readonly { id: string, name: string }[]}
+ */
+function stylesFor(sings) {
+	if (counterPart(sings)) return COUNTER_STYLES;
+	if (padPart(sings)) return PAD_STYLES;
+	return HARMONY_STYLES;
 }

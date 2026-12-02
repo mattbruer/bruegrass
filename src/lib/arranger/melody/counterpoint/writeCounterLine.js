@@ -2,11 +2,9 @@
  * A counter-line's music, made the way the user's chosen sketch was
  * (docs/theory/applying-the-theory.md §7): the phrases and the arc first
  * (phrasePlan.js), a figure for each unit (figures.js), the skeleton notes
- * (skeleton.js), then the figures' notes around them. The ABC is written bar
- * for bar over the lead's own bars (the piano roll's bar writer), so bar
- * lines, repeats, parts and key changes are the lead's.
+ * (skeleton.js), then the figures' notes around them, written over the
+ * lead's own bars (harmony/lineFromLead.js).
  */
-import { readLead } from './readLead.js';
 import { phrasePlan } from './phrasePlan.js';
 import { figureFor, skeletonLength, skeletonOffset, stepsToward } from './figures.js';
 import { bestSkeleton } from './skeleton.js';
@@ -14,10 +12,7 @@ import { counterPart, linesBefore } from './counterParts.js';
 import { counterStyle, skeletonNotes, stepNotes } from './counterStyles.js';
 import { chordPitchClasses, readChordName } from '../../theory/chordTypes.js';
 import { chordsAround } from '../../theory/chordsAround.js';
-import { voiceChannels } from '../harmony/partChannels.js';
-import { voiceMusic } from '../harmony/voiceText.js';
-import { withoutWords } from '../harmony/writeHarmonies.js';
-import { rewriteAbc } from '../roll/scoreToAbc.js';
+import { lineMusicOver, readLeadLane } from '../harmony/lineFromLead.js';
 import { TICKS_PER_QUARTER } from '../roll/ticks.js';
 
 const EIGHTH = TICKS_PER_QUARTER / 2;
@@ -45,17 +40,9 @@ const EIGHTH = TICKS_PER_QUARTER / 2;
  */
 export function counterMusic(abc, tune, chordAt, { lead, sings, ...way }, alongside = []) {
 	const part = counterPart(sings);
-	const voice = voiceChannels(tune).indexOf(lead);
-	const music = voiceMusic(abc, lead);
-	if (!part || voice < 0 || !music) return null;
-	const read = readLead(abc, tune, voice, music, chordAt);
-	if (read.notes.length === 0) return null;
-
-	const notes = writtenUpTo(read, part, way, alongside);
-
-	const written = rewriteAbc(abc, { ...read.score, chords: [] }, notes, { every: true });
-	const grown = written.length - abc.length;
-	return withoutWords(written.slice(music.from, music.to + grown));
+	const lane = part && readLeadLane(abc, tune, chordAt, lead);
+	if (!part || !lane) return null;
+	return lineMusicOver(abc, lane, writtenUpTo(lane.lead, part, way, alongside));
 }
 
 /**

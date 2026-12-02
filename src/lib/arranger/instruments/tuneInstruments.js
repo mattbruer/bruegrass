@@ -12,6 +12,7 @@
  * for parts that are the guitar's: a fill sounds like the guitar playing it.
  */
 import { BAND_GUITAR_NOTES, bandGuitarSampleUrl } from './guitarSamples.js';
+import { PAD_PARTS } from '../melody/pad/padParts.js';
 
 /**
  * @typedef {{
@@ -199,6 +200,7 @@ export const TUNE_INSTRUMENTS = [
 		struck: true,
 		uneven: true
 	},
+	fluidR3('string_ensemble_1', 'String section', 'Strings'),
 	tonejs('violin', 'Violin', 'Strings', 'A3,A4,A5,A6,C4,C5,C6,C7,E4,E5,E6,G3,G4,G5,G6'),
 	tonejs(
 		'cello',
@@ -223,7 +225,9 @@ export const TUNE_INSTRUMENTS = [
 const FALLBACK = 'electric-piano-1';
 /** A channel listed here starts on its own instrument instead, by channel id. */
 /** @type {Record<string, string>} */
-export const TUNE_INSTRUMENT_DEFAULTS = {};
+export const TUNE_INSTRUMENT_DEFAULTS = Object.fromEntries(
+	PAD_PARTS.map((part) => [part.id, 'string-ensemble-1'])
+);
 
 /**
  * The instruments by family, in list order.
