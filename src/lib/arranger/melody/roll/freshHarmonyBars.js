@@ -5,7 +5,7 @@
  * bar stays as it is. A generated line is written from its lead's own text,
  * so its bars line up with the lead's one for one.
  */
-import { generatedParts, withPartsWritten, writtenWhole } from '../harmony/generatedParts.js';
+import { followsWhole, generatedParts, withPartsWritten } from '../harmony/generatedParts.js';
 import { voiceChannels } from '../harmony/partChannels.js';
 import { readScore } from './readScore.js';
 import { changedBars } from './scoreToAbc.js';
@@ -24,7 +24,7 @@ export function withFreshHarmonyBars(abc, parse, chordAt, lead, bars) {
 	if (parts.length === 0 || changed.size === 0) return abc;
 	const tune = parse(abc);
 	if (!tune) return abc;
-	const fresh = withPartsWritten(abc, tune, chordAt, parts);
+	const fresh = withPartsWritten(abc, tune, chordAt, parts, parse);
 	return withPartBars(
 		abc,
 		fresh,
@@ -108,8 +108,6 @@ export function withPartBars(abc, source, parse, partIds, bars) {
 
 	const sourceVoices = voiceChannels(sourceTune);
 	const lines = generatedParts(abc);
-	const isWrittenWhole = (/** @type {string} */ id) =>
-		writtenWhole(lines.find((line) => line.id === id)?.sings ?? '');
 	/** @type {{ from: number, to: number, text: string }[]} */
 	const swaps = [];
 	voiceChannels(tune).forEach((id, voice) => {
@@ -119,7 +117,7 @@ export function withPartBars(abc, source, parse, partIds, bars) {
 		const newBars = readScore(source, sourceTune, sourceVoice).score.bars;
 		if (oldBars.length !== newBars.length) return; // out of shape: leave it be
 		const kept = keptBars(abc, oldBars);
-		for (const index of isWrittenWhole(id) ? oldBars.keys() : bars) {
+		for (const index of followsWhole(lines, id) ? oldBars.keys() : bars) {
 			if (kept.has(index)) continue;
 			const old = oldBars[index];
 			const neu = newBars[index];

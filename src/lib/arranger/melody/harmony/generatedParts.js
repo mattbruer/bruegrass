@@ -13,6 +13,12 @@
  *
  *   V:part-1 name="P1" % harmony from=melody sings=counter-below style=chords busy=1
  *
+ * Whether they're all bluesy is one switch for the tune (blues/bluesyTune.js).
+ *
+ * A lead with an embellished line (devices/embellish.js) is heard that way:
+ * its other lines are written from the embellished line, so they're written
+ * after it, and again whenever it changes.
+ *
  * A generated part follows its lead and the chords (written again in the
  * bars they change: freshHarmonyBars.js, harmonyFollowsChords.js), so it
  * isn't edited by hand; copied to a lane of its own, it's yours to change.
@@ -26,6 +32,11 @@ import { counterPart } from '../counterpoint/counterParts.js';
 import { counterMusic } from '../counterpoint/writeCounterLine.js';
 import { PAD_STYLES, padPart } from '../pad/padParts.js';
 import { padMusic } from '../pad/writePad.js';
+import { EMBELLISHED, devicePart } from '../devices/deviceParts.js';
+import { deviceMusic } from '../devices/writeDevice.js';
+import { bluesyChordAt } from '../blues/bluesyChords.js';
+import { isBluesy } from '../blues/bluesyTune.js';
+import { readLeadLane } from './lineFromLead.js';
 
 const MARK = /%\s*harmony\s+from=(\S+)\s+sings=(\S+)\s+style=(\S+)(?:\s+busy=(\d+))?/;
 /** A new line's style, until you pick another. */
@@ -70,9 +81,10 @@ export function generatedParts(abc) {
  * @param {ChordAt} chordAt
  * @param {string} lead
  * @param {string[]} sings harmony part ids
+ * @param {(abc: string) => any} parse abcjs parseOnly, first tune
  * @returns {{ abc: string, added: Generated[], removed: string[], problem: string }}
  */
-export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
+export function withLeadHarmonies(abc, tune, chordAt, lead, sings, parse) {
 	const all = generatedParts(abc);
 	const own = all.filter((part) => part.lead === lead);
 	const removed = own.filter((part) => !sings.includes(part.sings)).map((part) => part.id);
@@ -84,12 +96,18 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
 	if (wanted.length > free.length) {
 		return { abc, added: [], removed: [], problem: 'There’s no room for more lanes.' };
 	}
+	const keptPad = kept.find((part) => padPart(part.sings));
 	/** @type {Generated[]} */
 	const added = wanted.map((each, i) => ({
 		id: free[i].id,
 		lead,
 		sings: each,
-		style: counterPart(each) ? FIRST_COUNTER_STYLE : padPart(each) ? PAD_STYLES[0].id : FIRST_STYLE
+		style: counterPart(each)
+			? FIRST_COUNTER_STYLE
+			: padPart(each)
+				? (keptPad?.style ?? PAD_STYLES[0].id)
+				: (devicePart(each)?.styles[0].id ?? FIRST_STYLE),
+		...(padPart(each) && keptPad?.busy && { busy: keptPad.busy })
 	}));
 	const alongside = [...kept, ...added];
 	const music = new Map(
@@ -105,6 +123,10 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
 		const blocks = added.map((part) => `${generatedLine(part)}\n${music.get(part.id)}`);
 		text = `${withLeadVoice(text).trimEnd()}\n${blocks.join('\n')}\n`;
 	}
+	const goneSings = own.filter((part) => removed.includes(part.id)).map((part) => part.sings);
+	if ([...added.map((part) => part.sings), ...goneSings].includes(EMBELLISHED)) {
+		text = withLeadLinesAgain(text, chordAt, lead, parse);
+	}
 	return { abc: text, added, removed, problem: '' };
 }
 
@@ -114,10 +136,57 @@ export function withLeadHarmonies(abc, tune, chordAt, lead, sings) {
  * @param {string} abc
  * @param {import('abcjs').TuneObject} tune parsed from this ABC
  * @param {ChordAt} chordAt
- * @param {Generated[]} parts
+ * @param {Generated[]} asked
+ * @param {(abc: string) => any} parse abcjs parseOnly, first tune
  */
-export function withPartsWritten(abc, tune, chordAt, parts) {
+export function withPartsWritten(abc, tune, chordAt, asked, parse) {
 	const all = generatedParts(abc);
+	const parts = withFollowers(withPadSiblings(asked, all), all);
+	const embellished = parts.filter((part) => part.sings === EMBELLISHED);
+	const others = parts.filter((part) => part.sings !== EMBELLISHED);
+	if (embellished.length === 0) return written(abc, tune, chordAt, others, all);
+	const first = written(abc, tune, chordAt, embellished, all);
+	const firstTune = parse(first);
+	return firstTune ? written(first, firstTune, chordAt, others, all) : first;
+}
+
+/**
+ * Every line from a lead but its embellished one written again (it came or went).
+ * @param {string} abc
+ * @param {ChordAt} chordAt
+ * @param {string} lead
+ * @param {(abc: string) => any} parse
+ */
+function withLeadLinesAgain(abc, chordAt, lead, parse) {
+	const others = generatedParts(abc).filter(
+		(part) => part.lead === lead && part.sings !== EMBELLISHED
+	);
+	const tune = others.length > 0 ? parse(abc) : null;
+	return tune ? written(abc, tune, chordAt, others, generatedParts(abc)) : abc;
+}
+
+/**
+ * An embellished line written again takes the lines heard from it along.
+ * @param {Generated[]} parts
+ * @param {Generated[]} all the tune's generated parts
+ */
+function withFollowers(parts, all) {
+	const leads = parts.filter((part) => part.sings === EMBELLISHED).map((part) => part.lead);
+	const followers = all.filter(
+		(each) => leads.includes(each.lead) && !parts.some((part) => part.id === each.id)
+	);
+	return [...parts, ...followers];
+}
+
+/**
+ * These parts' music worked out from one version of the ABC, then written in.
+ * @param {string} abc
+ * @param {import('abcjs').TuneObject} tune parsed from this ABC
+ * @param {ChordAt} chordAt
+ * @param {Generated[]} parts
+ * @param {Generated[]} all the tune's generated parts
+ */
+function written(abc, tune, chordAt, parts, all) {
 	const music = new Map(
 		parts.map((part) => {
 			const alongside = all
@@ -130,6 +199,22 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
 }
 
 /**
+ * A pad has one style and rhythm for all its voices: asking for one voice's
+ * takes its sisters along.
+ * @param {Generated[]} parts
+ * @param {Generated[]} all the tune's generated parts
+ */
+function withPadSiblings(parts, all) {
+	const siblings = all
+		.filter((each) => padPart(each.sings) && !parts.some((part) => part.id === each.id))
+		.map((each) => {
+			const same = parts.find((part) => padPart(part.sings) && part.lead === each.lead);
+			return same ? { ...each, style: same.style, busy: same.busy } : null;
+		});
+	return [...parts, ...siblings.filter((each) => each !== null)];
+}
+
+/**
  * A generated line's music: a harmony line, a counter-line, or a pad's voice.
  * @param {string} abc
  * @param {import('abcjs').TuneObject} tune
@@ -137,10 +222,55 @@ export function withPartsWritten(abc, tune, chordAt, parts) {
  * @param {import('./writeHarmonies.js').HarmonyOf} part
  * @param {import('./writeHarmonies.js').HarmonyOf[]} alongside the parts written from the same lead
  */
-function lineMusic(abc, tune, chordAt, part, alongside) {
+function lineMusic(abc, tune, bandChordAt, asked, alongside) {
+	const blues = isBluesy(abc);
+	const lead =
+		asked.sings === EMBELLISHED ? asked.lead : (embellishedLine(abc, asked.lead) ?? asked.lead);
+	const part = { ...asked, lead, blues };
+	const chordAt = blues ? chordsHeardBluesy(abc, tune, bandChordAt, part.lead) : bandChordAt;
 	if (counterPart(part.sings)) return counterMusic(abc, tune, chordAt, part, alongside);
 	if (padPart(part.sings)) return padMusic(abc, tune, chordAt, part, alongside);
+	if (devicePart(part.sings)) return deviceMusic(abc, tune, chordAt, part);
 	return harmonyMusic(abc, tune, chordAt, part);
+}
+
+/**
+ * The band's chords as a bluesy line hears them, its lead's melody winning (melody/blues/).
+ * @param {string} abc
+ * @param {import('abcjs').TuneObject} tune
+ * @param {ChordAt} chordAt
+ * @param {string} lead
+ */
+function chordsHeardBluesy(abc, tune, chordAt, lead) {
+	const lane = readLeadLane(abc, tune, chordAt, lead);
+	return lane ? bluesyChordAt(chordAt, lane.lead) : chordAt;
+}
+
+/**
+ * The lead's embellished line, if it has one: what its other lines are written from.
+ * @param {string} abc
+ * @param {string} lead
+ * @returns {string | null}
+ */
+function embellishedLine(abc, lead) {
+	return (
+		generatedParts(abc).find((part) => part.lead === lead && part.sings === EMBELLISHED)?.id ?? null
+	);
+}
+
+/**
+ * Is this line written again whole when it follows its lead: one written
+ * whole, or one heard from an embellished line (whose figures reach across bars)?
+ * @param {Generated[]} lines generatedParts of the tune
+ * @param {string} id
+ */
+export function followsWhole(lines, id) {
+	const line = lines.find((each) => each.id === id);
+	if (!line) return false;
+	const fromEmbellished = lines.some(
+		(each) => each.lead === line.lead && each.sings === EMBELLISHED
+	);
+	return writtenWhole(line.sings) || fromEmbellished;
 }
 
 /**
@@ -149,7 +279,7 @@ function lineMusic(abc, tune, chordAt, part, alongside) {
  * @param {string} sings
  */
 export function writtenWhole(sings) {
-	return counterPart(sings) !== null || padPart(sings) !== null;
+	return counterPart(sings) !== null || padPart(sings) !== null || devicePart(sings) !== null;
 }
 
 /**

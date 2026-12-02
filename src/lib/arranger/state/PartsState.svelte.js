@@ -19,6 +19,8 @@ import { concertChordAt } from '../chart/concertChords.js';
 import { defaultTuneInstrument } from '../instruments/tuneInstruments.js';
 import { withKeptBarsFrom, withPartBars } from '../melody/roll/freshHarmonyBars.js';
 import { tuneReader } from '../melody/abcjs.js';
+import { EMBELLISHED } from '../melody/devices/deviceParts.js';
+import { withBluesy } from '../melody/blues/bluesyTune.js';
 import {
 	isExtraPart,
 	nextExtraPart,
@@ -80,22 +82,62 @@ export class PartsState {
 	async harmonise(lead, sings) {
 		const { arrangement, melody } = this.#arranger;
 		if (!arrangement.isPlayable) return;
-		await abcjsReady();
+		const parse = tuneReader(await abcjsReady());
 		const tune = melody.tune;
 		const chordAt = concertChordAt(arrangement.sections);
+		const removing = melody.generated.filter(
+			(part) => part.lead === lead && !sings.includes(part.sings)
+		);
 		const result = tune
-			? withLeadHarmonies(melody.notation, tune, chordAt, lead, sings)
+			? withLeadHarmonies(melody.notation, tune, chordAt, lead, sings, parse)
 			: { abc: '', added: [], removed: [], problem: 'There’s no music to harmonise yet.' };
 		this.harmonyProblem = { lead, problem: result.problem };
 		if (result.problem) return;
 		melody.notation = result.abc;
 		for (const part of result.added) {
 			const instrument =
-				lead === MELODY_CHANNEL ? defaultTuneInstrument(part.sings) : channelOf(lead)?.instrument;
+				lead === MELODY_CHANNEL && part.sings !== EMBELLISHED
+					? defaultTuneInstrument(part.sings)
+					: channelOf(lead)?.instrument;
 			const channel = channelOf(part.id);
 			if (channel && instrument) channel.instrument = instrument;
 		}
 		for (const id of result.removed) this.#letGo(id);
+		this.#hearEmbellishedInstead(lead, result.added, removing);
+	}
+
+	/**
+	 * The embellished line plays the lead (devices/embellish.js), so the plain
+	 * lead is muted while it's there and heard again when it goes.
+	 * @param {string} lead
+	 * @param {{ sings: string }[]} added
+	 * @param {{ sings: string }[]} removed
+	 */
+	#hearEmbellishedInstead(lead, added, removed) {
+		const channel = channelOf(lead);
+		if (!channel) return;
+		if (added.some((part) => part.sings === EMBELLISHED)) channel.mute = true;
+		else if (removed.some((part) => part.sings === EMBELLISHED)) channel.mute = false;
+	}
+
+	/**
+	 * Bluesy on or off for the song: every generated line, from every lane,
+	 * written again, the bars you've locked kept.
+	 * @param {boolean} on
+	 */
+	async setBluesy(on) {
+		const { arrangement, melody } = this.#arranger;
+		const parse = tuneReader(await abcjsReady());
+		const switched = withBluesy(melody.notation, on);
+		const lines = melody.generated;
+		if (!melody.tune || !arrangement.isPlayable || lines.length === 0) {
+			melody.notation = switched;
+			return;
+		}
+		const chordAt = concertChordAt(arrangement.sections);
+		const fresh = withPartsWritten(switched, melody.tune, chordAt, lines, parse);
+		const ids = lines.map((part) => part.id);
+		melody.notation = withKeptBarsFrom(fresh, switched, parse, ids);
 	}
 
 	/**
@@ -112,8 +154,9 @@ export class PartsState {
 		if (!melody.tune || lines.length === 0) return;
 		const chordAt = concertChordAt(arrangement.sections);
 		const restyled = lines.map((part) => ({ ...part, ...way }));
-		const fresh = withPartsWritten(melody.notation, melody.tune, chordAt, restyled);
-		melody.notation = withKeptBarsFrom(fresh, melody.notation, parse, ids);
+		const fresh = withPartsWritten(melody.notation, melody.tune, chordAt, restyled, parse);
+		const all = melody.generated.map((part) => part.id);
+		melody.notation = withKeptBarsFrom(fresh, melody.notation, parse, all);
 	}
 
 	/**
@@ -157,7 +200,7 @@ export class PartsState {
 		}
 		const tune = parse(text);
 		const chordAt = concertChordAt(arrangement.sections);
-		const fresh = tune ? withPartsWritten(text, tune, chordAt, [part]) : text;
+		const fresh = tune ? withPartsWritten(text, tune, chordAt, [part], parse) : text;
 		melody.notation = withPartBars(text, fresh, parse, [id], [bar]);
 	}
 

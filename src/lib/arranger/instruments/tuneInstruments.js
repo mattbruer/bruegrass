@@ -13,6 +13,7 @@
  */
 import { BAND_GUITAR_NOTES, bandGuitarSampleUrl } from './guitarSamples.js';
 import { PAD_PARTS } from '../melody/pad/padParts.js';
+import { DEVICE_PARTS } from '../melody/devices/deviceParts.js';
 
 /**
  * @typedef {{
@@ -233,9 +234,10 @@ export const TUNE_INSTRUMENTS = [
 const FALLBACK = 'electric-piano-1';
 /** A channel listed here starts on its own instrument instead, by channel id. */
 /** @type {Record<string, string>} */
-export const TUNE_INSTRUMENT_DEFAULTS = Object.fromEntries(
-	PAD_PARTS.map((part) => [part.id, 'string-ensemble-1'])
-);
+export const TUNE_INSTRUMENT_DEFAULTS = Object.fromEntries([
+	...PAD_PARTS.map((part) => [part.id, 'string-ensemble-1']),
+	...DEVICE_PARTS.filter((part) => part.instrument).map((part) => [part.id, part.instrument])
+]);
 
 /**
  * The instruments by family, in list order.

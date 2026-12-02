@@ -9,6 +9,24 @@
 	],
 	"suggestions": [
 		{
+			"id": "embellish-melody",
+			"text": "Embellish the melody: lane ⋯ menu > Write lines… > Embellished. Styles: A bit of everything, Passing notes (with the blues ♭5 between 4 and 5, and bebop notes), Approach notes, Enclosures, Neighbour notes. Mutes the plain melody; harmonies, counter-lines and pads follow the embellished line. Listen on Amazing Grace with 3-part counter-lines. Next ideas: rhythmic variation, a ♭3→3 lick and a G run at phrase ends",
+			"done": false,
+			"addedAt": "2026-12-02"
+		},
+		{
+			"id": "bluesy",
+			"text": "Bluesy: one switch for the song, in a lane's ⋯ menu > Write lines…. Every generated line then prefers a bluesy reading wherever the melody allows: I, IV and V as 7th chords, the key's blue notes (flat 3rd, flat 5th) leaning into the chord, and a ♯IV°7 on the last beat of a IV going home (C7 C♯°7 | G). Try it on Amazing Grace with a 4-voice pad (one voice climbs C C♯ D), counter-lines and guide tones (F E F F♯ in G). Next ideas: swing, 9th chords, a turnaround",
+			"done": false,
+			"addedAt": "2026-12-02"
+		},
+		{
+			"id": "pad-open-and-doubling",
+			"text": "Pads have an Open voicing (drop 2) beside Close and Color; counter-lines stop parallel octaves in their steps, double roots (not 3rds or 7ths), and double freely only at the start, phrase ends and the end; a plain G before C is I again (V/IV offered). Listen on Amazing Grace bars 9-10",
+			"done": false,
+			"addedAt": "2026-12-02"
+		},
+		{
 			"id": "pads",
 			"text": "Pads are their own thing now (Berklee's string-pad rules): in a lane's ⋯ menu, Pads: 2, 3 or 4 voices, held chords under the melody that move as little as they can, shared notes tied over, on a String section. Try 2 and 4 voices on On and On and Amazing Grace and say if they sit too low, and whether the root should be in (the bass plays it, so it's last in line). Counter-lines lost their Pad · Moving choice; over out-of-key chords they walk the right chord scale (A7 → D in G is Mixolydian), worth a listen on a song with a secondary dominant",
 			"done": false,

@@ -31,7 +31,7 @@ export function withHarmonyFollowingChords(abc, parse, chordBefore, chordNow) {
 		const bars = barsWithNewChords(text, tune, lead, chordBefore, chordNow);
 		if (bars.size === 0) return text;
 		const parts = generatedParts(text).filter((part) => part.lead === lead);
-		const fresh = withPartsWritten(text, tune, chordNow, parts);
+		const fresh = withPartsWritten(text, tune, chordNow, parts, parse);
 		const ids = parts.map((part) => part.id);
 		return withPartBars(text, fresh, parse, ids, bars);
 	}, abc);

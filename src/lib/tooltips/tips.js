@@ -455,7 +455,7 @@ export const TIPS = Object.freeze({
 		moreBeats: 'This bar has a beat more. The bars after it move along.',
 		loop: 'Play just this bar over and over (L). Drag across the strip at the top for more bars.',
 		cycle: 'Turn the cycle on or off (C): play the stretch marked in the strip over and over.',
-		snapCycle: 'On: the cycle’s ends snap to sixteenth notes. Off: drag anywhere for a free cycle.',
+		snapCycle: 'On: the cycle’s ends snap to 16th notes. Off: drag anywhere for a free cycle.',
 		closeMenu: 'Close.',
 		barStartsHere:
 			'This beat is a ONE: the nearest bar line moves here, and the bars after it move along.',
@@ -494,8 +494,10 @@ export const TIPS = Object.freeze({
 		moveDown: 'Move this lane down one.',
 		instRemove: 'Take this lane away, with its notes.',
 		cycle:
-			'Turn the cycle on or off (C): the band plays the bars marked in the strip round and round.',
+			'Turn the cycle on or off (C): the band plays the stretch marked in the strip round and round.',
 		laneMenu: 'This lane’s name, moving it, and more.',
+		laneArrange:
+			'Write harmony lines, counter-lines, pads, guide tones and more from this lane, following its notes and the chords.',
 		laneName: 'Call this lane what’s on it (Lead vocal, Mandolin break).',
 		laneRemove: 'Take this empty lane away.',
 		clip: 'Tap to pick this clip and edit it. With a mouse, drag it sideways to line it up with the band.',
@@ -688,6 +690,8 @@ export const TIPS = Object.freeze({
 			'Write the arrangement’s chords into the melody, as chord symbols above the notes.',
 		wordsIntoMelody:
 			'Write the chart’s words under the melody’s notes, bar by bar. Replaces any words the melody had.',
+		blues:
+			'Every line generated in this song leans bluesy wherever the melody allows: I, IV and V as 7th chords, the key’s blue notes (flat 3rd and 5th) leaning into the chord, a ♯IV°7 on the way from IV home. Where the melody says otherwise, it wins.',
 		counter: {
 			layouts: {
 				'counter-two': 'Two parts: the melody and a counter-line below it, with its own rhythm.',
@@ -697,12 +701,47 @@ export const TIPS = Object.freeze({
 				'counter-three-bottom': 'Three parts: the melody at the bottom, two counter-lines above.'
 			}
 		},
+		devices: {
+			'guide-tone':
+				'One held line of the chords’ 3rds and 7ths (3rds and 5ths on a triad), each reached by the smallest step from the one before.',
+			approach:
+				'The guide-tone line, with a short note leading into each chord a half step from where it lands.',
+			pedal:
+				'One low note held under the chords as they move, struck again only where a new part of the song starts.',
+			embellish:
+				'The lead with short notes added between its notes, each fitting the chord. It plays instead of the plain lead, and the other lines follow it.',
+			styles: {
+				mixed: 'A little of each, never more than one figure every two beats.',
+				passing:
+					'Fill leaps of a 3rd or 4th with scale notes, and whole steps with the blues ♭5 (between the 4th and 5th) or the bebop note.',
+				approach:
+					'Lead into a chord note from a half step below, or the scale step above when coming down.',
+				enclosure:
+					'Surround a chord note: the scale step above and the half step below, then land.',
+				neighbour: 'Decorate a long or repeated note with the scale step above it and back.',
+				smooth: 'The smoothest path through the chords’ 3rds and 7ths.',
+				chromatic: 'Approach from a half step below when the line rises, above when it falls.',
+				tonic: 'The pedal sits on the key’s note.',
+				dominant: 'The pedal sits on the key’s 5th: more tension, wants to resolve.'
+			}
+		},
 		pad: {
 			layouts: {
 				'pad-two':
 					'A pad under the melody: two voices holding the chord’s most telling notes (its 3rd and 7th), moving as little as they can.',
 				'pad-three': 'A pad of three held voices under the melody, moving as little as they can.',
 				'pad-four': 'A pad of four held voices under the melody, moving as little as they can.'
+			},
+			rhythms: {
+				1: 'Each chord held for as long as it lasts.',
+				2: 'Short chords on the backbeat: beats 2 and 4 (2 and 3 in waltz time).',
+				3: 'Short chords on the offbeats: the “and” of every beat.'
+			},
+			styles: {
+				close: 'Every chord as it is: its 3rd, 7th and 5th, close together.',
+				open: 'The same notes spread wider than an octave (the second from the top dropped an octave): fuller and more open, still under the melody.',
+				color:
+					'The 9th takes the root’s place and the 13th (or 6th) the 5th’s, since the bass and guitar already play those. The 3rd and 7th still define the chord.'
 			}
 		},
 		harmony: {
