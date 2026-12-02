@@ -13,7 +13,14 @@
 	import { REVERB_DEFAULTS } from '$lib/audio/reverb/reverbSettings.js';
 	import { buildMixerGraph } from '$lib/audio/mixer/buildMixerGraph.js';
 	import { mixSnapshot } from '$lib/arranger/mixer/mixer.svelte.js';
+	import { createWorkletNode } from '$lib/audio/worklets/worklets.js';
+	import {
+		CEILING_DBTP,
+		LIMITER_LOOKAHEAD_SECONDS,
+		LIMITER_RELEASE_SECONDS
+	} from '$lib/audio/output/outputSettings.js';
 
+	const STEREO = /** @type {const} */ ({ channelCount: 2, channelCountMode: 'explicit' });
 	const TONE_HZ = 220;
 	const TONE_DB = -20;
 
@@ -31,6 +38,34 @@
 				const stage = await createOutputStage(Tone, { gainDb: 0 });
 				Tone.connect(tone, stage.input);
 				Tone.connect(stage.output, Tone.getDestination());
+			}
+		},
+		{
+			name: 'Tone → limiter worklet only',
+			route: async (Tone, tone) => {
+				const limiter = await createWorkletNode(Tone, 'true-peak-limiter', {
+					outputChannelCount: [2],
+					...STEREO,
+					processorOptions: {
+						ceilingDb: CEILING_DBTP,
+						lookaheadSeconds: LIMITER_LOOKAHEAD_SECONDS,
+						releaseSeconds: LIMITER_RELEASE_SECONDS
+					}
+				});
+				Tone.connect(tone, limiter);
+				Tone.connect(limiter, Tone.getDestination());
+			}
+		},
+		{
+			name: 'Tone → meter worklet only (tone also straight out)',
+			route: async (Tone, tone) => {
+				const meter = await createWorkletNode(Tone, 'loudness-meter', {
+					outputChannelCount: [2],
+					...STEREO
+				});
+				tone.toDestination();
+				Tone.connect(tone, meter);
+				Tone.connect(meter, Tone.getDestination());
 			}
 		},
 		{
