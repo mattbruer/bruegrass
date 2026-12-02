@@ -28,6 +28,8 @@ const STRAINED = 1; // possible, but something else explains the chord better
 const A_FIFTH = 7;
 const A_HALF_STEP = 1;
 const MOST_KEYS_SHOWN = 3;
+const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
+const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
 const PITCH_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 
 /**
@@ -149,6 +151,7 @@ function readingsInKey(chords, index, run, key) {
 			const target = (/** @type {number} */ at) => (chords[at]?.root ?? 0) - key.tonic;
 			const aims = (target(index + 1) + 12) % 12;
 			const chain = next?.quality === 'dominant';
+			if (!chain && !inScale(aims, key)) return found;
 			const label = chain ? numeral(chord, 0, fromKey).label : numeral(chord, aims, A_FIFTH).label;
 			add(
 				label,
@@ -167,22 +170,22 @@ function readingsInKey(chords, index, run, key) {
 				`falls a half step to ${next?.name}: its tritone sub`,
 				CONFIRMED
 			);
-		} else if (!next && !diatonic && chord.quality === 'major') {
-			const aims = (fromKey + 12 - A_HALF_STEP) % 12;
-			add(
-				numeral({ ...chord, quality: 'dominant' }, aims, A_HALF_STEP).label,
-				'a major chord off the key could be a tritone sub (written without its 7th) of the chord a half step below, if that follows',
-				LIKELY
-			);
-			if (found[0]) found[0].strength = LIKELY;
-		} else if (!next && !diatonic && chord.quality === 'dominant') {
-			const aims = (fromKey + 12 - A_FIFTH) % 12;
-			add(
-				numeral(chord, aims, A_FIFTH).label,
-				'a dominant that isn’t in the key is usually the V7 of the chord a fifth below, though nothing after it says so',
-				LIKELY
-			);
-			if (found[0]) found[0].strength = LIKELY;
+		} else if (!next && !diatonic) {
+			const subVAims = (fromKey + 12 - A_HALF_STEP) % 12;
+			if (inScale(subVAims, key))
+				add(
+					numeral({ ...chord, quality: 'dominant' }, subVAims, A_HALF_STEP).label,
+					'a tritone sub of the chord a half step below, if that follows (a major chord may be written without its 7th)',
+					LIKELY
+				);
+			const vAims = (fromKey + 12 - A_FIFTH) % 12;
+			if (chord.quality === 'dominant' && inScale(vAims, key))
+				add(
+					numeral(chord, vAims, A_FIFTH).label,
+					'a dominant that isn’t in the key is usually the V7 of the chord a fifth below, though nothing after it says so',
+					LIKELY
+				);
+			if (found.length > 1) found[0].strength = LIKELY;
 		}
 	}
 
@@ -227,4 +230,14 @@ function likelyKeys(chords) {
 /** @param {KeyCentre} key */
 function keyLabel(key) {
 	return PITCH_NAMES[key.tonic] + (key.minor ? 'm' : '');
+}
+
+/**
+ * Only the key's own degrees take an applied dominant: a V7 in front of a
+ * borrowed chord (V7/bVII) isn't a thing.
+ * @param {number} semitones above the tonic
+ * @param {KeyCentre} key
+ */
+function inScale(semitones, key) {
+	return (key.minor ? MINOR_SCALE : MAJOR_SCALE).includes(semitones);
 }
