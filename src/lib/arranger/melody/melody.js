@@ -45,6 +45,7 @@ const MELODY_LEVEL_DB = -2;
 const ACCENT_VELOCITY = 105; // abcjs's downbeat velocity: plays at MELODY_LEVEL_DB
 const VELOCITY_DEPTH = 1; // 1 = follow abcjs's accents as written, 0 = all even
 const GATE = 0.95; // fraction of its written length a note rings (unless its string is needed)
+const MOST_GATED = 0.1; // seconds at most a note stops early, so a long held note (a pad's) rings to the next chord
 const SEPARATION = 0.04; // seconds a note running into the next of its voice stops before it, so two notes are heard
 
 /**
@@ -211,7 +212,8 @@ export function melodyEvents(melody, { sections, offset = 0, bpm = 120, shift = 
 		return {
 			time: note.time * quarter,
 			stop: Math.min(
-				(note.time + note.length * GATE) * quarter,
+				(note.time + note.length) * quarter -
+					Math.min(MOST_GATED, note.length * (1 - GATE) * quarter),
 				nextInVoice(note, followers) * quarter - Math.min(SEPARATION, (note.length * quarter) / 4)
 			),
 			...fingered[i],
