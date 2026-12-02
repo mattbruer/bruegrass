@@ -21,10 +21,12 @@
 import { readChordName } from './chordTypes.js';
 import { parseKeyName, notePc } from '../chart/key.js';
 import { chordScaleFor } from './chordScaleFor.js';
+import { readRomanNumeral } from './understanding/romanNumeralReading.js';
 
 /**
  * @typedef {{ key?: string, before?: string, after?: string, melody?: string }} ChordContext
- *   key: "G", "Em"; before/after: the chords around it; melody: notes over it, "F# A"
+ *   key: "G", "Em"; before/after: the chords around it, as many as you know,
+ *   in play order ("Bm7 E7"); melody: notes over it, "F# A"
  * @typedef {{ name: string, notes: string[] }} ScaleChoice
  */
 
@@ -146,8 +148,10 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 
 	const key = context.key ? parseKeyName(context.key) : null;
 	const tonic = key ? notePc(key.tonic) : null;
-	const after = context.after ? readChordName(context.after.split('/')[0]) : null;
-	const before = context.before ? readChordName(context.before.split('/')[0]) : null;
+	const beforeNames = (context.before ?? '').split(/\s+/).filter(Boolean);
+	const afterNames = (context.after ?? '').split(/\s+/).filter(Boolean);
+	const after = afterNames[0] ? readChordName(afterNames[0].split('/')[0]) : null;
+	const before = beforeNames.at(-1) ? readChordName(beforeNames.at(-1)?.split('/')[0] ?? '') : null;
 	/** @type {string | null} */
 	let does = null;
 	/** @type {string | null} */
@@ -226,6 +230,11 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 		symbol,
 		root: rootName,
 		kind,
+		roman: readRomanNumeral(
+			[...beforeNames, symbol, ...afterNames],
+			beforeNames.length,
+			key && tonic !== null ? { tonic, minor: key.minor } : null
+		),
 		chordTones: chordTones.map((degree) => spell(rootName, degree)),
 		writtenTensions: tensions.map((degree) => spell(rootName, degree)),
 		does,
@@ -280,6 +289,12 @@ function resolution(chord, after, key, tonic, kind) {
 			step: 'It falls a fifth to I: the primary dominant.',
 			scale: key.minor ? 'Mixolydian b9 b13' : 'Mixolydian'
 		};
+	if (down === FIFTH && isDominantTones(after.type.tones))
+		return {
+			does: 'extended dominant (V7 of the dominant after it)',
+			step: 'It falls a fifth to another dominant: a chain of dominants (extended dominants), each Mixolydian.',
+			scale: 'Mixolydian'
+		};
 	if (down === FIFTH)
 		return {
 			does: 'secondary dominant',
@@ -293,6 +308,12 @@ function resolution(chord, after, key, tonic, kind) {
 			scale: 'Lydian b7'
 		};
 	return null;
+}
+
+/** @param {string} tones e.g. "1 3 5 b7" */
+function isDominantTones(tones) {
+	const degrees = tones.split(' ');
+	return degrees.includes('3') && degrees.includes('b7');
 }
 
 /**

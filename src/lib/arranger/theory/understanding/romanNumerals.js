@@ -116,7 +116,7 @@ function relatedTwo(chord, next, nextApplied) {
  * @param {PlainChord} chord
  * @param {KeyCentre} key
  */
-function inKey(chord, key) {
+export function inKey(chord, key) {
 	const qualities = KEY_CHORDS[key.minor ? 'minor' : 'major'];
 	return Boolean(
 		qualities[/** @type {keyof typeof qualities} */ ((chord.root - key.tonic + 12) % 12)]?.includes(
@@ -131,7 +131,7 @@ function inKey(chord, key) {
  * @param {number} root
  * @returns {Numeral}
  */
-function numeral(chord, of, root) {
+export function numeral(chord, of, root) {
 	const name =
 		(of === 0 ? '' : root === A_HALF_STEP ? 'sub' : '') +
 		(root === A_HALF_STEP && of ? 'V' : NUMERALS[root]);

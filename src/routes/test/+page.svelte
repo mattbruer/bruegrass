@@ -32,16 +32,16 @@
 			event.preventDefault();
 			calculate();
 		}}
-		style="display: grid; grid-template-columns: max-content 16rem; gap: 0.5rem; align-items: center;"
+		style="display: grid; grid-template-columns: max-content 24rem; gap: 0.5rem; align-items: center;"
 	>
 		<label for="symbol">Chord symbol</label>
 		<input id="symbol" bind:value={symbol} placeholder="E7, Dm7, G7alt, Cmaj7(#11)" />
 		<label for="key">Key (optional)</label>
 		<input id="key" bind:value={key} placeholder="G, Em" />
-		<label for="before">Chord before (optional)</label>
-		<input id="before" bind:value={before} placeholder="C" />
-		<label for="after">Chord after (optional)</label>
-		<input id="after" bind:value={after} placeholder="Am" />
+		<label for="before">Chords before (optional)</label>
+		<input id="before" bind:value={before} placeholder="Bm7 E7 (in order, as many as you know)" />
+		<label for="after">Chords after (optional)</label>
+		<input id="after" bind:value={after} placeholder="Am7 D7 G (in order)" />
 		<label for="melody">Melody notes (optional)</label>
 		<input id="melody" bind:value={melody} placeholder="F# A" />
 		<span></span>
