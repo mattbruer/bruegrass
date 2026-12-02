@@ -154,7 +154,7 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 	const before = beforeNames.at(-1) ? readChordName(beforeNames.at(-1)?.split('/')[0] ?? '') : null;
 	/** @type {string | null} */
 	let does = null;
-	/** @type {{ mode: string, notes: string[] } | null} */
+	/** @type {{ mode: string, notes: string[], asScale: string | null } | null} */
 	let borrowedFrom = null;
 
 	if (key && tonic !== null) {
@@ -181,14 +181,24 @@ export function createChordScaleObj(chordSymbol, context = {}) {
 			const bookScale = ourName(chordScaleFor({ tonic, minor: key.minor }, chord, after).scale);
 			if (mode) {
 				const tonicName = (context.key ?? '').replace(/m$/, '');
+				const modeNotes = PARALLEL_MODES[/** @type {keyof typeof PARALLEL_MODES} */ (mode)]
+					.split(' ')
+					.map((degree) => spell(tonicName, degree));
+				const fromRoot = modeNotes.indexOf(rootName);
+				const onThisRoot = [...modeNotes.slice(fromRoot), ...modeNotes.slice(0, fromRoot)];
+				const semitones = onThisRoot.map(
+					(note) => ((pitchOfName(note) ?? 0) - chord.root + 12) % 12
+				);
+				const sameScale = Object.entries(SCALES).find(
+					([, text]) => text.split(' ').map(semitonesOf).join() === semitones.join()
+				);
 				borrowedFrom = {
 					mode: `${tonicName} ${mode}`,
-					notes: PARALLEL_MODES[/** @type {keyof typeof PARALLEL_MODES} */ (mode)]
-						.split(' ')
-						.map((degree) => spell(tonicName, degree))
+					notes: onThisRoot,
+					asScale: sameScale ? `${rootName} ${sameScale[0]}` : null
 				};
 				steps.push(
-					`Rule 5: not in the key, but its notes are in the parallel ${borrowedFrom.mode} (${borrowedFrom.notes.join(' ')}): borrowed from it (modal interchange). The scale is not that mode: the book (p. 18) gives a borrowed chord its own scale${bookScale ? `: ${bookScale}` : ''}.`
+					`Rule 5: not in the key, but its notes are in the parallel ${borrowedFrom.mode}, which on ${rootName} is ${borrowedFrom.asScale ?? 'a scale'} (${borrowedFrom.notes.join(' ')}): borrowed from it (modal interchange). The scale is not that mode: the book (p. 18) gives a borrowed chord its own scale${bookScale ? `: ${bookScale}` : ''}.`
 				);
 			}
 			if (bookScale) candidates = [bookScale, ...candidates.filter((name) => name !== bookScale)];
